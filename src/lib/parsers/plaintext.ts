@@ -1,19 +1,30 @@
-import type { TextNode } from "$lib/types";
-import { nanoid } from "nanoid";
-import type { Parser } from "./parser";
+import type { TextNode, TextNodeId } from '$lib/types';
+import { nanoid } from 'nanoid';
+import type { Parser } from './parser';
 
 export class PlaintextParser implements Parser {
-  #text: string;
+	#text: string;
 
-  constructor(text: string) {
-    this.#text = text;
-  }
+	constructor(text: string) {
+		this.#text = text;
+	}
 
-  getTextNodes(): TextNode[] {
-    return this.#text
-      .trim()
-      .split(" ")
-      .filter(Boolean)
-      .map((word) => ({ id: nanoid(), kind: "paragraph", value: word }));
-  }
+	getTextNodes(): TextNode[] {
+		const words = this.#text.match(/\S+/g) || [];
+
+		const textNodes: TextNode[] = words.map((word) => ({
+			_id: '',
+			get id(): TextNodeId {
+				if (!this._id) {
+					this._id = nanoid();
+				}
+
+				return this._id;
+			},
+			kind: 'paragraph',
+			value: word,
+		}));
+
+		return textNodes;
+	}
 }

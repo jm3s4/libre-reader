@@ -1,0 +1,62 @@
+{
+	"$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+	"files": {
+		"ignore": ["src/paraglide", "src/lib/components/shadcn/**/*.svelte"]
+	},
+	"vcs": {
+		"enabled": true,
+		"clientKind": "git",
+		"useIgnoreFile": true
+	},
+	"linter": {
+		"rules": {
+			"all": true,
+			"style": {
+				"useFilenamingConvention": "off",
+				"noDefaultExport": "off",
+				"useNamingConvention": "off",
+				"noNamespaceImport": "off"
+			},
+			"performance": {
+				"noBarrelFile": "off",
+				"noReExportAll": "off"
+			},
+			"nursery": {
+				"all": true,
+				"noUndeclaredDependencies": "off",
+				"useImportRestrictions": "off",
+				"noNodejsModules": "off"
+			}
+		}
+	},
+	"formatter": {
+		"indentWidth": 4,
+		"lineWidth": 120,
+		"attributePosition": "multiline"
+	},
+	"javascript": {
+		"formatter": {
+			"quoteStyle": "single"
+		}
+	},
+	"overrides": [
+		{
+			"include": ["*.svelte"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noNamespaceImport": "off"
+					},
+					"correctness": {
+						"noUndeclaredVariables": "off",
+						"noUnusedVariables": "off",
+						"noUnusedImports": "off"
+					}
+				}
+			},
+			"formatter": {
+				"enabled": false
+			}
+		}
+	]
+}

@@ -1,6 +1,0 @@
-- word spacing
-- highlight middle letter
-- Scrolling gestures
-- keyboard shortcuts
-- dark mode
-- Provide 2 highlight modes

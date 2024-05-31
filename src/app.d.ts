@@ -1,6 +1,7 @@
 // See https://kit.svelte.dev/docs/types#app
 // for information about these interfaces
 declare global {
+	// biome-ignore lint/style/noNamespace: https://kit.svelte.dev/docs/types#app
 	namespace App {
 		// interface Error {}
 		// interface Locals {}
@@ -10,4 +11,4 @@ declare global {
 	}
 }
 
-export {};
+export type {};

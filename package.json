@@ -1,32 +1,56 @@
 {
-  "name": "lector",
-  "version": "0.0.1",
-  "private": true,
-  "scripts": {
-    "dev": "vite dev",
-    "build": "vite build",
-    "preview": "vite preview",
-    "test": "playwright test",
-    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-    "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch"
-  },
-  "devDependencies": {
-    "@playwright/test": "^1.44.1",
-    "@sveltejs/adapter-auto": "^3.2.1",
-    "@sveltejs/kit": "^2.5.10",
-    "@sveltejs/vite-plugin-svelte": "^3.1.1",
-    "svelte": "^5.0.0-next.144",
-    "svelte-check": "^3.8.0",
-    "tslib": "^2.6.2",
-    "typescript": "^5.4.5",
-    "vite": "^5.2.12",
-    "@unocss/extractor-svelte": "0.60.2",
-    "@unocss/reset": "0.60.2",
-    "unocss": "0.60.2"
-  },
-  "type": "module",
-  "dependencies": {
-    "deepmerge": "^4.3.1",
-    "nanoid": "^5.0.7"
-  }
+	"name": "lector",
+	"version": "0.0.1",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "vite dev",
+		"build": "vite build",
+		"preview": "vite preview",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+		"test": "bun test --watch .",
+		"test:coverage": "bun test --coverage .",
+		"test:e2e": "playwright test",
+		"test:e2e:ui": "playwright test --ui",
+		"lint": "biome lint --apply .",
+		"format": "biome format --write . && prettier --write 'src/**/*.svelte'",
+		"ci:version": "changeset version && git add --all",
+		"ci:release": "changeset tag"
+	},
+	"dependencies": {
+		"deepmerge": "^4.3.1",
+		"nanoid": "^5.0.7"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^1.7.3",
+		"@changesets/cli": "^2.27.5",
+		"@iconify/json": "^2.2.215",
+		"@playwright/test": "^1.44.1",
+		"@sveltejs/adapter-auto": "^3.2.1",
+		"@sveltejs/kit": "^2.5.10",
+		"@sveltejs/vite-plugin-svelte": "^3.1.1",
+		"@types/bun": "^1.1.3",
+		"@unocss/extractor-svelte": "0.60.2",
+		"@unocss/reset": "0.60.2",
+		"consola": "^3.2.3",
+		"lefthook": "^1.6.14",
+		"prettier": "^3.2.5",
+		"prettier-plugin-svelte": "^3.2.3",
+		"svelte": "^5.0.0-next.144",
+		"svelte-check": "^3.8.0",
+		"tslib": "^2.6.2",
+		"typescript": "^5.4.5",
+		"unocss": "0.60.2",
+		"vite": "^5.2.12"
+	},
+	"trustedDependencies": [
+		"@biomejs/biome",
+		"@sveltejs/kit",
+		"@swc/core",
+		"es5-ext",
+		"esbuild",
+		"lefthook",
+		"svelte-preprocess"
+	]
 }

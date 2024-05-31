@@ -1,5 +1,5 @@
-import type { TextNode } from "$lib/types";
+import type { TextNode } from '$lib/types';
 
 export interface Parser {
-  getTextNodes(): TextNode[];
+	getTextNodes(): TextNode[];
 }
