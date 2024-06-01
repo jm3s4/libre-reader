@@ -48,7 +48,7 @@
 
 	async function play() {
 		if (isFinished) {
-			active = 0;
+			active = -1;
 		}
 
 		isPlaying = true;
@@ -57,7 +57,7 @@
 			const node = next();
 			if (!node) {
 				if (isRepeating) {
-					active = 0;
+					active = -1;
 					continue;
 				}
 
