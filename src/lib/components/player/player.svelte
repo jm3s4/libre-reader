@@ -52,6 +52,7 @@
 		}
 
 		isPlaying = true;
+		isFinished = false;
 
 		while (isPlaying) {
 			const node = next();
@@ -97,7 +98,8 @@
 	}
 
 	function restart() {
-		pause();
+		isPlaying = false;
+		isFinished = false;
 		active = 0;
 	}
 
