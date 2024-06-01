@@ -12,8 +12,8 @@ describe('PlaintextParser', () => {
 		const textNodes = parser.getTextNodes();
 
 		for (const node of textNodes) {
-			expect(typeof node.id).toBe('string');
-			expect(node.id.length).toBeGreaterThan(0);
+			expect(typeof node.id).toBe('number');
+			expect(node.id).toBeGreaterThanOrEqual(0);
 			expect(node.kind).toBe('paragraph');
 		}
 
@@ -25,8 +25,8 @@ describe('PlaintextParser', () => {
 		const textNodes = parser.getTextNodes();
 
 		for (const node of textNodes) {
-			expect(typeof node.id).toBe('string');
-			expect(node.id.length).toBeGreaterThan(0);
+			expect(typeof node.id).toBe('number');
+			expect(node.id).toBeGreaterThanOrEqual(0);
 			expect(node.kind).toBe('paragraph');
 		}
 
@@ -38,8 +38,8 @@ describe('PlaintextParser', () => {
 		const textNodes = parser.getTextNodes();
 
 		for (const node of textNodes) {
-			expect(typeof node.id).toBe('string');
-			expect(node.id.length).toBeGreaterThan(0);
+			expect(typeof node.id).toBe('number');
+			expect(node.id).toBeGreaterThanOrEqual(0);
 			expect(node.kind).toBe('paragraph');
 		}
 
@@ -51,8 +51,8 @@ describe('PlaintextParser', () => {
 		const textNodes = parser.getTextNodes();
 
 		for (const node of textNodes) {
-			expect(typeof node.id).toBe('string');
-			expect(node.id.length).toBeGreaterThan(0);
+			expect(typeof node.id).toBe('number');
+			expect(node.id).toBeGreaterThanOrEqual(0);
 			expect(node.kind).toBe('paragraph');
 		}
 
@@ -72,7 +72,7 @@ describe('PlaintextParser', () => {
 	it('should handle very large books correctly and efficiently', () => {
 		const startTime = Date.now();
 		const expectedWordCount = 250 * 5000; // Approximate word count (250 per page) of a 5000-page book
-		const expectedMaxElapsedTimeInMs = 2000;
+		const expectedMaxElapsedTimeInMs = 1000;
 		const book = 'Loremipsumedolorsit '.repeat(expectedWordCount);
 
 		const parser = new PlaintextParser(book);
@@ -81,11 +81,11 @@ describe('PlaintextParser', () => {
 		expect(textNodes.length).toBe(expectedWordCount);
 
 		// Check the structure of the first and last TextNode as representative samples
-		expect(typeof textNodes[0].id).toBe('string');
-		expect(textNodes[0].id.length).toBeGreaterThan(0);
+		expect(typeof textNodes[0].id).toBe('number');
+		expect(textNodes[0].id).toBeGreaterThanOrEqual(0);
 		expect(textNodes[0].kind).toBe('paragraph');
-		expect(typeof textNodes.at(-1)?.id).toBe('string');
-		expect(textNodes.at(-1)?.id.length).toBeGreaterThan(0);
+		expect(typeof textNodes.at(-1)?.id).toBe('number');
+		expect(textNodes.at(-1)?.id).toBeGreaterThanOrEqual(0);
 		expect(textNodes.at(-1)?.kind).toBe('paragraph');
 
 		const endTime = Date.now();

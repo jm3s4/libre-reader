@@ -1,7 +1,7 @@
 {
 	"$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
 	"files": {
-		"ignore": ["src/paraglide", "src/lib/components/shadcn/**/*.svelte"]
+		"ignore": ["src/lib/components/ui/**/*.svelte"]
 	},
 	"vcs": {
 		"enabled": true,

@@ -1,0 +1,69 @@
+/* 
+# ;-----------;
+# ; OVERRIDES ;
+# ;-----------;
+*/
+/* @import url('./styles/overrides/scrollbar.css'); */
+
+/* 
+# ;-------------;
+# ; PREFERENCES ;
+# ;-------------;
+*/
+@import url('./styles/preferences/font-size.css');
+
+/* 
+# ;--------;
+# ; THEMES ;
+# ;--------;
+*/
+@import url('./styles/themes/bluebird.css');
+@import url('./styles/themes/cafe.css');
+@import url('./styles/themes/cherry-blossom.css');
+@import url('./styles/themes/old-school-hacker.css');
+
+/* 
+# ;---------;
+# ; EFFECTS ;
+# ;---------;
+*/
+@import url('./styles/effects/glassmorphic.css');
+@import url('./styles/effects/radial-background.css');
+@import url('./styles/effects/shapes.css');
+
+* {
+	@apply border-border;
+}
+
+:root {
+	font-synthesis: none;
+	font-variation-settings: normal;
+	text-rendering: optimizelegibility;
+	text-size-adjust: 100%;
+	tab-size: 4;
+
+	@apply text-body font-normal leading-6;
+	@apply antialiased;
+}
+
+body {
+	font-feature-settings:
+		'rlig' 1,
+		'calt' 1;
+
+	@apply bg-background text-foreground;
+}
+
+html,
+body {
+	@apply h-full!;
+}
+
+.text-h1,
+.text-h2,
+.text-h3,
+.text-h4,
+.text-h5,
+.text-h6 {
+	@apply font-bold;
+}

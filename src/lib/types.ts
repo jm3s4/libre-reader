@@ -1,18 +1,23 @@
-export type TextNodeId = string;
-
 export type TextNodeKind =
-	| 'paragraph'
 	| 'heading1'
 	| 'heading2'
 	| 'heading3'
 	| 'heading4'
 	| 'heading5'
 	| 'heading6'
-	| 'anchor';
+	| 'span'
+	| 'paragraph'
+	| 'blockquote'
+	| 'code'
+	| 'link'
+	| 'unorderedList'
+	| 'orderedList'
+	| 'listItem'
+	| 'image'
+	| 'video';
 
 export type TextNode = {
-	readonly id: TextNodeId;
+	id: number;
 	kind: TextNodeKind;
 	value: string;
-	_id?: TextNodeId;
 };

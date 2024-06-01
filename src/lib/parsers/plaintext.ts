@@ -1,5 +1,4 @@
-import type { TextNode, TextNodeId } from '$lib/types';
-import { nanoid } from 'nanoid';
+import type { TextNode } from '$lib/types';
 import type { Parser } from './parser';
 
 export class PlaintextParser implements Parser {
@@ -12,15 +11,8 @@ export class PlaintextParser implements Parser {
 	getTextNodes(): TextNode[] {
 		const words = this.#text.match(/\S+/g) || [];
 
-		const textNodes: TextNode[] = words.map((word) => ({
-			_id: '',
-			get id(): TextNodeId {
-				if (!this._id) {
-					this._id = nanoid();
-				}
-
-				return this._id;
-			},
+		const textNodes: TextNode[] = words.map((word, idx) => ({
+			id: idx,
 			kind: 'paragraph',
 			value: word,
 		}));

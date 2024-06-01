@@ -1,0 +1,9 @@
+.radial-background {
+	background-image: radial-gradient(theme('colors.gray.200'), 1px, transparent 1px);
+	background-size: 10px 10px;
+}
+
+.dark .radial-background {
+	background-image: radial-gradient(theme('colors.zinc.900'), 1px, transparent 1px);
+	background-size: 10px 10px;
+}
