@@ -24,8 +24,7 @@
 			"nursery": {
 				"all": true,
 				"noUndeclaredDependencies": "off",
-				"useImportRestrictions": "off",
-				"noNodejsModules": "off"
+				"useImportRestrictions": "off"
 			}
 		}
 	},
@@ -42,6 +41,16 @@
 	"overrides": [
 		{
 			"include": ["*.svelte"],
+			"linter": {
+				"rules": {
+					"style": {
+						"useConst": "off"
+					}
+				}
+			}
+		},
+		{
+			"include": ["*.svelte", "*.svelte.ts"],
 			"linter": {
 				"rules": {
 					"style": {

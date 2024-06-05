@@ -4,104 +4,27 @@
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
 	import { Toggle } from '$lib/components/ui/toggle';
-	import { sleep } from '$lib/sleep';
+	import { PlayerStore } from '$lib/stores/player.svelte';
 	import type { TextNode } from '$lib/types';
-	import confetti from 'canvas-confetti';
-	import { toast } from 'svelte-sonner';
+	import { onMount, setContext } from 'svelte';
 
 	type Props = {
 		nodes: TextNode[];
-		wordsPerMinute?: number;
-		wordsAtATime?: number;
-		highlightMode?: 'none' | 'single' | 'all';
 	};
 
-	// biome-ignore lint/style/useConst: <explanation>
-	let {
-		nodes = [],
-		wordsPerMinute = $bindable(300),
-		wordsAtATime = $bindable(1),
-		highlightMode = $bindable('single'),
-	}: Props = $props();
+	let { nodes = [] }: Props = $props();
 
-	let active = $state<number>(0);
-	let isPlaying = $state<boolean>(false);
-	let isFinished = $state<boolean>(false);
-	let isRepeating = $state<boolean>(false);
+	const playerStore = new PlayerStore(nodes);
 
-	const estimatedTime = $derived(((nodes.length + 1) / (wordsPerMinute * wordsAtATime)).toFixed(2));
+	setContext('player', playerStore);
 
-	$effect(() => {
-		if (isFinished) {
-			toast.success('Finished!', {
-				description: 'You have reached the end of the text.',
-			});
+	let playerContainer = $state<HTMLDivElement>();
 
-			confetti({
-				particleCount: 100,
-				scalar: 1.2,
-				spread: 360,
-				origin: { y: 0 },
-			});
+	onMount(() => {
+		if (playerContainer) {
+			playerStore.zenModeElement = playerContainer;
 		}
 	});
-
-	async function play() {
-		if (isFinished) {
-			active = -1;
-		}
-
-		isPlaying = true;
-		isFinished = false;
-
-		while (isPlaying) {
-			const node = next();
-			if (!node) {
-				if (isRepeating) {
-					active = -1;
-					continue;
-				}
-
-				isPlaying = false;
-				isFinished = true;
-				break;
-			}
-
-			await sleep((60 / wordsPerMinute) * 1000 * wordsAtATime);
-		}
-	}
-
-	function pause() {
-		isPlaying = false;
-	}
-
-	function prev(): TextNode | undefined {
-		if (active - wordsAtATime < 0) {
-			return undefined;
-		}
-
-		active -= wordsAtATime;
-		return nodes[active];
-	}
-
-	function next(): TextNode | undefined {
-		if (active + wordsAtATime > nodes.length - 1) {
-			return undefined;
-		}
-
-		active += wordsAtATime;
-		return nodes[active];
-	}
-
-	function repeat() {
-		isRepeating = !isRepeating;
-	}
-
-	function restart() {
-		isPlaying = false;
-		isFinished = false;
-		active = 0;
-	}
 
 	function highlightMiddleCharacter(value: string) {
 		let middleIndex = Math.floor(value.length / 2);
@@ -125,16 +48,16 @@
 
 	function displayActive() {
 		const words = nodes
-			.slice(active, active + wordsAtATime)
+			.slice(playerStore.checkpoint, playerStore.checkpoint + playerStore.options.wordsPerCycle)
 			.filter(Boolean)
 			.map((node) => node.value)
 			.join(' ');
 
-		if (highlightMode === 'single') {
+		if (playerStore.options.highlightMode === 'single') {
 			return `<span class="text-8xl leading-normal">${highlightMiddleCharacter(words)}</span>`;
 		}
 
-		if (highlightMode === 'all') {
+		if (playerStore.options.highlightMode === 'all') {
 			const highlightedWords = words
 				.split(' ')
 				.filter(Boolean)
@@ -162,12 +85,12 @@
 			.map((node) => node.value)
 			.join(' ');
 		snapshot = nodes
-			.slice(index, index + wordsAtATime)
+			.slice(index, index + playerStore.options.wordsPerCycle)
 			.filter(Boolean)
 			.map((node) => node.value)
 			.join(' ');
 		snapshotAfter = nodes
-			.slice(index + wordsAtATime, index + wordsAtATime + 10)
+			.slice(index + playerStore.options.wordsPerCycle, index + playerStore.options.wordsPerCycle + 10)
 			.filter(Boolean)
 			.map((node) => node.value)
 			.join(' ');
@@ -180,16 +103,19 @@
 
 	function handleWheel(event: WheelEvent) {
 		if (event.deltaY > 0) {
-			next();
+			playerStore.next();
 		} else {
-			prev();
+			playerStore.prev();
 		}
 	}
 </script>
 
 <svelte:window onwheel="{handleWheel}" />
 
-<div class="container flex flex-col h-full py-6 gap-y-6 overflow-hidden">
+<div
+	bind:this="{playerContainer}"
+	class="container flex flex-col h-full py-6 gap-y-6 overflow-hidden"
+>
 	{@render playerSettings()}
 	{@render playerDisplay()}
 	{@render playerControls()}
@@ -201,7 +127,7 @@
 			<div>
 				<Label>Words per minute</Label>
 				<Input
-					bind:value="{wordsPerMinute}"
+					bind:value="{playerStore.options.wordsPerMinute}"
 					type="number"
 					step="{25}"
 					min="{25}"
@@ -211,9 +137,9 @@
 			</div>
 
 			<div>
-				<Label>Words at a time</Label>
+				<Label>Words per cycle</Label>
 				<Input
-					bind:value="{wordsAtATime}"
+					bind:value="{playerStore.options.wordsPerCycle}"
 					type="number"
 					step="{1}"
 					min="{1}"
@@ -243,22 +169,23 @@
 	<div class="relative">
 		<input
 			class="w-full"
-			bind:value="{active}"
+			bind:value="{playerStore.checkpoint}"
 			type="range"
-			step="{wordsAtATime}"
+			step="{playerStore.options.wordsPerCycle}"
 			min="0"
-			max="{Math.floor((nodes.length - 1) / wordsAtATime) * wordsAtATime}"
+			max="{Math.floor((nodes.length - 1) / playerStore.options.wordsPerCycle) *
+				playerStore.options.wordsPerCycle}"
 			list="wordsList"
 			onmousemove="{handleMousemove}"
 			onmouseleave="{handleMouseleave}"
 		/>
 		<datalist id="wordsList">
 			{#each nodes as node (node.id)}
-				{#if node.id % wordsAtATime === 0}
+				{#if node.id % playerStore.options.wordsPerCycle === 0}
 					<option
 						value="{node.id}"
 						label="{nodes
-							.slice(node.id, node.id + wordsAtATime)
+							.slice(node.id, node.id + playerStore.options.wordsPerCycle)
 							.map((n) => n.value)
 							.join(' ')}"
 					></option>
@@ -292,7 +219,7 @@
 						Total words: {nodes.length + 1}
 					</small>
 					<small class="block">
-						Estimated time: {estimatedTime} min
+						Estimated time: {playerStore.estimatedReadingTime} min
 					</small>
 				</div>
 			</div>
@@ -301,31 +228,31 @@
 				<Button
 					variant="ghost"
 					size="icon"
-					on:click="{prev}"
+					on:click="{() => playerStore.prev()}"
 				>
 					<div class="i-carbon:skip-back size-4"></div>
 				</Button>
-				{#if !isPlaying}
+				{#if playerStore.isPlaying}
 					<Button
 						variant="secondary"
 						size="icon"
-						on:click="{play}"
+						on:click="{() => playerStore.pause()}"
 					>
-						<div class="i-carbon:play-filled-alt size-6"></div>
+						<div class="i-carbon:pause-filled size-6"></div>
 					</Button>
 				{:else}
 					<Button
 						variant="secondary"
 						size="icon"
-						on:click="{pause}"
+						on:click="{() => playerStore.play()}"
 					>
-						<div class="i-carbon:pause-filled size-6"></div>
+						<div class="i-carbon:play-filled-alt size-6"></div>
 					</Button>
 				{/if}
 				<Button
 					variant="ghost"
 					size="icon"
-					on:click="{next}"
+					on:click="{() => playerStore.next()}"
 				>
 					<div class="i-carbon:skip-forward size-4"></div>
 				</Button>
@@ -333,29 +260,31 @@
 
 			<div class="flex items-center justify-end gap-2">
 				<Toggle
+					variant="outline"
 					class="w-10"
-					on:click="{repeat}"
+					on:click="{() => playerStore.toggleZenMode()}"
+				>
+					<div class="i-noto:letter-z size-5 shrink-0"></div>
+				</Toggle>
+				<Toggle
+					class="w-10"
+					on:click="{() => playerStore.toggleRepeat()}"
 				>
 					<div class="i-carbon:repeat size-5 shrink-0"></div>
 				</Toggle>
 				<Button
 					variant="ghost"
 					size="icon"
-					on:click="{restart}"
+					on:click="{() => playerStore.restart()}"
 				>
 					<div class="i-carbon:restart size-5"></div>
 				</Button>
 				<Button
 					variant="ghost"
 					size="icon"
+					title="See Playlist"
 				>
-					<div class="i-carbon:maximize size-5"></div>
-				</Button>
-				<Button
-					variant="ghost"
-					size="icon"
-				>
-					<div class="i-carbon:caret-up size-5"></div>
+					<div class="i-carbon:list size-5"></div>
 				</Button>
 			</div>
 		</div>
