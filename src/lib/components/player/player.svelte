@@ -3,6 +3,7 @@
 	import type { TextNode } from '$lib/types';
 	import { shortcut, type ShortcutEventDetail } from '@svelte-put/shortcut';
 	import { onMount, setContext } from 'svelte';
+	import { toast } from 'svelte-sonner';
 	import PlayerControls from './player-controls.svelte';
 	import PlayerDisplay from './player-display.svelte';
 	import PlayerProgress from './player-progress.svelte';
@@ -14,7 +15,19 @@
 
 	let { nodes = [] }: Props = $props();
 
-	const player = new PlayerStore(nodes, { highlightMode: 'all' });
+	const player = new PlayerStore(
+		nodes,
+		{ highlightMode: 'all' },
+		{
+			onFinish: (player) => {
+				toast.success('Finished!', {
+					description: 'You have reached the end of the text.',
+				});
+
+				player.showConfetti();
+			},
+		},
+	);
 
 	setContext('player', player);
 

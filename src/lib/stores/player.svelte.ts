@@ -3,59 +3,62 @@ import { sleep } from '$lib/sleep';
 import type { TextNode } from '$lib/types';
 import confetti from 'canvas-confetti';
 import deepmerge from 'deepmerge';
-import { toast } from 'svelte-sonner';
 
 type Hooks = {
 	/**
 	 * Called when the player store has been initialized.
 	 */
-	onInit?: () => void;
+	onInit?: (player: PlayerStore) => void;
 
 	/**
 	 * Called when the player has started or resumed the reading.
 	 */
-	onPlay?: () => void;
+	onPlay?: (player: PlayerStore) => void;
 
 	/**
 	 * Called when the player has reached the end of the text.
 	 */
-	onFinish?: () => void;
+	onFinish?: (player: PlayerStore) => void;
 
 	/**
 	 * Called when the next reading node has been spawned.
 	 */
-	onNext?: () => void;
+	onNext?: (player: PlayerStore) => void;
 
 	/**
 	 * Called when the previous reading node has been spawned.
 	 */
-	onPrev?: () => void;
+	onPrev?: (player: PlayerStore) => void;
 
 	/**
 	 * Called when the player has paused the reading.
 	 */
-	onPause?: () => void;
+	onPause?: (player: PlayerStore) => void;
 
 	/**
 	 * Called when the player has started a repeation iteration having the repeat toggle on.
 	 */
-	onRepeat?: () => void;
+	onRepeat?: (player: PlayerStore) => void;
 
 	/**
 	 * Called when the player has reset the reading to the beginning.
 	 */
-	onReset?: () => void;
+	onReset?: (player: PlayerStore) => void;
 
 	/**
 	 * Called when the player has toggled the repeat mode.
 	 */
-	onToggleRepeat?: () => void;
+	onToggleRepeat?: (player: PlayerStore) => void;
 
 	/**
 	 * Called when the player has toggled the zen mode.
 	 */
-	onToggleZenMode?: () => void;
+	onToggleZenMode?: (player: PlayerStore) => void;
 };
+
+interface PlayerEffects {
+	showConfetti(): void;
+}
 
 type PlayerStoreOptions = {
 	/**
@@ -97,28 +100,43 @@ const defaults = (): PlayerStoreOptions => ({
 	spawnCheckpointAt: 0,
 });
 
-export class PlayerStore {
+export class PlayerStore implements PlayerEffects {
 	nodes = $state<TextNode[]>([]);
 	options = $state<PlayerStoreOptions>(defaults());
 	hooks = $state<Hooks>({});
 
 	// State
-	checkpoint = $state<number>(0);
-	isPlaying = $state<boolean>(false);
-	isFinished = $state<boolean>(false);
-	currentValue = $derived(
+	#checkpoint = $state<number>(0);
+	#isPlaying = $state<boolean>(false);
+	#isFinished = $state<boolean>(false);
+	#currentValue = $derived(
 		this.nodes
-			.slice(this.checkpoint, this.checkpoint + this.options.wordsPerCycle)
+			.slice(this.#checkpoint, this.#checkpoint + this.options.wordsPerCycle)
 			.filter(Boolean)
 			.map((node) => node.value)
 			.join(' '),
 	);
+	#zenModeElement = $state<HTMLElement | undefined>();
 
 	// Toggles
 	isRepeating = $state<boolean>(false);
 	isZenMode = $state<boolean>(false);
 
-	#zenModeElement = $state<HTMLElement | undefined>();
+	get checkpoint() {
+		return this.#checkpoint;
+	}
+
+	get isPlaying() {
+		return this.#isPlaying;
+	}
+
+	get isFinished() {
+		return this.#isFinished;
+	}
+
+	get currentValue() {
+		return this.#currentValue;
+	}
 
 	set zenModeElement(element: HTMLElement | undefined) {
 		this.#zenModeElement = element;
@@ -143,22 +161,11 @@ export class PlayerStore {
 			this.hooks = hooks;
 		}
 
-		this.checkpoint = this.options.spawnCheckpointAt;
+		this.#checkpoint = this.options.spawnCheckpointAt;
 
 		$effect(() => {
-			if (this.isFinished) {
-				this.hooks.onFinish?.();
-
-				toast.success('Finished!', {
-					description: 'You have reached the end of the text.',
-				});
-
-				confetti({
-					particleCount: 100,
-					scalar: 1.2,
-					spread: 360,
-					origin: { y: 0 },
-				});
+			if (this.#isFinished) {
+				this.hooks.onFinish?.(this);
 			}
 		});
 
@@ -174,29 +181,29 @@ export class PlayerStore {
 			}
 		});
 
-		this.hooks.onInit?.();
+		this.hooks.onInit?.(this);
 	}
 
 	async play() {
-		this.hooks.onPlay?.();
+		this.hooks.onPlay?.(this);
 
-		if (this.isFinished) {
-			this.checkpoint = -1;
+		if (this.#isFinished) {
+			this.#checkpoint = -1;
 		}
 
-		this.isPlaying = true;
-		this.isFinished = false;
+		this.#isPlaying = true;
+		this.#isFinished = false;
 
-		while (this.isPlaying) {
+		while (this.#isPlaying) {
 			const node = this.next();
 			if (!node) {
 				if (this.isRepeating) {
-					this.checkpoint = -1;
+					this.#checkpoint = -1;
 					continue;
 				}
 
-				this.isPlaying = false;
-				this.isFinished = true;
+				this.#isPlaying = false;
+				this.#isFinished = true;
 				break;
 			}
 
@@ -205,52 +212,62 @@ export class PlayerStore {
 	}
 
 	pause() {
-		this.isPlaying = false;
+		this.#isPlaying = false;
 
-		this.hooks.onPause?.();
+		this.hooks.onPause?.(this);
 	}
 
 	restart() {
-		this.isPlaying = false;
-		this.isFinished = false;
-		this.checkpoint = 0;
+		this.#isPlaying = false;
+		this.#isFinished = false;
+		this.#checkpoint = 0;
 
-		this.hooks.onReset?.();
+		this.hooks.onReset?.(this);
 	}
 
 	prev(): TextNode | undefined {
-		if (this.checkpoint - this.options.wordsPerCycle < 0) {
+		if (this.#checkpoint - this.options.wordsPerCycle < 0) {
 			return undefined;
 		}
 
-		this.checkpoint -= this.options.wordsPerCycle;
+		this.#checkpoint -= this.options.wordsPerCycle;
 
-		this.hooks.onPrev?.();
+		this.hooks.onPrev?.(this);
 
-		return this.nodes[this.checkpoint];
+		return this.nodes[this.#checkpoint];
 	}
 
 	next(): TextNode | undefined {
-		if (this.checkpoint + this.options.wordsPerCycle > this.nodes.length - 1) {
+		if (this.#checkpoint + this.options.wordsPerCycle > this.nodes.length - 1) {
 			return undefined;
 		}
 
-		this.checkpoint += this.options.wordsPerCycle;
+		this.#checkpoint += this.options.wordsPerCycle;
 
-		this.hooks.onNext?.();
+		this.hooks.onNext?.(this);
 
-		return this.nodes[this.checkpoint];
+		return this.nodes[this.#checkpoint];
 	}
 
 	toggleRepeat() {
 		this.isRepeating = !this.isRepeating;
 
-		this.hooks.onToggleRepeat?.();
+		this.hooks.onToggleRepeat?.(this);
 	}
 
 	toggleZenMode() {
 		this.isZenMode = !this.isZenMode;
 
-		this.hooks.onToggleZenMode?.();
+		this.hooks.onToggleZenMode?.(this);
+	}
+
+	// Effects
+	showConfetti() {
+		confetti({
+			particleCount: 100,
+			scalar: 1.2,
+			spread: 360,
+			origin: { y: 0 },
+		});
 	}
 }
