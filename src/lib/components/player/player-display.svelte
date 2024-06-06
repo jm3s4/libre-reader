@@ -10,7 +10,7 @@
 </script>
 
 <div
-	class="relative flex-1 bg-primary/03 border-2 border-primary/20 p-12 flex flex-wrap items-center justify-center gap-6 rounded-lg"
+	class="radial-background font-normal font-serif relative flex-1 bg-primary/03 border-2 border-primary/20 p-12 flex flex-wrap items-center justify-center gap-6 rounded-lg"
 >
 	{@render actions()}
 
@@ -21,7 +21,7 @@
 </div>
 
 {#snippet actions()}
-	<div class="absolute top-4 right-4 flex gap-1">
+	<div class="absolute top-4 right-4 flex bg-secondary rounded-lg overflow-hidden">
 		<Button
 			title="Manually save progress"
 			variant="ghost"

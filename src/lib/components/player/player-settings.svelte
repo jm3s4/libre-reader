@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { SwitchMode } from '$lib/components/switch-mode';
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
 	import type { PlayerStore } from '$lib/stores/player.svelte';
@@ -35,9 +34,5 @@
 		</div>
 
 		<span> Font size 6xl </span>
-	</div>
-
-	<div class="flex items-center">
-		<SwitchMode variant="outline" />
 	</div>
 </section>

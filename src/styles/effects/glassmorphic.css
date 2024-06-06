@@ -1,7 +1,0 @@
-.glassmorphic {
-  @apply bg-black/10 dark:bg-white/10 text-inherit backdrop-blur-lg;
-
-  &:hover {
-    @apply !bg-black/15 dark:!bg-white/15 !text-inherit;
-  }
-}

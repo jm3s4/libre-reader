@@ -1,11 +1,4 @@
 /* 
-# ;-----------;
-# ; OVERRIDES ;
-# ;-----------;
-*/
-/* @import url('./styles/overrides/scrollbar.css'); */
-
-/* 
 # ;-------------;
 # ; PREFERENCES ;
 # ;-------------;
@@ -13,23 +6,11 @@
 @import url('./styles/preferences/font-size.css');
 
 /* 
-# ;--------;
-# ; THEMES ;
-# ;--------;
-*/
-@import url('./styles/themes/bluebird.css');
-@import url('./styles/themes/cafe.css');
-@import url('./styles/themes/cherry-blossom.css');
-@import url('./styles/themes/old-school.css');
-
-/* 
 # ;---------;
 # ; EFFECTS ;
 # ;---------;
 */
-@import url('./styles/effects/glassmorphic.css');
 @import url('./styles/effects/radial-background.css');
-@import url('./styles/effects/shapes.css');
 
 * {
 	@apply border-border;
