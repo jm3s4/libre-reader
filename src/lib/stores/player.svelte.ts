@@ -185,6 +185,11 @@ export class PlayerStore implements PlayerEffects {
 	}
 
 	async play() {
+		if (this.#isPlaying) {
+			// Prevent calling this function multiple times
+			return;
+		}
+
 		this.hooks.onPlay?.(this);
 
 		if (this.#isFinished) {
@@ -247,6 +252,14 @@ export class PlayerStore implements PlayerEffects {
 		this.hooks.onNext?.(this);
 
 		return this.nodes[this.#checkpoint];
+	}
+
+	togglePlay() {
+		if (this.#isPlaying && !this.#isFinished) {
+			this.pause();
+		} else {
+			this.play();
+		}
 	}
 
 	toggleRepeat() {

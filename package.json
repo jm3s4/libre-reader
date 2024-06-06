@@ -19,7 +19,6 @@
 		"ci:release": "changeset tag"
 	},
 	"dependencies": {
-		"@svelte-put/shortcut": "^3.1.1",
 		"bits-ui": "^0.21.10",
 		"canvas-confetti": "^1.9.3",
 		"clsx": "^2.1.1",
@@ -36,6 +35,9 @@
 		"@changesets/cli": "^2.27.5",
 		"@iconify/json": "^2.2.217",
 		"@playwright/test": "^1.44.1",
+		"@svelte-put/copy": "^3.0.2",
+		"@svelte-put/shortcut": "^3.1.1",
+
 		"@sveltejs/adapter-auto": "^3.2.1",
 		"@sveltejs/kit": "^2.5.10",
 		"@sveltejs/vite-plugin-svelte": "^3.1.1",

@@ -57,13 +57,7 @@
 	use:shortcut="{{
 		trigger: {
 			key: ' ',
-			callback: () => {
-				if (player.isPlaying && !player.isFinished) {
-					player.pause();
-				} else {
-					player.play();
-				}
-			},
+			callback: () => player.togglePlay(),
 		},
 	}}"
 	on:shortcut="{handleShortcut}"
