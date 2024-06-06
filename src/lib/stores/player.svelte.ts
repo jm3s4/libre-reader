@@ -1,3 +1,4 @@
+import { browser } from '$app/environment';
 import { sleep } from '$lib/sleep';
 import type { TextNode } from '$lib/types';
 import confetti from 'canvas-confetti';
@@ -105,6 +106,13 @@ export class PlayerStore {
 	checkpoint = $state<number>(0);
 	isPlaying = $state<boolean>(false);
 	isFinished = $state<boolean>(false);
+	currentValue = $derived(
+		this.nodes
+			.slice(this.checkpoint, this.checkpoint + this.options.wordsPerCycle)
+			.filter(Boolean)
+			.map((node) => node.value)
+			.join(' '),
+	);
 
 	// Toggles
 	isRepeating = $state<boolean>(false);
@@ -155,9 +163,13 @@ export class PlayerStore {
 		});
 
 		$effect(() => {
+			if (!browser) {
+				return;
+			}
+
 			if (this.isZenMode) {
 				(this.#zenModeElement || document.body).requestFullscreen();
-			} else if (document.fullscreenEnabled) {
+			} else if (document.fullscreenElement && document.fullscreenElement) {
 				document.exitFullscreen();
 			}
 		});

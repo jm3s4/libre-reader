@@ -6,9 +6,4 @@
 	const nodes = new PlaintextParser(MOCKED_PLAINTEXT_TINY).getTextNodes();
 </script>
 
-<Player
-	{nodes}
-	wordsPerMinute="{300}"
-	wordsAtATime="{1}"
-	highlightMode="single"
-/>
+<Player {nodes} />

@@ -1,4 +1,4 @@
-:root[data-theme='old-school-hacker'] {
+:root[data-theme='old-school'] {
 	@apply font-mono;
 
 	--background: 120 0% 100%;
@@ -56,7 +56,7 @@
 	}
 }
 
-:root[data-theme='old-school-hacker'][data-theme-gradient-background-enabled='true'] {
+:root[data-theme='old-school'][data-theme-gradient-background-enabled='true'] {
 	body {
 		@apply bg-fixed bg-gradient-to-tr from-white/80 to-primary-50;
 	}
