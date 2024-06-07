@@ -1,5 +1,6 @@
 import { computed, effect, signal } from '@preact/signals-core';
 import deepmerge from 'deepmerge';
+import type { LectoraPlugin } from './plugin.ts';
 import { sleep } from './sleep.ts';
 import type { LectoraNode } from './types.ts';
 
@@ -20,14 +21,19 @@ export type ReaderHooks = {
 	onPause?: (reader: Reader) => void;
 
 	/**
-	 * Called when the reader has restarted the reading to the beginning.
-	 */
-	onRestart?: (reader: Reader) => void;
-
-	/**
 	 * Called when the reader has started a repeation iteration having the repeat toggle on.
 	 */
 	onRepeat?: (reader: Reader) => void;
+
+	/**
+	 * Called when the reader has gone to the start of the text.
+	 */
+	onGoToStart?: (reader: Reader) => void;
+
+	/**
+	 * Called when the reader has gone to the end of the text.
+	 */
+	onGoToEnd?: (reader: Reader) => void;
 
 	/**
 	 * Called when the next reading node has been spawned.
@@ -86,6 +92,16 @@ export type ReaderOptions = {
 	 * @default 0
 	 */
 	spawnCheckpointAt: number;
+
+	/**
+	 * Custom events that are automatically triggered by the reader and can be used to add custom behavior.
+	 */
+	hooks: ReaderHooks;
+
+	/**
+	 * Custom plugins that are automatically initialized by the reader and can be used to extend the reader.
+	 */
+	plugins: LectoraPlugin[];
 };
 
 const defaults = (): ReaderOptions => ({
@@ -93,12 +109,14 @@ const defaults = (): ReaderOptions => ({
 	wordsPerCycle: 1,
 	highlightMode: 'single',
 	spawnCheckpointAt: 0,
+	hooks: {},
+	plugins: [],
 });
 
 export class Reader {
 	nodes = signal<LectoraNode[]>([]);
 	options = signal<ReaderOptions>(defaults());
-	#hooks = signal<ReaderHooks>({});
+
 	#checkpoint = signal<number>(0);
 	#value = computed<string>(() =>
 		this.nodes.value
@@ -111,6 +129,7 @@ export class Reader {
 	#isFinished = signal<boolean>(false);
 	#isRepeating = signal<boolean>(false);
 
+	//#region Getters & Setters
 	get checkpoint() {
 		return this.#checkpoint.value;
 	}
@@ -137,21 +156,37 @@ export class Reader {
 			(this.options.value.wordsPerMinute * this.options.value.wordsPerCycle)
 		).toFixed(2);
 	}
+	//#endregion
 
-	constructor(nodes: LectoraNode[], options?: Partial<ReaderOptions>, hooks?: ReaderHooks) {
+	constructor(nodes: LectoraNode[], options?: Partial<ReaderOptions>) {
 		this.nodes.value = nodes;
 		this.options.value = deepmerge(this.options.value, options ?? {});
-		this.#hooks.value = hooks ?? {};
 		this.#checkpoint.value = this.options.value.spawnCheckpointAt;
+
+		for (const plugin of this.options.value.plugins ?? []) {
+			plugin.setup(this);
+		}
 
 		effect(() => {
 			if (this.#isFinished.value) {
-				this.#hooks.value.onFinish?.(this);
+				this.options.value.hooks.onFinish?.(this);
 			}
 		});
 
-		this.#hooks.value.onInit?.(this);
+		this.options.value.hooks.onInit?.(this);
 	}
+
+	//#region Plugin
+	registerPlugin(plugin: LectoraPlugin) {
+		this.options.value.plugins.push(plugin);
+		plugin.setup(this);
+	}
+
+	unregisterPlugin(plugin: LectoraPlugin) {
+		this.options.value.plugins = this.options.value.plugins.filter((p) => p !== plugin);
+		plugin.teardown?.(this);
+	}
+	//#endregion
 
 	play() {
 		// biome-ignore lint/suspicious/noAsyncPromiseExecutor: <explanation>
@@ -161,7 +196,7 @@ export class Reader {
 				return;
 			}
 
-			this.#hooks.value.onPlay?.(this);
+			this.options.value.hooks.onPlay?.(this);
 
 			if (this.#isFinished.value) {
 				this.#checkpoint.value = -1;
@@ -175,7 +210,7 @@ export class Reader {
 				if (!node) {
 					if (this.#isRepeating.value) {
 						this.#checkpoint.value = -1;
-						this.#hooks.value.onRepeat?.(this);
+						this.options.value.hooks.onRepeat?.(this);
 						continue;
 					}
 
@@ -194,15 +229,23 @@ export class Reader {
 	pause() {
 		this.#isPlaying.value = false;
 
-		this.#hooks.value.onPause?.(this);
+		this.options.value.hooks.onPause?.(this);
 	}
 
-	restart() {
+	goToStart() {
 		this.#isPlaying.value = false;
 		this.#isFinished.value = false;
 		this.#checkpoint.value = 0;
 
-		this.#hooks.value.onRestart?.(this);
+		this.options.value.hooks.onGoToStart?.(this);
+	}
+
+	goToEnd() {
+		this.#isPlaying.value = false;
+		this.#isFinished.value = true;
+		this.#checkpoint.value = this.nodes.value.length - 1;
+
+		this.options.value.hooks.onGoToEnd?.(this);
 	}
 
 	prev(): LectoraNode | undefined {
@@ -212,7 +255,7 @@ export class Reader {
 
 		this.#checkpoint.value -= this.options.value.wordsPerCycle;
 
-		this.#hooks.value.onPrev?.(this);
+		this.options.value.hooks.onPrev?.(this);
 
 		return this.nodes.value[this.#checkpoint.value];
 	}
@@ -224,11 +267,12 @@ export class Reader {
 
 		this.#checkpoint.value += this.options.value.wordsPerCycle;
 
-		this.#hooks.value.onNext?.(this);
+		this.options.value.hooks.onNext?.(this);
 
 		return this.nodes.value[this.#checkpoint.value];
 	}
 
+	//#region Toggles
 	togglePlay() {
 		if (this.#isPlaying.value && !this.#isFinished.value) {
 			this.pause();
@@ -236,12 +280,13 @@ export class Reader {
 			this.play();
 		}
 
-		this.#hooks.value.onTogglePlay?.(this);
+		this.options.value.hooks.onTogglePlay?.(this);
 	}
 
 	toggleRepeat() {
 		this.#isRepeating.value = !this.#isRepeating.value;
 
-		this.#hooks.value.onToggleRepeat?.(this);
+		this.options.value.hooks.onToggleRepeat?.(this);
 	}
+	//#endregion
 }

@@ -1,5 +1,5 @@
 import { defineConfig } from 'vite';
-import { alias } from '../alias.ts';
+import { alias } from '../vite-alias.ts';
 
 export default defineConfig({
 	base: '/playground/',

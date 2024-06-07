@@ -11,8 +11,9 @@ describe('Reader', () => {
 			onInit: jest.fn(),
 			onPlay: jest.fn(),
 			onPause: jest.fn(),
-			onRestart: jest.fn(),
 			onRepeat: jest.fn(),
+			onGoToStart: jest.fn(),
+			onGoToEnd: jest.fn(),
 			onNext: jest.fn(),
 			onPrev: jest.fn(),
 			onFinish: jest.fn(),
@@ -53,11 +54,34 @@ describe('Reader', () => {
 		expect(reader.isFinished).toBeFalse();
 	});
 
-	it('should correctly handle the restart state', () => {
-		reader.restart();
+	it('should correctly handle the go to start state', () => {
+		reader = new Reader(
+			[
+				{ id: 0, kind: 'paragraph', value: 'Hello,' },
+				{ id: 1, kind: 'paragraph', value: 'world!' },
+				{ id: 2, kind: 'paragraph', value: 'This' },
+				{ id: 3, kind: 'paragraph', value: 'is' },
+				{ id: 4, kind: 'paragraph', value: 'a' },
+				{ id: 5, kind: 'paragraph', value: 'test' },
+			],
+			{ spawnCheckpointAt: 3 },
+		);
+		expect(reader.checkpoint).toBe(3);
+		expect(reader.value).toBe('is');
+		expect(reader.isPlaying).toBeFalse();
+		expect(reader.isFinished).toBeFalse();
+
+		reader.goToStart();
 		expect(reader.isPlaying).toBeFalse();
 		expect(reader.isFinished).toBeFalse();
 		expect(reader.checkpoint).toBe(0);
+	});
+
+	it('should correctly handle the go to end state', () => {
+		reader.goToEnd();
+		expect(reader.isPlaying).toBeFalse();
+		expect(reader.isFinished).toBeTrue();
+		expect(reader.checkpoint).toBeGreaterThan(0);
 	});
 
 	it('should correctly handle the next and prev states', () => {
@@ -184,15 +208,16 @@ describe('Reader', () => {
 		expect(hooks.onPause).toHaveBeenCalledWith(expect.any(Reader));
 	});
 
-	it('should call the onRestart hook when the reader restarts', () => {
-		reader.restart();
-		expect(hooks.onRestart).toHaveBeenCalledWith(expect.any(Reader));
+	it('should call the onRepeat hook when the reader repeats', () => {
+		reader.toggleRepeat();
+		reader.play().then(() => {
+			expect(hooks.onRepeat).toHaveBeenCalledWith(expect.any(Reader));
+		});
 	});
 
-	it('should call the onRepeat hook when the reader repeats', async () => {
-		reader.toggleRepeat();
-		await reader.play();
-		expect(reader.isFinished).toBeTrue();
+	it('should call the onRestart hook when the reader restarts', () => {
+		reader.goToStart();
+		expect(hooks.onGoToStart).toHaveBeenCalledWith(expect.any(Reader));
 	});
 
 	it('should call the onNext hook when the reader moves to the next node', () => {

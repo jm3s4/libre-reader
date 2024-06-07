@@ -1,7 +1,7 @@
 {
 	"name": "@lectora/plugin-speech-to-text",
 	"version": "0.0.0",
-	"description": "Plugin to add speech-to-text capabilities to lectora",
+	"description": "Plugin to add speech-to-text capabilities to Lectora",
 	"keywords": [
 		"lectora",
 		"reader",

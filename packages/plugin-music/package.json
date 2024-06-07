@@ -1,7 +1,7 @@
 {
 	"name": "@lectora/plugin-music",
 	"version": "0.0.0",
-	"description": "Plugin to play copyright-free ambient music while reading",
+	"description": "Copy-right free music player to ambient reading sessions",
 	"keywords": [
 		"lectora",
 		"reader",

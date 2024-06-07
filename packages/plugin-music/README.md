@@ -1,6 +1,6 @@
 # @lectora/plugin-music
 
-Plugin to play copyright-free ambient music while reading
+Copy-right free music player to ambient reading sessions
 
 ## Changelog
 

@@ -1,6 +1,6 @@
 # @lectora/plugin-speech-to-text
 
-Plugin to add speech-to-text capabilities to lectora
+Plugin to add speech-to-text capabilities to Lectora
 
 ## Changelog
 
