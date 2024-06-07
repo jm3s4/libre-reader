@@ -1,9 +1,9 @@
 {
-	"name": "@lector/plugin-music",
+	"name": "@lectora/plugin-music",
 	"version": "0.0.0",
 	"description": "Plugin to play copyright-free ambient music while reading",
 	"keywords": [
-		"lector",
+		"lectora",
 		"reader",
 		"speed-reader",
 		"text-to-speech",
@@ -14,13 +14,13 @@
 		"ebook",
 		"docx"
 	],
-	"homepage": "https://github.com/jm2097/lector/tree/main/packages/plugin-music#readme",
+	"homepage": "https://github.com/jm2097/lectora/tree/main/packages/plugin-music#readme",
 	"bugs": {
-		"url": "https://github.com/jm2097/lector/issues"
+		"url": "https://github.com/jm2097/lectora/issues"
 	},
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/jm2097/lector",
+		"url": "https://github.com/jm2097/lectora",
 		"directory": "packages/plugin-music"
 	},
 	"license": "MIT",
@@ -33,9 +33,9 @@
 			"default": "./dist/index.mjs"
 		}
 	},
-	"main": "dist/index.mjs",
-	"module": "dist/index.mjs",
-	"types": "dist/index.d.ts",
+	"main": "./dist/index.mjs",
+	"module": "./dist/index.mjs",
+	"types": "./dist/index.d.ts",
 	"files": ["dist"],
 	"scripts": {
 		"build": "unbuild",

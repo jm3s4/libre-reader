@@ -1,0 +1,47 @@
+{
+	"name": "@lectora/plugin-zen-mode",
+	"version": "0.0.0",
+	"description": "Plugin to remove distractions and make the window fullscreen",
+	"keywords": [
+		"lectora",
+		"reader",
+		"speed-reader",
+		"text-to-speech",
+		"pdf",
+		"epub",
+		"mobi",
+		"kindle",
+		"ebook",
+		"docx"
+	],
+	"homepage": "https://github.com/jm2097/lectora/tree/main/packages/plugin-zen-mode#readme",
+	"bugs": {
+		"url": "https://github.com/jm2097/lectora/issues"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/jm2097/lectora",
+		"directory": "packages/plugin-zen-mode"
+	},
+	"license": "MIT",
+	"author": "Juan Mesa <juanmesa2097@proton.me>",
+	"sideEffects": false,
+	"type": "module",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.mjs"
+		}
+	},
+	"main": "./dist/index.mjs",
+	"module": "./dist/index.mjs",
+	"types": "./dist/index.d.ts",
+	"files": ["dist"],
+	"scripts": {
+		"build": "unbuild",
+		"stub": "unbuild --stub"
+	},
+	"publishConfig": {
+		"access": "public"
+	}
+}

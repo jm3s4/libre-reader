@@ -1,4 +1,4 @@
-import type { LectorNode } from '@lector/core';
+import type { LectoraNode } from 'lectora';
 
 export class Parser {
 	#text: string;
@@ -7,10 +7,10 @@ export class Parser {
 		this.#text = text;
 	}
 
-	getNodes(): LectorNode[] {
+	getNodes(): LectoraNode[] {
 		const words: string[] = this.#text.match(/\S+/g) || [];
 
-		const nodes: LectorNode[] = words.map((word, idx) => ({
+		const nodes: LectoraNode[] = words.map((word, idx) => ({
 			id: idx,
 			kind: 'paragraph',
 			value: word,

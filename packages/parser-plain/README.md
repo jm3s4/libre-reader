@@ -1,6 +1,6 @@
-# @lector/parser-plain
+# @lectora/parser-plain
 
-Lector parser for plaintext
+lectora parser for plaintext
 
 ## Changelog
 

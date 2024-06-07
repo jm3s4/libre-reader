@@ -1,4 +1,10 @@
 import { defineBuildConfig } from 'unbuild';
-import preset from '../../build.preset';
 
-export default defineBuildConfig({ preset });
+export default defineBuildConfig({
+	entries: ['src/index'],
+	declaration: true,
+	clean: true,
+	rollup: {
+		emitCJS: true,
+	},
+});

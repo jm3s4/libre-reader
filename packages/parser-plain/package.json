@@ -1,9 +1,9 @@
 {
-	"name": "@lector/parser-plain",
+	"name": "@lectora/parser-plain",
 	"version": "0.0.0",
-	"description": "Lector parser for plaintext",
+	"description": "lectora parser for plaintext",
 	"keywords": [
-		"lector",
+		"lectora",
 		"reader",
 		"speed-reader",
 		"text-to-speech",
@@ -14,13 +14,13 @@
 		"ebook",
 		"docx"
 	],
-	"homepage": "https://github.com/jm2097/lector/tree/main/packages/parser-plain#readme",
+	"homepage": "https://github.com/jm2097/lectora/tree/main/packages/parser-plain#readme",
 	"bugs": {
-		"url": "https://github.com/jm2097/lector/issues"
+		"url": "https://github.com/jm2097/lectora/issues"
 	},
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/jm2097/lector",
+		"url": "https://github.com/jm2097/lectora",
 		"directory": "packages/parser-plain"
 	},
 	"license": "MIT",
@@ -33,18 +33,18 @@
 			"default": "./dist/index.mjs"
 		}
 	},
-	"main": "dist/index.mjs",
-	"module": "dist/index.mjs",
-	"types": "dist/index.d.ts",
+	"main": "./dist/index.mjs",
+	"module": "./dist/index.mjs",
+	"types": "./dist/index.d.ts",
 	"files": ["dist"],
 	"scripts": {
 		"build": "unbuild",
-		"stub": "unbuild"
+		"stub": "unbuild --stub"
 	},
 	"publishConfig": {
 		"access": "public"
 	},
 	"dependencies": {
-		"@lector/core": "workspace:*"
+		"lectora": "workspace:*"
 	}
 }

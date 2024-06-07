@@ -1,28 +1,15 @@
 {
-	"name": "playground",
-	"version": "0.0.1",
+	"name": "@lectora/playground",
 	"private": true,
+	"version": "0.0.0",
 	"type": "module",
 	"scripts": {
-		"dev": "vite dev",
-		"build": "vite build",
-		"preview": "vite preview",
-		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch"
+		"dev": "vite --open",
+		"build": "tsc && vite build",
+		"preview": "vite preview"
 	},
 	"dependencies": {
-		"canvas-confetti": "^1.9.3"
-	},
-	"devDependencies": {
-		"@sveltejs/adapter-auto": "^3.2.1",
-		"@sveltejs/kit": "^2.5.10",
-		"@sveltejs/vite-plugin-svelte": "^3.1.1",
-		"@types/canvas-confetti": "^1.6.4",
-		"@lector/svelte": "workspace:*",
-		"svelte": "^5.0.0-next.151",
-		"svelte-check": "^3.8.0",
-		"tslib": "^2.6.3",
-		"typescript": "^5.4.5",
-		"vite": "^5.2.12"
+		"lectora": "workspace:*",
+		"@lectora/parser-plain": "workspace:*"
 	}
 }
