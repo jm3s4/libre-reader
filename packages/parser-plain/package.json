@@ -1,7 +1,7 @@
 {
 	"name": "@lector/parser-plain",
 	"version": "0.0.0",
-	"description": "Lector parser for plaintext format",
+	"description": "Lector parser for plaintext",
 	"keywords": [
 		"lector",
 		"reader",

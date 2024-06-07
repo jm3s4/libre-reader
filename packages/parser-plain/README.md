@@ -1,6 +1,6 @@
 # @lector/parser-plain
 
-Lector parser for plaintext format
+Lector parser for plaintext
 
 ## Changelog
 

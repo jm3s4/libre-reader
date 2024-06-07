@@ -1,0 +1,47 @@
+{
+	"name": "@lector/parser-ebook",
+	"version": "0.0.0",
+	"description": "Lector parser for eBook",
+	"keywords": [
+		"lector",
+		"reader",
+		"speed-reader",
+		"text-to-speech",
+		"pdf",
+		"epub",
+		"mobi",
+		"kindle",
+		"ebook",
+		"docx"
+	],
+	"homepage": "https://github.com/jm2097/lector/tree/main/packages/parser-ebook#readme",
+	"bugs": {
+		"url": "https://github.com/jm2097/lector/issues"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/jm2097/lector",
+		"directory": "packages/parser-ebook"
+	},
+	"license": "MIT",
+	"author": "Juan Mesa <juanmesa2097@proton.me>",
+	"sideEffects": false,
+	"type": "module",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.mjs"
+		}
+	},
+	"main": "dist/index.mjs",
+	"module": "dist/index.mjs",
+	"types": "dist/index.d.ts",
+	"files": ["dist"],
+	"scripts": {
+		"build": "unbuild",
+		"stub": "unbuild --stub"
+	},
+	"publishConfig": {
+		"access": "public"
+	}
+}
