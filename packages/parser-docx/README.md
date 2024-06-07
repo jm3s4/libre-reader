@@ -1,6 +1,6 @@
-# @lector/parser-docx
+# @lectora/parser-docx
 
-Lector parser for DOCX
+lectora parser for DOCX
 
 ## Changelog
 

@@ -1,6 +1,6 @@
-# @lector/parser-epub
+# @lectora/parser-epub
 
-Lector parser for EPUB
+lectora parser for EPUB
 
 ## Changelog
 

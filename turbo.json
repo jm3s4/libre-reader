@@ -4,10 +4,6 @@
 		"build": {
 			"dependsOn": ["^build"],
 			"outputs": [".svelte-kit/**", "build/**"]
-		},
-		"stub": {
-			"cache": false,
-			"persistent": true
 		}
 	}
 }

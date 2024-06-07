@@ -1,6 +1,6 @@
-# @lector/parser-pdf
+# @lectora/parser-pdf
 
-Lector parser for PDF
+lectora parser for PDF
 
 ## Changelog
 

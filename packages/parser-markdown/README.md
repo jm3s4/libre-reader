@@ -1,6 +1,6 @@
-# @lector/parser-markdown
+# @lectora/parser-markdown
 
-Lector parser for Markdown
+lectora parser for Markdown
 
 ## Changelog
 

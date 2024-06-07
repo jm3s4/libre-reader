@@ -1,7 +1,9 @@
-import { sveltekit } from '@sveltejs/kit/vite';
-import unocss from 'unocss/vite';
 import { defineConfig } from 'vite';
+import { alias } from '../alias.ts';
 
 export default defineConfig({
-	plugins: [unocss(), sveltekit()],
+	base: '/playground/',
+	resolve: {
+		alias,
+	},
 });

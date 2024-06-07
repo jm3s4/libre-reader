@@ -1,9 +1,9 @@
 {
-	"name": "@lector/plugin-library",
+	"name": "@lectora/plugin-library",
 	"version": "0.0.0",
-	"description": "Plugin to add playlists and bookmarks to Lector",
+	"description": "Plugin to add playlists and bookmarks to lectora",
 	"keywords": [
-		"lector",
+		"lectora",
 		"reader",
 		"speed-reader",
 		"text-to-speech",
@@ -14,13 +14,13 @@
 		"ebook",
 		"docx"
 	],
-	"homepage": "https://github.com/jm2097/lector/tree/main/packages/plugin-library#readme",
+	"homepage": "https://github.com/jm2097/lectora/tree/main/packages/plugin-library#readme",
 	"bugs": {
-		"url": "https://github.com/jm2097/lector/issues"
+		"url": "https://github.com/jm2097/lectora/issues"
 	},
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/jm2097/lector",
+		"url": "https://github.com/jm2097/lectora",
 		"directory": "packages/plugin-library"
 	},
 	"license": "MIT",
@@ -33,9 +33,9 @@
 			"default": "./dist/index.mjs"
 		}
 	},
-	"main": "dist/index.mjs",
-	"module": "dist/index.mjs",
-	"types": "dist/index.d.ts",
+	"main": "./dist/index.mjs",
+	"module": "./dist/index.mjs",
+	"types": "./dist/index.d.ts",
 	"files": ["dist"],
 	"scripts": {
 		"build": "unbuild",

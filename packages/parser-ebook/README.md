@@ -1,6 +1,6 @@
-# @lector/parser-ebook
+# @lectora/parser-ebook
 
-Lector parser for eBook
+lectora parser for eBook
 
 ## Changelog
 

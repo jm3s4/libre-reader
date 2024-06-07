@@ -1,6 +1,6 @@
-# @lector/plugin-library
+# @lectora/plugin-library
 
-Plugin to add playlists and bookmarks to Lector
+Plugin to add playlists and bookmarks to lectora
 
 ## Changelog
 
