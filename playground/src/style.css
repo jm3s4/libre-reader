@@ -20,7 +20,7 @@ body {
 }
 
 button {
-	@apply rounded border border-transparent;
+	@apply rounded border-2 border-transparent;
 	@apply py-1 px-3 text-base font-normal;
 	@apply bg-stone-900 cursor-pointer;
 	@apply transition-colors;
@@ -32,6 +32,10 @@ button {
 	&:focus,
 	&:focus-visible {
 		@apply outline-4 outline-blue/50;
+	}
+
+	&[data-librereader-control-toggle-active='true'] {
+		@apply border-blue;
 	}
 }
 

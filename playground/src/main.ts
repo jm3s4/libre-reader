@@ -31,6 +31,7 @@ const reader = new Reader(
 	for (const [position, controls] of sectionControls) {
 		for (const control of controls) {
 			const button = document.createElement('button');
+			button.id = control.id;
 			button.textContent = control.text ?? '';
 			button.addEventListener('click', control.runFn);
 			ui.controls.querySelector(`#app-controls-${position}`)?.appendChild(button);
@@ -40,4 +41,12 @@ const reader = new Reader(
 
 effect(() => {
 	ui.display.textContent = reader.value;
+});
+
+effect(() => {
+	document
+		.querySelector('#controlToggleRepeat')
+		?.setAttribute('data-librereader-control-toggle-active', String(reader.isRepeating));
+
+	document.querySelector('#controlToggleZenMode')?.setAttribute('data-librereader-control-toggle-active', String());
 });

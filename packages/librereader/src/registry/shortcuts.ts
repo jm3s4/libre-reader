@@ -81,11 +81,6 @@ export class ShortcutsRegistry {
 	constructor(reader: Reader, options?: Partial<ShortcutsRegistryOptions>) {
 		this.#reader = reader;
 		this.#options = deepmerge(defaults(), options ?? {});
-		this.#keyboardShortcuts = new Map();
-
-		for (const shortcut of DEFAULT_KEYBOARD_SHORTCUTS) {
-			this.addKeyboardShortcut(shortcut);
-		}
 
 		this.#autoload();
 	}
@@ -146,7 +141,7 @@ export class ShortcutsRegistry {
 	}
 
 	#autoloadKeyboard() {
-		for (const shortcut of this.#keyboardShortcuts.values()) {
+		for (const shortcut of DEFAULT_KEYBOARD_SHORTCUTS) {
 			this.#bindKeyboardShortcut(shortcut);
 		}
 	}
@@ -154,6 +149,7 @@ export class ShortcutsRegistry {
 	#bindKeyboardShortcut(shortcut: KeyboardShortcut) {
 		hotkeys(normalizeKey(shortcut.key), (event) => {
 			event.preventDefault();
+			event.stopPropagation();
 			shortcut.runFn(this.#reader);
 		});
 	}

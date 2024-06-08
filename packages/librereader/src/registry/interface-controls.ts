@@ -2,10 +2,11 @@ import deepmerge from 'deepmerge';
 import type { Reader } from '../reader.ts';
 
 export type Control = {
+	id: string;
 	text?: string;
 	icon?: string;
 	meta?: Record<string, string>;
-	runFn: () => void;
+	runFn: (event: Event) => void;
 };
 
 type ControlPosition = 'left' | 'center' | 'right';
@@ -28,24 +29,33 @@ export class InterfaceControlsRegistry {
 	}
 
 	constructor(reader: Reader, options?: InterfaceControlsRegistryOptions) {
-		this.#controls = deepmerge(
+		this.#controls = deepmerge<Controls>(
 			{
 				left: [],
 				center: [
 					{
+						id: 'controlPrev',
 						text: 'Previous',
 						runFn: () => reader.prev(),
 					},
 					{
+						id: 'controlPlayPause',
 						text: 'Play/Pause',
 						runFn: () => reader.togglePlay(),
 					},
 					{
+						id: 'controlNext',
 						text: 'Next',
 						runFn: () => reader.next(),
 					},
 				],
-				right: [],
+				right: [
+					{
+						id: 'controlToggleRepeat',
+						text: 'Toggle Repeat',
+						runFn: () => reader.toggleRepeat(),
+					},
+				],
 			},
 			options?.controls ?? {},
 		);

@@ -15,13 +15,14 @@ export default definePlugin<PluginConfig>((reader, config) => {
 	reader.registry.interfaceControls?.addControl({
 		position: 'right',
 		control: {
+			id: 'controlToggleZenMode',
 			text: 'Zen Mode',
 			runFn: () => handleZenMode(element),
 		},
 	});
 
 	reader.registry.shortcuts?.addKeyboardShortcut({
-		key: 'space',
+		key: 'z',
 		name: 'Toggle Zen Mode',
 		runFn: () => handleZenMode(element),
 	});

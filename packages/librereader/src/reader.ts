@@ -205,15 +205,15 @@ export class Reader {
 	//#endregion
 
 	play() {
+		if (this.#isPlaying.value) {
+			// Prevent calling this function multiple times
+			return;
+		}
+
+		this.options.value.hooks.onPlay?.(this);
+
 		// biome-ignore lint/suspicious/noAsyncPromiseExecutor: <explanation>
 		return new Promise<void>(async (resolve) => {
-			if (this.#isPlaying.value) {
-				// Prevent calling this function multiple times
-				return;
-			}
-
-			this.options.value.hooks.onPlay?.(this);
-
 			if (this.#isFinished.value) {
 				this.#checkpoint.value = -1;
 			}
