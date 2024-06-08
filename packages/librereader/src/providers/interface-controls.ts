@@ -138,7 +138,7 @@ export class InterfaceControlsProvider {
 	moveControl(id: string) {
 		const control = this.#controls.get(id);
 		if (!control) {
-			throw new Error(`Cannot find control with id "${id}"`);
+			throw new Error(`Cannot find control with id "${id}".`);
 		}
 
 		return {

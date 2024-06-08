@@ -144,6 +144,10 @@ export class Reader {
 	#events = new Map<string, ReaderEventListener[]>();
 
 	//#region Getters & Setters
+	get plugins() {
+		return Object.freeze(this.options.value.plugins ?? []);
+	}
+
 	get checkpoint() {
 		return this.#checkpoint.value;
 	}

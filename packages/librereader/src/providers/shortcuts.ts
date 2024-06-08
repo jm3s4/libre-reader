@@ -3,12 +3,6 @@ import deepmerge from 'deepmerge';
 import hotkeys from 'hotkeys-js';
 import type { Reader } from '../reader.ts';
 
-type KeyboardShortcut = {
-	key: string;
-	name: string;
-	runFn: (reader: Reader) => void;
-};
-
 type KeyboardOptions = {
 	isDefaultShortcutsEnabled?: boolean;
 };
@@ -21,6 +15,12 @@ type MouseOptions = {
 export type ShortcutsProviderOptions = {
 	keyboard: KeyboardOptions;
 	mouse: MouseOptions;
+};
+
+export type KeyboardShortcut = {
+	key: string;
+	name: string;
+	runFn: (reader: Reader) => void;
 };
 
 const defaults = (): ShortcutsProviderOptions => ({

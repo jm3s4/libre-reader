@@ -1,4 +1,5 @@
 import { Parser } from '@librereader/parser-plain';
+import pluginVimMode from '@librereader/plugin-vim-mode';
 import pluginZenMode from '@librereader/plugin-zen-mode';
 import { type InterfaceControl, Reader, effect, provideInterfaceControls, provideShortcuts } from 'librereader';
 
@@ -18,6 +19,9 @@ const reader = new Reader(
 	nodes,
 	{
 		plugins: [
+			pluginVimMode({
+				shouldRemapBindings: true,
+			}),
 			pluginZenMode({
 				focusElement: ui.app,
 			}),

@@ -29,6 +29,7 @@
 		"@librereader/parser-pdf": "workspace:*",
 		"@librereader/parser-plain": "workspace:*",
 		"@librereader/plugin-library": "workspace:*",
+		"@librereader/plugin-vim-mode": "workspace:*",
 		"@librereader/plugin-music": "workspace:*",
 		"@librereader/plugin-zen-mode": "workspace:*",
 		"@playwright/test": "^1.44.1",
