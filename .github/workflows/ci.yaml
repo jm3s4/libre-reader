@@ -41,14 +41,14 @@ jobs:
       - name: Test
         run: bun run test:coverage
 
-      - name: Create release pull-request
-        if: github.event_name == 'push' && github.workflow == 'CI'
-        id: changesets
-        uses: changesets/action@v1
-        with:
-          version: bun run ci:version
-          publish: bun run ci:release
-          title: '[Release]: changesets 📦'
-          commit: '📦 Version packages'
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # - name: Create release pull-request
+      #   if: github.event_name == 'push' && github.workflow == 'CI'
+      #   id: changesets
+      #   uses: changesets/action@v1
+      #   with:
+      #     version: bun run ci:version
+      #     publish: bun run ci:release
+      #     title: '[Release]: changesets 📦'
+      #     commit: '📦 Version packages'
+      #   env:
+      #     GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
