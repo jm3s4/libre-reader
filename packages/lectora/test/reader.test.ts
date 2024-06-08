@@ -34,8 +34,7 @@ describe('Reader', () => {
 				{ id: 8, kind: 'paragraph', value: 'reader' },
 				{ id: 9, kind: 'paragraph', value: 'class.' },
 			],
-			{},
-			hooks,
+			{ hooks },
 		);
 	});
 
@@ -128,10 +127,11 @@ describe('Reader', () => {
 				{ id: 0, kind: 'paragraph', value: 'Hello,' },
 				{ id: 1, kind: 'paragraph', value: 'world!' },
 			],
-			{},
 			{
-				onRepeat: (reader) => {
-					expect(reader.checkpoint).toBe(-1);
+				hooks: {
+					onRepeat: (reader) => {
+						expect(reader.checkpoint).toBe(-1);
+					},
 				},
 			},
 		);
@@ -179,11 +179,11 @@ describe('Reader', () => {
 			],
 			{
 				spawnCheckpointAt: 2,
-			},
-			{
-				onInit: (reader) => {
-					expect(reader.checkpoint).toBe(2);
-					expect(reader.value).toBe('This');
+				hooks: {
+					onInit: (reader) => {
+						expect(reader.checkpoint).toBe(2);
+						expect(reader.value).toBe('This');
+					},
 				},
 			},
 		);

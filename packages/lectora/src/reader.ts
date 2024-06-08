@@ -1,6 +1,8 @@
 import { computed, effect, signal } from '@preact/signals-core';
 import deepmerge from 'deepmerge';
 import type { LectoraPlugin } from './plugin.ts';
+import type { InterfaceControlsRegistry } from './registry/interface-controls.ts';
+import type { ShortcutsRegistry } from './registry/shortcuts.ts';
 import { sleep } from './sleep.ts';
 import type { LectoraNode } from './types.ts';
 
@@ -104,6 +106,11 @@ export type ReaderOptions = {
 	plugins: LectoraPlugin[];
 };
 
+export type ReaderRegistry = {
+	shortcuts?: ShortcutsRegistry;
+	interfaceControls?: InterfaceControlsRegistry;
+};
+
 const defaults = (): ReaderOptions => ({
 	wordsPerMinute: 300,
 	wordsPerCycle: 1,
@@ -116,6 +123,7 @@ const defaults = (): ReaderOptions => ({
 export class Reader {
 	nodes = signal<LectoraNode[]>([]);
 	options = signal<ReaderOptions>(defaults());
+	registry: ReaderRegistry = {};
 
 	#checkpoint = signal<number>(0);
 	#value = computed<string>(() =>
@@ -158,10 +166,14 @@ export class Reader {
 	}
 	//#endregion
 
-	constructor(nodes: LectoraNode[], options?: Partial<ReaderOptions>) {
+	constructor(nodes: LectoraNode[], options?: Partial<ReaderOptions>, managers: ((reader: Reader) => void)[] = []) {
 		this.nodes.value = nodes;
 		this.options.value = deepmerge(this.options.value, options ?? {});
 		this.#checkpoint.value = this.options.value.spawnCheckpointAt;
+
+		for (const addManager of managers) {
+			addManager(this);
+		}
 
 		for (const plugin of this.options.value.plugins ?? []) {
 			plugin.setup(this);
