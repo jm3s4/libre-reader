@@ -1,6 +1,6 @@
 import { Parser } from '@librereader/parser-plain';
 import pluginZenMode from '@librereader/plugin-zen-mode';
-import { Reader, effect, withInterfaceControls, withShortcuts } from 'librereader';
+import { type InterfaceControl, Reader, effect, withInterfaceControls, withShortcuts } from 'librereader';
 
 import '@unocss/reset/tailwind.css';
 import 'virtual:uno.css';
@@ -13,6 +13,7 @@ const ui = {
 };
 
 const nodes = new Parser('Hello, everyone! This is LibreReader with plain parser for testing purposes 😸').getNodes();
+
 const reader = new Reader(
 	nodes,
 	{
@@ -25,28 +26,57 @@ const reader = new Reader(
 	[withShortcuts(), withInterfaceControls()],
 );
 
-(() => {
-	const sectionControls = Object.entries(reader.registry.interfaceControls?.controls ?? {});
-
-	for (const [position, controls] of sectionControls) {
-		for (const control of controls) {
-			const button = document.createElement('button');
-			button.id = control.id;
-			button.textContent = control.text ?? '';
-			button.addEventListener('click', control.runFn);
-			ui.controls.querySelector(`#app-controls-${position}`)?.appendChild(button);
-		}
-	}
-})();
-
 effect(() => {
 	ui.display.textContent = reader.value;
 });
 
 effect(() => {
+	const isRepeating = reader.isRepeating;
+
 	document
 		.querySelector('#controlToggleRepeat')
-		?.setAttribute('data-librereader-control-toggle-active', String(reader.isRepeating));
-
-	document.querySelector('#controlToggleZenMode')?.setAttribute('data-librereader-control-toggle-active', String());
+		?.setAttribute('data-librereader-control-toggle-active', String(isRepeating));
 });
+
+reader.on('zenMode', (isZenMode) => {
+	document
+		.querySelector('#controlToggleZenMode')
+		?.setAttribute('data-librereader-control-toggle-active', String(isZenMode));
+});
+
+function renderControls() {
+	const controlGroups = [
+		{
+			controls: reader.registry.interfaceControls?.controlsLeft ?? [],
+			elementId: '#app-controls-left',
+		},
+		{
+			controls: reader.registry.interfaceControls?.controlsCenter ?? [],
+			elementId: '#app-controls-center',
+		},
+		{
+			controls: reader.registry.interfaceControls?.controlsRight ?? [],
+			elementId: '#app-controls-right',
+		},
+	];
+
+	const createButton = (control: InterfaceControl) => {
+		const button = document.createElement('button');
+		button.id = control.id;
+		button.textContent = control.text ?? '';
+		button.addEventListener('click', (event) => control.runFn(reader, event));
+		return button;
+	};
+
+	for (const group of controlGroups) {
+		const element = ui.controls.querySelector(group.elementId) as HTMLElement;
+		element.innerHTML = '';
+
+		for (const control of group.controls) {
+			const button = createButton(control);
+			element.appendChild(button);
+		}
+	}
+}
+
+renderControls();

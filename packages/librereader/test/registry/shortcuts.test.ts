@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, it, mock, spyOn } from 'bun:test';
 import { JSDOM } from 'jsdom';
 import { Reader } from '../../src/reader.ts';
 import { ShortcutsRegistry, withShortcuts } from '../../src/registry/shortcuts.ts';
@@ -13,18 +13,7 @@ describe('ShortcutsRegistry', () => {
 		global.window = jsdom.window as unknown as Window & typeof globalThis;
 		global.document = window.document;
 
-		reader = new Reader([
-			{
-				id: 0,
-				kind: 'paragraph',
-				value: 'Hello,',
-			},
-			{
-				id: 1,
-				kind: 'paragraph',
-				value: 'world!',
-			},
-		]);
+		reader = new Reader([]);
 	});
 
 	afterEach(() => {
@@ -43,12 +32,23 @@ describe('ShortcutsRegistry', () => {
 	it('should have keyboard shortcuts by default', () => {
 		const registry = new ShortcutsRegistry(reader);
 
+		expect(registry.keyboardShortcuts.length).toBeGreaterThan(0);
 		expect(registry.isShortcutBound('space')).toBeTrue();
 		expect(registry.isShortcutBound('left')).toBeTrue();
 		expect(registry.isShortcutBound('right')).toBeTrue();
 		expect(registry.isShortcutBound('r')).toBeTrue();
 		expect(registry.isShortcutBound('home')).toBeTrue();
 		expect(registry.isShortcutBound('end')).toBeTrue();
+	});
+
+	it('should not have default shortcuts if they are disabled', () => {
+		const registry = new ShortcutsRegistry(reader, {
+			keyboard: {
+				isDefaultShortcutsEnabled: false,
+			},
+		});
+
+		expect(registry.keyboardShortcuts).toHaveLength(0);
 	});
 
 	it('should not add a keyboard shortcut if the key is empty', () => {
@@ -114,7 +114,7 @@ describe('ShortcutsRegistry', () => {
 		expect(registry.isShortcutBound('a')).toBeFalse();
 	});
 
-	it('should NOT overwrite an existing shortcut if overwrite is not set to true', () => {
+	it('should not overwrite an existing shortcut if overwrite is not set to true', () => {
 		const registry = new ShortcutsRegistry(reader);
 
 		const shortcut1 = {
@@ -160,5 +160,21 @@ describe('ShortcutsRegistry', () => {
 		expect(registry.options.mouse.isScrollInverted).toBeFalse();
 		registry.invertScroll();
 		expect(registry.options.mouse.isScrollInverted).toBeTrue();
+	});
+
+	it('should not attach scroll event listener if isScrollGesturesEnabled is false', () => {
+		const addEventListenerSpy = spyOn(window, 'addEventListener');
+		const removeEventListenerSpy = spyOn(window, 'removeEventListener');
+
+		new ShortcutsRegistry(reader, {
+			mouse: {
+				isScrollGesturesEnabled: false,
+			},
+		});
+
+		expect(addEventListenerSpy).not.toHaveBeenCalledWith('wheel', expect.any(Function));
+
+		addEventListenerSpy.mockRestore();
+		removeEventListenerSpy.mockRestore();
 	});
 });

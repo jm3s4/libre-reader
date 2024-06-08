@@ -246,4 +246,77 @@ describe('Reader', () => {
 		reader.togglePlay();
 		expect(hooks.onTogglePlay).toHaveBeenCalledWith(expect.any(Reader));
 	});
+
+	it('should correctly handle the on method', () => {
+		const mockListener = jest.fn();
+		reader.on('testEvent', mockListener);
+
+		reader.emit('testEvent', 'testArg');
+		expect(mockListener).toHaveBeenCalledWith('testArg');
+	});
+
+	it('should correctly handle the on method with multiple arguments', () => {
+		const mockListener = jest.fn();
+		reader.on('testEvent', mockListener);
+
+		reader.emit('testEvent', 'testArg1', new Date(), true, { foo: 'bar' });
+		expect(mockListener).toHaveBeenCalledWith('testArg1', new Date(), true, { foo: 'bar' });
+	});
+
+	it('should correctly handle multiple listeners for the same event', () => {
+		const mockListener1 = jest.fn();
+		const mockListener2 = jest.fn();
+		const mockListener3 = jest.fn();
+
+		reader.on('testEvent', mockListener1);
+		reader.on('testEvent', mockListener2);
+		reader.on('testEvent', mockListener3);
+
+		reader.emit('testEvent', 'testArg');
+
+		expect(mockListener1).toHaveBeenCalledWith('testArg');
+		expect(mockListener2).toHaveBeenCalledWith('testArg');
+		expect(mockListener3).toHaveBeenCalledWith('testArg');
+	});
+
+	it('should not call the listener after off is called', () => {
+		const mockListener = jest.fn();
+
+		reader.on('testEvent', mockListener);
+
+		reader.off('testEvent', mockListener);
+
+		reader.emit('testEvent', 'testArg');
+
+		expect(mockListener).not.toHaveBeenCalled();
+	});
+
+	it('should only remove the specified listener when off is called', () => {
+		const mockListener1 = jest.fn();
+		const mockListener2 = jest.fn();
+
+		reader.on('testEvent', mockListener1);
+		reader.on('testEvent', mockListener2);
+
+		reader.off('testEvent', mockListener1);
+
+		reader.emit('testEvent', 'testArg');
+
+		expect(mockListener1).not.toHaveBeenCalled();
+		expect(mockListener2).toHaveBeenCalledWith('testArg');
+	});
+
+	it('should not throw an error when off is called for an event with no listeners', () => {
+		expect(() => {
+			reader.off('nonExistentEvent', () => undefined);
+		}).not.toThrow();
+	});
+
+	it('should not throw an error when off is called for a listener that does not exist', () => {
+		reader.on('testEvent', () => undefined);
+
+		expect(() => {
+			reader.off('testEvent', () => undefined);
+		}).not.toThrow();
+	});
 });

@@ -1,73 +1,162 @@
 import deepmerge from 'deepmerge';
 import type { Reader } from '../reader.ts';
 
-export type Control = {
+export type InterfaceControlPosition = 'left' | 'center' | 'right';
+
+export type InterfaceControl = {
 	id: string;
+	position: InterfaceControlPosition;
 	text?: string;
 	icon?: string;
 	meta?: Record<string, string>;
-	runFn: (event: Event) => void;
-};
-
-type ControlPosition = 'left' | 'center' | 'right';
-
-type Controls = {
-	left?: Control[];
-	center?: Control[];
-	right?: Control[];
+	runFn: (reader: Reader, event: Event) => void;
 };
 
 export type InterfaceControlsRegistryOptions = {
-	controls: Controls;
+	isDefaultControlsEnabled?: boolean;
 };
 
+const defaults = (): InterfaceControlsRegistryOptions => ({
+	isDefaultControlsEnabled: true,
+});
+
+const DEFAULT_INTERFACE_CONTROLS: InterfaceControl[] = [
+	// left
+	{
+		id: 'controlGoToStart',
+		position: 'left',
+		text: '<',
+		runFn: (reader: Reader) => reader.goToStart(),
+	},
+	{
+		id: 'controlGoToEnd',
+		position: 'left',
+		text: '>',
+		runFn: (reader: Reader) => reader.goToEnd(),
+	},
+
+	// center
+	{
+		id: 'controlPrev',
+		position: 'center',
+		text: 'Previous',
+		runFn: (reader: Reader) => reader.prev(),
+	},
+	{
+		id: 'controlTogglePlay',
+		position: 'center',
+		text: 'Play/Pause',
+		runFn: (reader: Reader) => reader.togglePlay(),
+	},
+	{
+		id: 'controlNext',
+		position: 'center',
+		text: 'Next',
+		runFn: (reader: Reader) => reader.next(),
+	},
+
+	// right
+	{
+		id: 'controlToggleRepeat',
+		position: 'right',
+		text: 'Toggle Repeat',
+		runFn: (reader: Reader) => reader.toggleRepeat(),
+	},
+];
+
 export class InterfaceControlsRegistry {
-	#controls: Controls;
+	#options: InterfaceControlsRegistryOptions;
+	#controls: Map<string, InterfaceControl> = new Map();
 
 	get controls() {
-		return this.#controls;
+		return Array.from(this.#controls.values());
 	}
 
-	constructor(reader: Reader, options?: InterfaceControlsRegistryOptions) {
-		this.#controls = deepmerge<Controls>(
-			{
-				left: [],
-				center: [
-					{
-						id: 'controlPrev',
-						text: 'Previous',
-						runFn: () => reader.prev(),
-					},
-					{
-						id: 'controlPlayPause',
-						text: 'Play/Pause',
-						runFn: () => reader.togglePlay(),
-					},
-					{
-						id: 'controlNext',
-						text: 'Next',
-						runFn: () => reader.next(),
-					},
-				],
-				right: [
-					{
-						id: 'controlToggleRepeat',
-						text: 'Toggle Repeat',
-						runFn: () => reader.toggleRepeat(),
-					},
-				],
+	get controlsLeft() {
+		return this.controls.filter((control) => control.position === 'left');
+	}
+
+	get controlsCenter() {
+		return this.controls.filter((control) => control.position === 'center');
+	}
+
+	get controlsRight() {
+		return this.controls.filter((control) => control.position === 'right');
+	}
+
+	constructor(_reader: Reader, options?: Partial<InterfaceControlsRegistryOptions>) {
+		this.#options = deepmerge(defaults(), options ?? {});
+
+		if (this.#options.isDefaultControlsEnabled) {
+			this.#autoloadControls();
+		}
+	}
+
+	getControl(id: string) {
+		return this.#controls.get(id);
+	}
+
+	addControl(control: InterfaceControl) {
+		if (this.#controls.has(control.id)) {
+			throw new Error(
+				`A control with the id "${control.id}" already exists. Please use a unique id for your control.`,
+			);
+		}
+
+		this.#controls.set(control.id, control);
+
+		return {
+			before: (beforeId: string) => {
+				if (!this.#controls.has(beforeId)) {
+					return;
+				}
+
+				this.#controls.delete(control.id);
+				const controls = Array.from(this.#controls.entries());
+				const idx = controls.findIndex(([controlId]) => controlId === beforeId);
+				controls.splice(idx, 0, [control.id, control]);
+				this.#controls = new Map(controls);
 			},
-			options?.controls ?? {},
-		);
+			after: (afterId: string) => {
+				if (!this.#controls.has(afterId)) {
+					return;
+				}
+
+				this.#controls.delete(control.id);
+				const controls = Array.from(this.#controls.entries());
+				const idx = controls.findIndex(([controlId]) => controlId === afterId);
+				controls.splice(idx + 1, 0, [control.id, control]);
+				this.#controls = new Map(controls);
+			},
+		};
 	}
 
-	addControl({ control, position, at }: { control: Control; position: ControlPosition; at?: number }) {
-		const start = at ?? this.#controls[position]?.length ?? 0;
-		this.#controls[position]?.splice(start, 0, control);
+	removeControl(id: string) {
+		this.#controls.delete(id);
 	}
 
-	removeControl({ position, at }: { position: ControlPosition; at: number }) {
-		this.#controls[position]?.splice(at, 1);
+	moveControl(id: string) {
+		const control = this.#controls.get(id);
+		if (!control) {
+			throw new Error(`Cannot find control with id "${id}"`);
+		}
+
+		return {
+			before: (beforeId: string, options: { newPosition?: InterfaceControlPosition } = {}) => {
+				this.removeControl(id);
+				this.addControl({ ...control, position: options?.newPosition ?? control.position }).before(beforeId);
+			},
+			after: (afterId: string, options: { newPosition?: InterfaceControlPosition } = {}) => {
+				this.removeControl(id);
+				this.addControl({ ...control, position: options?.newPosition ?? control.position }).after(afterId);
+			},
+		};
+	}
+
+	#autoloadControls() {
+		for (const control of DEFAULT_INTERFACE_CONTROLS) {
+			this.addControl(control);
+		}
 	}
 }
 

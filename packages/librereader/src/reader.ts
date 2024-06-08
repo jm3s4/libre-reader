@@ -111,6 +111,10 @@ export type ReaderRegistry = {
 	interfaceControls?: InterfaceControlsRegistry;
 };
 
+type ReaderEventListenerArg = string | number | boolean | Date | RegExp | Record<string, unknown>;
+
+type ReaderEventListener = (...args: ReaderEventListenerArg[]) => void;
+
 const defaults = (): ReaderOptions => ({
 	wordsPerMinute: 300,
 	wordsPerCycle: 1,
@@ -136,6 +140,8 @@ export class Reader {
 	#isPlaying = signal<boolean>(false);
 	#isFinished = signal<boolean>(false);
 	#isRepeating = signal<boolean>(false);
+
+	#events = new Map<string, ReaderEventListener[]>();
 
 	//#region Getters & Setters
 	get checkpoint() {
@@ -192,6 +198,31 @@ export class Reader {
 		this.options.value.hooks.onInit?.(this);
 	}
 
+	//#region Event Listeners
+	on(eventName: string, listener: ReaderEventListener) {
+		if (!this.#events.has(eventName)) {
+			this.#events.set(eventName, []);
+		}
+
+		this.#events.get(eventName)?.push(listener);
+	}
+
+	off(eventName: string, listener: ReaderEventListener) {
+		if (this.#events.has(eventName)) {
+			const listeners = this.#events.get(eventName);
+			this.#events.set(eventName, listeners?.filter((l) => l !== listener) ?? []);
+		}
+	}
+
+	emit(eventName: string, ...args: ReaderEventListenerArg[]) {
+		const listeners = this.#events.get(eventName) ?? [];
+
+		for (const emitToListener of listeners) {
+			emitToListener(...args);
+		}
+	}
+	//#endregion
+
 	//#region Plugin
 	registerPlugin(plugin: LibreReaderPlugin) {
 		this.options.value.plugins.push(plugin);
@@ -205,15 +236,15 @@ export class Reader {
 	//#endregion
 
 	play() {
-		if (this.#isPlaying.value) {
-			// Prevent calling this function multiple times
-			return;
-		}
-
-		this.options.value.hooks.onPlay?.(this);
-
 		// biome-ignore lint/suspicious/noAsyncPromiseExecutor: <explanation>
 		return new Promise<void>(async (resolve) => {
+			if (this.#isPlaying.value) {
+				// Prevent calling this function multiple times
+				return resolve();
+			}
+
+			this.options.value.hooks.onPlay?.(this);
+
 			if (this.#isFinished.value) {
 				this.#checkpoint.value = -1;
 			}

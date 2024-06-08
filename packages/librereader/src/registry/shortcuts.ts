@@ -1,7 +1,6 @@
 import consola from 'consola';
 import deepmerge from 'deepmerge';
 import hotkeys from 'hotkeys-js';
-import { hasWindow } from 'std-env';
 import type { Reader } from '../reader.ts';
 
 type KeyboardShortcut = {
@@ -10,13 +9,37 @@ type KeyboardShortcut = {
 	runFn: (reader: Reader) => void;
 };
 
+type KeyboardOptions = {
+	isDefaultShortcutsEnabled?: boolean;
+};
+
 type MouseOptions = {
-	isScrollInverted: boolean;
+	isScrollGesturesEnabled?: boolean;
+	isScrollInverted?: boolean;
 };
 
 export type ShortcutsRegistryOptions = {
+	keyboard: KeyboardOptions;
 	mouse: MouseOptions;
 };
+
+const defaults = (): ShortcutsRegistryOptions => ({
+	keyboard: {
+		isDefaultShortcutsEnabled: true,
+	},
+	mouse: {
+		isScrollGesturesEnabled: true,
+		isScrollInverted: false,
+	},
+});
+
+const normalizeKey = (key: string) =>
+	key
+		.toLowerCase()
+		.split('+')
+		.map((k) => k.trim())
+		.sort()
+		.join('+');
 
 const DEFAULT_KEYBOARD_SHORTCUTS: KeyboardShortcut[] = [
 	{
@@ -51,20 +74,6 @@ const DEFAULT_KEYBOARD_SHORTCUTS: KeyboardShortcut[] = [
 	},
 ];
 
-const normalizeKey = (key: string) =>
-	key
-		.toLowerCase()
-		.split('+')
-		.map((k) => k.trim())
-		.sort()
-		.join('+');
-
-const defaults = (): ShortcutsRegistryOptions => ({
-	mouse: {
-		isScrollInverted: false,
-	},
-});
-
 export class ShortcutsRegistry {
 	#reader: Reader;
 	#options: ShortcutsRegistryOptions;
@@ -82,7 +91,13 @@ export class ShortcutsRegistry {
 		this.#reader = reader;
 		this.#options = deepmerge(defaults(), options ?? {});
 
-		this.#autoload();
+		if (this.#options.keyboard.isDefaultShortcutsEnabled) {
+			this.#autoloadKeyboard();
+		}
+
+		if (this.#options.mouse.isScrollGesturesEnabled) {
+			this.#autoloadMouse();
+		}
 	}
 
 	isShortcutBound(key: string) {
@@ -117,7 +132,6 @@ export class ShortcutsRegistry {
 			}
 		}
 
-		this.#keyboardShortcuts.set(normalizedKey, shortcut);
 		this.#bindKeyboardShortcut(shortcut);
 	}
 
@@ -131,15 +145,6 @@ export class ShortcutsRegistry {
 		this.#options.mouse.isScrollInverted = !this.#options.mouse.isScrollInverted;
 	}
 
-	#autoload() {
-		if (!hasWindow) {
-			return;
-		}
-
-		this.#autoloadKeyboard();
-		this.#autoloadMouse();
-	}
-
 	#autoloadKeyboard() {
 		for (const shortcut of DEFAULT_KEYBOARD_SHORTCUTS) {
 			this.#bindKeyboardShortcut(shortcut);
@@ -147,11 +152,15 @@ export class ShortcutsRegistry {
 	}
 
 	#bindKeyboardShortcut(shortcut: KeyboardShortcut) {
-		hotkeys(normalizeKey(shortcut.key), (event) => {
+		const normalizedKey = normalizeKey(shortcut.key);
+
+		hotkeys(normalizedKey, (event) => {
 			event.preventDefault();
 			event.stopPropagation();
 			shortcut.runFn(this.#reader);
 		});
+
+		this.#keyboardShortcuts.set(normalizedKey, shortcut);
 	}
 
 	#unbindKeyboardShortcut(key: string) {
