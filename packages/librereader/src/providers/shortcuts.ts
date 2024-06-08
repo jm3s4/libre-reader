@@ -18,12 +18,12 @@ type MouseOptions = {
 	isScrollInverted?: boolean;
 };
 
-export type ShortcutsRegistryOptions = {
+export type ShortcutsProviderOptions = {
 	keyboard: KeyboardOptions;
 	mouse: MouseOptions;
 };
 
-const defaults = (): ShortcutsRegistryOptions => ({
+const defaults = (): ShortcutsProviderOptions => ({
 	keyboard: {
 		isDefaultShortcutsEnabled: true,
 	},
@@ -74,9 +74,9 @@ const DEFAULT_KEYBOARD_SHORTCUTS: KeyboardShortcut[] = [
 	},
 ];
 
-export class ShortcutsRegistry {
+export class ShortcutsProvider {
 	#reader: Reader;
-	#options: ShortcutsRegistryOptions;
+	#options: ShortcutsProviderOptions;
 	#keyboardShortcuts: Map<string, KeyboardShortcut> = new Map();
 
 	get options() {
@@ -87,7 +87,7 @@ export class ShortcutsRegistry {
 		return Array.from(this.#keyboardShortcuts.values());
 	}
 
-	constructor(reader: Reader, options?: Partial<ShortcutsRegistryOptions>) {
+	constructor(reader: Reader, options?: Partial<ShortcutsProviderOptions>) {
 		this.#reader = reader;
 		this.#options = deepmerge(defaults(), options ?? {});
 
@@ -180,8 +180,8 @@ export class ShortcutsRegistry {
 	}
 }
 
-export function withShortcuts(config?: Partial<ShortcutsRegistryOptions>) {
+export function provideShortcuts(config?: Partial<ShortcutsProviderOptions>) {
 	return (reader: Reader) => {
-		reader.registry.shortcuts = new ShortcutsRegistry(reader, config);
+		reader.providers.shortcuts = new ShortcutsProvider(reader, config);
 	};
 }

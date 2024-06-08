@@ -12,11 +12,11 @@ export type InterfaceControl = {
 	runFn: (reader: Reader, event: Event) => void;
 };
 
-export type InterfaceControlsRegistryOptions = {
+export type InterfaceControlsProviderOptions = {
 	isDefaultControlsEnabled?: boolean;
 };
 
-const defaults = (): InterfaceControlsRegistryOptions => ({
+const defaults = (): InterfaceControlsProviderOptions => ({
 	isDefaultControlsEnabled: true,
 });
 
@@ -64,8 +64,8 @@ const DEFAULT_INTERFACE_CONTROLS: InterfaceControl[] = [
 	},
 ];
 
-export class InterfaceControlsRegistry {
-	#options: InterfaceControlsRegistryOptions;
+export class InterfaceControlsProvider {
+	#options: InterfaceControlsProviderOptions;
 	#controls: Map<string, InterfaceControl> = new Map();
 
 	get controls() {
@@ -84,7 +84,7 @@ export class InterfaceControlsRegistry {
 		return this.controls.filter((control) => control.position === 'right');
 	}
 
-	constructor(_reader: Reader, options?: Partial<InterfaceControlsRegistryOptions>) {
+	constructor(_reader: Reader, options?: Partial<InterfaceControlsProviderOptions>) {
 		this.#options = deepmerge(defaults(), options ?? {});
 
 		if (this.#options.isDefaultControlsEnabled) {
@@ -160,8 +160,8 @@ export class InterfaceControlsRegistry {
 	}
 }
 
-export function withInterfaceControls(options?: InterfaceControlsRegistryOptions) {
+export function provideInterfaceControls(options?: InterfaceControlsProviderOptions) {
 	return (reader: Reader) => {
-		reader.registry.interfaceControls = new InterfaceControlsRegistry(reader, options);
+		reader.providers.interfaceControls = new InterfaceControlsProvider(reader, options);
 	};
 }

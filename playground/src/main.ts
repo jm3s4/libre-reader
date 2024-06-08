@@ -1,6 +1,6 @@
 import { Parser } from '@librereader/parser-plain';
 import pluginZenMode from '@librereader/plugin-zen-mode';
-import { type InterfaceControl, Reader, effect, withInterfaceControls, withShortcuts } from 'librereader';
+import { type InterfaceControl, Reader, effect, provideInterfaceControls, provideShortcuts } from 'librereader';
 
 import '@unocss/reset/tailwind.css';
 import 'virtual:uno.css';
@@ -23,7 +23,7 @@ const reader = new Reader(
 			}),
 		],
 	},
-	[withShortcuts(), withInterfaceControls()],
+	[provideShortcuts(), provideInterfaceControls()],
 );
 
 effect(() => {
@@ -47,15 +47,15 @@ reader.on('zenMode', (isZenMode) => {
 function renderControls() {
 	const controlGroups = [
 		{
-			controls: reader.registry.interfaceControls?.controlsLeft ?? [],
+			controls: reader.providers.interfaceControls?.controlsLeft ?? [],
 			elementId: '#app-controls-left',
 		},
 		{
-			controls: reader.registry.interfaceControls?.controlsCenter ?? [],
+			controls: reader.providers.interfaceControls?.controlsCenter ?? [],
 			elementId: '#app-controls-center',
 		},
 		{
-			controls: reader.registry.interfaceControls?.controlsRight ?? [],
+			controls: reader.providers.interfaceControls?.controlsRight ?? [],
 			elementId: '#app-controls-right',
 		},
 	];

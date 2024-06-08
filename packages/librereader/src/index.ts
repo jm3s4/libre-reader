@@ -1,5 +1,5 @@
-export * from './registry/interface-controls.ts';
-export * from './registry/shortcuts.ts';
+export * from './providers/interface-controls.ts';
+export * from './providers/shortcuts.ts';
 
 export * from './plugin.ts';
 export * from './reader.ts';

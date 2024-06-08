@@ -12,7 +12,7 @@ export default definePlugin<PluginConfig>((reader, config) => {
 
 	const element = config?.focusElement ?? document.body;
 
-	reader.registry.interfaceControls
+	reader.providers.interfaceControls
 		?.addControl({
 			id: 'controlToggleZenMode',
 			position: 'right',
@@ -21,7 +21,7 @@ export default definePlugin<PluginConfig>((reader, config) => {
 		})
 		.before('controlToggleRepeat');
 
-	reader.registry.shortcuts?.addKeyboardShortcut({
+	reader.providers.shortcuts?.addKeyboardShortcut({
 		key: 'z',
 		name: 'Toggle Zen Mode',
 		runFn: () => handleZenMode(reader, element),

@@ -1,8 +1,8 @@
 import { computed, effect, signal } from '@preact/signals-core';
 import deepmerge from 'deepmerge';
 import type { LibreReaderPlugin } from './plugin.ts';
-import type { InterfaceControlsRegistry } from './registry/interface-controls.ts';
-import type { ShortcutsRegistry } from './registry/shortcuts.ts';
+import type { InterfaceControlsProvider } from './providers/interface-controls.ts';
+import type { ShortcutsProvider } from './providers/shortcuts.ts';
 import { sleep } from './sleep.ts';
 import type { LibreReaderNode } from './types.ts';
 
@@ -106,9 +106,9 @@ export type ReaderOptions = {
 	plugins: LibreReaderPlugin[];
 };
 
-export type ReaderRegistry = {
-	shortcuts?: ShortcutsRegistry;
-	interfaceControls?: InterfaceControlsRegistry;
+export type ReaderProviders = {
+	shortcuts?: ShortcutsProvider;
+	interfaceControls?: InterfaceControlsProvider;
 };
 
 type ReaderEventListenerArg = string | number | boolean | Date | RegExp | Record<string, unknown>;
@@ -127,7 +127,7 @@ const defaults = (): ReaderOptions => ({
 export class Reader {
 	nodes = signal<LibreReaderNode[]>([]);
 	options = signal<ReaderOptions>(defaults());
-	registry: ReaderRegistry = {};
+	providers: ReaderProviders = {};
 
 	#checkpoint = signal<number>(0);
 	#value = computed<string>(() =>
@@ -175,14 +175,14 @@ export class Reader {
 	constructor(
 		nodes: LibreReaderNode[],
 		options?: Partial<ReaderOptions>,
-		managers: ((reader: Reader) => void)[] = [],
+		providers: ((reader: Reader) => void)[] = [],
 	) {
 		this.nodes.value = nodes;
 		this.options.value = deepmerge(this.options.value, options ?? {});
 		this.#checkpoint.value = this.options.value.spawnCheckpointAt;
 
-		for (const addManager of managers) {
-			addManager(this);
+		for (const addProvider of providers) {
+			addProvider(this);
 		}
 
 		for (const plugin of this.options.value.plugins ?? []) {

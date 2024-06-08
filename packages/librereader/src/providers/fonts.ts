@@ -1,6 +1,6 @@
 import type { Reader } from '../reader.ts';
 
-export class ThemeRegistry {
+export class FontsProvider {
 	__constructor(_reader: Reader) {
 		return;
 	}
