@@ -1,9 +1,9 @@
 {
-	"name": "@lectora/plugin-music",
+	"name": "@librereader/plugin-music",
 	"version": "0.0.0",
 	"description": "Copy-right free music player to ambient reading sessions",
 	"keywords": [
-		"lectora",
+		"librereader",
 		"reader",
 		"speed-reader",
 		"text-to-speech",
@@ -14,13 +14,13 @@
 		"ebook",
 		"docx"
 	],
-	"homepage": "https://github.com/jm2097/lectora/tree/main/packages/plugin-music#readme",
+	"homepage": "https://github.com/jm2097/librereader/tree/main/packages/plugin-music#readme",
 	"bugs": {
-		"url": "https://github.com/jm2097/lectora/issues"
+		"url": "https://github.com/jm2097/librereader/issues"
 	},
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/jm2097/lectora",
+		"url": "https://github.com/jm2097/librereader",
 		"directory": "packages/plugin-music"
 	},
 	"license": "MIT",

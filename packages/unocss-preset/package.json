@@ -1,10 +1,10 @@
 {
-	"name": "@lectora/unocss-preset",
+	"name": "@librereader/unocss-preset",
 	"version": "0.0.0",
 	"private": true,
-	"description": "UnoCSS preset for lectora themes",
+	"description": "UnoCSS preset for librereader themes",
 	"keywords": [
-		"lectora",
+		"librereader",
 		"reader",
 		"speed-reader",
 		"text-to-speech",
@@ -15,14 +15,14 @@
 		"ebook",
 		"docx"
 	],
-	"homepage": "https://github.com/jm2097/lectora/tree/main/packages/unocss-preset-lectora#readme",
+	"homepage": "https://github.com/jm2097/librereader/tree/main/packages/unocss-preset-librereader#readme",
 	"bugs": {
-		"url": "https://github.com/jm2097/lectora/issues"
+		"url": "https://github.com/jm2097/librereader/issues"
 	},
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/jm2097/lectora",
-		"directory": "packages/unocss-preset-lectora"
+		"url": "https://github.com/jm2097/librereader",
+		"directory": "packages/unocss-preset-librereader"
 	},
 	"license": "MIT",
 	"author": "Juan Mesa <juanmesa2097@proton.me>",

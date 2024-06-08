@@ -1,6 +1,6 @@
-# @lectora/parser-plain
+# @librereader/parser-plain
 
-lectora parser for plaintext
+librereader parser for plaintext
 
 ## Changelog
 

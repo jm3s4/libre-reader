@@ -11,8 +11,8 @@ const builtInThemes = {
 
 type PresetOptions = Omit<PresetThemeOptions<Theme>, 'theme'>;
 
-export function presetLectora(options: PresetOptions = {}): Preset<Theme> {
-	const { prefix = '--un-preset-lectora', selectors } = options;
+export function presetLibreReader(options: PresetOptions = {}): Preset<Theme> {
+	const { prefix = '--un-preset-librereader', selectors } = options;
 
 	return presetTheme<Theme>({
 		prefix,

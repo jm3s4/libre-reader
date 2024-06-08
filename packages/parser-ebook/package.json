@@ -1,9 +1,9 @@
 {
-	"name": "@lectora/parser-ebook",
+	"name": "@librereader/parser-ebook",
 	"version": "0.0.0",
-	"description": "lectora parser for eBook",
+	"description": "librereader parser for eBook",
 	"keywords": [
-		"lectora",
+		"librereader",
 		"reader",
 		"speed-reader",
 		"text-to-speech",
@@ -14,13 +14,13 @@
 		"ebook",
 		"docx"
 	],
-	"homepage": "https://github.com/jm2097/lectora/tree/main/packages/parser-ebook#readme",
+	"homepage": "https://github.com/jm2097/librereader/tree/main/packages/parser-ebook#readme",
 	"bugs": {
-		"url": "https://github.com/jm2097/lectora/issues"
+		"url": "https://github.com/jm2097/librereader/issues"
 	},
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/jm2097/lectora",
+		"url": "https://github.com/jm2097/librereader",
 		"directory": "packages/parser-ebook"
 	},
 	"license": "MIT",

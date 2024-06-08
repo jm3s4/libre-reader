@@ -1,9 +1,9 @@
 {
-	"name": "@lectora/parser-markdown",
+	"name": "@librereader/parser-markdown",
 	"version": "0.0.0",
-	"description": "lectora parser for markdown",
+	"description": "librereader parser for markdown",
 	"keywords": [
-		"lectora",
+		"librereader",
 		"reader",
 		"speed-reader",
 		"text-to-speech",
@@ -14,13 +14,13 @@
 		"ebook",
 		"docx"
 	],
-	"homepage": "https://github.com/jm2097/lectora/tree/main/packages/parser-markdown#readme",
+	"homepage": "https://github.com/jm2097/librereader/tree/main/packages/parser-markdown#readme",
 	"bugs": {
-		"url": "https://github.com/jm2097/lectora/issues"
+		"url": "https://github.com/jm2097/librereader/issues"
 	},
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/jm2097/lectora",
+		"url": "https://github.com/jm2097/librereader",
 		"directory": "packages/parser-markdown"
 	},
 	"license": "MIT",

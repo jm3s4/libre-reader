@@ -1,4 +1,4 @@
-# @lectora/plugin-music
+# @librereader/plugin-music
 
 Copy-right free music player to ambient reading sessions
 

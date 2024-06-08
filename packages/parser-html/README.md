@@ -1,6 +1,6 @@
-# @lectora/parser-html
+# @librereader/parser-html
 
-lectora parser for HTML
+librereader parser for HTML
 
 ## Changelog
 

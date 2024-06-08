@@ -1,4 +1,4 @@
-import type { LectoraNode } from 'lectora';
+import type { LibreReaderNode } from 'librereader';
 
 export class Parser {
 	#text: string;
@@ -7,10 +7,10 @@ export class Parser {
 		this.#text = text;
 	}
 
-	getNodes(): LectoraNode[] {
+	getNodes(): LibreReaderNode[] {
 		const words: string[] = this.#text.match(/\S+/g) || [];
 
-		const nodes: LectoraNode[] = words.map((word, idx) => ({
+		const nodes: LibreReaderNode[] = words.map((word, idx) => ({
 			id: idx,
 			kind: 'paragraph',
 			value: word,

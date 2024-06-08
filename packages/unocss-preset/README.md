@@ -1,6 +1,6 @@
-# @lectora/unocss-preset-lectora
+# @librereader/unocss-preset-librereader
 
-UnoCSS preset for lectora themes
+UnoCSS preset for librereader themes
 
 ## Changelog
 

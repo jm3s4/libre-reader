@@ -1,5 +1,5 @@
 {
-	"name": "@lectora/playground",
+	"name": "@librereader/playground",
 	"private": true,
 	"version": "0.0.0",
 	"type": "module",
@@ -8,8 +8,9 @@
 		"build": "tsc && vite build",
 		"preview": "vite preview"
 	},
-	"dependencies": {
-		"lectora": "workspace:*",
-		"@lectora/parser-plain": "workspace:*"
+	"devDependencies": {
+		"@iconify/json": "^2.2.217",
+		"@unocss/reset": "^0.60.4",
+		"unocss": "^0.60.4"
 	}
 }
