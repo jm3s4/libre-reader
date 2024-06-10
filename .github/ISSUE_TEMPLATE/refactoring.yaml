@@ -1,7 +1,7 @@
 name: 💫 Refactoring
 description: Improve features, solve technical debt, propose architecture changes
 title: "[Refactoring]: "
-labels: ["enhancement", "triage"]
+labels: ["enhancement"]
 body:
   - type: checkboxes
     id: search
@@ -25,8 +25,8 @@ body:
     attributes:
       label: Do you want to work on this?
       options:
-        - Yes 🚀
-        - No 🦥
+        - Yes 
+        - No
     validations:
       required: true
 

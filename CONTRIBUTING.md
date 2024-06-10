@@ -1,84 +1,56 @@
-# Welcome to the Contributor's Guide
+# Welcome to the contributor's guide
 
-Thank you for dedicating your time to contribute to this project. Your contributions are greatly valued! 😺
+Thanks for your interest in contributing to this project! Your help is much appreciated.
 
-This guide serves to facilitate your journey into the contribution process.
+Before you start, consider taking a look at the [documentation](https://librereader.com). It gives you a good understanding of the project and can help you understand the context of your contributions.
 
-## Contributing Opportunities
+## How to contribute
 
 This project encourages contributions from the community. You can contribute in the following areas:
 
 ### Feedback
 
-Contribute to the project's enhancement by sharing your insights and ideas. Open a [feature request issue](https://github.com/jm2097/gon/issues/new?assignees=&labels=enhancement%2Ctriage&projects=&template=feature-request.yaml&title=%5BFeature%5D%3A+) to initiate dialogue.
+Help make the project better by sharing your ideas. Start a conversation by opening a [feature request issue](https://github.com/jm2097/librereader/issues/new?assignees=&labels=enhancement&projects=&template=feature-request.yaml&title=%5BFeature%5D%3A+).
 
 ### Documentation
 
-Participate in refining project documentation. Whether rectifying a typo, fixing a broken link, or envisioning broader enhancements, your contributions are valued. For minor amendments, feel free to submit a PR directly. For substantial changes, start a discussion by opening an issue.
+Help improve the project’s documentation. Small changes like fixing a typo or a broken link can be submitted directly as a PR. For bigger changes, start a discussion by opening a [documentation issue](https://github.com/jm2097/librereader/issues/new?assignees=&labels=documentation&projects=&template=documentation.yaml&title=%5BDocs%5D%3A+).
 
-### Bug Discovery
+### Bug discovery
 
-Contribute to project stability by identifying and reporting bugs. Before flagging an issue, [ensure it hasn't already been addressed](https://github.com/jm2097/gon/issues). If untouched, seize the opportunity to address it yourself or leave it open for others to tackle.
+Help improve the project’s stability by identifying and reporting bugs. Before flagging an issue, [ensure it hasn't already been addressed](https://github.com/jm2097/librereader/issues). If no one else has reported it, you can either fix it yourself or leave it for others to fix.
 
-## Contribution Workflow
+## Contribution workflow
 
-To ensure smooth collaboration and efficient handling of contributions, the contribution process is outlined as follows:
+Here’s how the contribution process works:
 
-1. **Issue Initiation**:
-   - Users initiate issues for various purposes such as reporting bugs, requesting features, proposing changes, or asking questions.
-2. **Issue Review and Labeling**:
-   - Maintainers review incoming issues and categorize them with appropriate status labels:
-     - `triage`: Issues requiring further evaluation or assignment.
-     - `help wanted`: Issues ready for work, awaiting volunteer contribution.
+1. **Start an Issue**: Users start new issues for various reasons such as reporting bugs or proposing changes.
+2. **Review and labeling**: The maintainers review the new issues and label them as follows:
      - `duplicate`: Issues that duplicate another and require consolidation.
      - `blocked`: Issues impeded by dependencies or external factors.
+     - `needs owner`: Issues ready for work, awaiting volunteer contribution.
      - `needs revision`: Issues lacking necessary information or clarity.
      - `under review`: Issues pending further discussion or decision-making.
      - `wontfix`: Issues falling outside the project's scope and not planned for resolution.
-     - `BREAKING CHANGE`: Issues that introduce significant alterations to the project's codebase or functionality, potentially breaking backward compatibility or requiring substantial reworking of existing implementations.
-3. **Volunteer Engagement**:
-   - Issue authors or other volunteers express interest in resolving issues by offering solutions or volunteering for ownership.
-4. **Assignment**:
-   - Maintainers assign issues to volunteers, designating them as the issue's "owner".
-5. **Pull Request Submission**:
-   - The issue owner submits a pull request containing proposed changes to address the identified issue.
-6. **Review and Merge**:
-   - Maintainers review the pull request, provide feedback if necessary, and merge it into the main repository upon approval.
+     - `breaking change`: Issues that introduce significant alterations to the project's codebase or functionality, potentially breaking backward compatibility or requiring substantial reworking of existing implementations.
+3. **Volunteer**: You or other volunteers can express interest in resolving issues by offering solutions or volunteering for ownership.
+4. **Assignment**: The maintainers assign issues to volunteers, making them the issue’s "owner".
+5. **Pull request submission**: The issue owner submits a pull request with the proposed changes to resolve the issue.
+6. **Review and merge**: The maintainers review the pull request, provide feedback if necessary, and merge it into the main repository upon approval.
 
-> [!IMPORTANT]
-> Before submitting a pull request, except for minor documentation/typo fixes, please ensure you've opened an issue and had it assigned to you. This precaution prevents wasted effort on submissions that might not be merged or accepted.
+## Good first issues
 
-> [!NOTE]
-> To volunteer to resolve someone else's issue, kindly comment on the issue expressing your interest in working on it. Include a brief description of your proposed approach if it's not already evident from the issue description and the issue will be assigned to you.
+If you’re new to the codebase, consider starting with issues labeled as [good first issue](https://github.com/jm2097/librereader/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22+-label%3A%22blocked+by+upstream%22). These issues are relatively straightforward to work on. Before you start, make sure there’s no existing PR for the issue and that it hasn’t been assigned to anyone yet. Once you’ve found an issue you’d like to work on, notify the maintainers by commenting on the issue. This ensures proper coordination and prevents duplicate efforts.
 
-## Good First Issues
+## Changesets workflow
 
-If you're new to the codebase and seeking a starting point, consider checking out issues labeled [good first issue](https://github.com/jm2097/gon/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22+-label%3A%22blocked+by+upstream%22) since they should be relatively straightforward to work on. Before diving in, ensure there's no existing PR for the issue and that it hasn't been assigned to anyone yet. Once you've identified an issue you'd like to tackle, please notify the maintainers by commenting on the issue. This ensures proper coordination and prevents duplicate efforts.
+This project uses [Changesets](https://github.com/changesets/changesets) for package versioning. Here’s how it works:
 
-## Changesets Workflow
-
-This project uses [Changesets](https://github.com/changesets/changesets) for package versioning. On this project, it's mainly used to automate the GitHub release through the [CI GitHub Action](.github/workflows/ci.yaml) and update the [CHANGELOG.md](./CHANGELOG.md) automatically.
-
-The workflow looks as follows:
-
-1. **Implement Feature Adjustments**:
-
-   - Make all necessary adjustments to the feature you are currently working on.
-
-2. **Generate Changesets**:
-
-   - Use `bun changeset` to generate a changeset, following the provided instructions. Remember to classify changesets introducing new features as `minor`, while those addressing bugs should be marked as `patch`.
-
-3. **Commit with Changeset**:
-
-   - Make a commit that encompasses all relevant adjustments, ensuring to include the generated changeset.
-
-4. **Submit Pull Request**:
-   - Once the commit is ready, submit a pull request to integrate your changes.
-
-> [!IMPORTANT]
-> Only generate changesets with `major` if the issue is labeled with `BREAKING CHANGE`.
+1. **Make adjustments**: Make all necessary adjustments to the feature you are working on.
+2. **Generate Changesets**: Use `bun changeset` to generate a new changeset. Remember to classify changesets introducing new features as `minor`, and those fixing bugs as `patch`.
+3. **Commit with Changeset**: Make a commit that includes all relevant adjustments and the generated changeset.
+4. **Submit a pull request**: Once the commit is ready, submit a pull request to integrate your changes.
 
 ## License
 
-By contributing to this project, you agree to license your contributions under the project's [license](./LICENSE).
+By contributing to this project, you agree to license your contributions under the project’s [license](./LICENSE).

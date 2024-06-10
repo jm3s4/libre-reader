@@ -41,15 +41,13 @@ libre-reader [data-lr-type='control'] {
 	@apply rounded border-2 border-transparent;
 	@apply py-1 px-3 text-base font-normal;
 	@apply cursor-pointer;
-	@apply transition-colors;
 	@apply bg-stone-950;
 
 	&:hover {
 		@apply border-blue;
 	}
 
-	&:focus,
-	&:focus-visible {
+	&:is(:focus, :focus-visible) {
 		@apply outline-4 outline-blue/50;
 	}
 }
@@ -66,5 +64,11 @@ libre-reader [data-lr-type='control'] {
 
 	libre-reader [data-lr-type='control'] {
 		@apply bg-stone-100;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	libre-reader [data-lr-type='control'] {
+		@apply transition-colors;
 	}
 }

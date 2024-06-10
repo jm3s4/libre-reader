@@ -7,7 +7,7 @@
 	"scripts": {
 		"build": "turbo build",
 		"stub": "bun --filter './packages/*' stub",
-		"play": "bun run stub && bun run --cwd playground dev",
+		"playground": "bun run stub && bun run --cwd playground dev",
 		"test": "bun test --watch .",
 		"test:coverage": "bun test --coverage .",
 		"test:e2e": "playwright test",

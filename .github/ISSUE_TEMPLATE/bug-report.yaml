@@ -1,7 +1,7 @@
 name: 🐛 Bug
 description: Report a bug in the project
 title: "[Bug]: "
-labels: ["bug", "triage"]
+labels: ["bug"]
 body:
   - type: checkboxes
     id: search
@@ -52,8 +52,8 @@ body:
     attributes:
       label: Do you want to work on this?
       options:
-        - Yes 🚀
-        - No 🦥
+        - Yes
+        - No
     validations:
       required: true
 

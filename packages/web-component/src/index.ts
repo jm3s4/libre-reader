@@ -5,7 +5,7 @@ import {
 	type InterfaceControl,
 	type LibreReader,
 	type StateChangeEventDetail,
-	createProxiedReader,
+	createReader,
 	provideInterfaceControls,
 	provideShortcuts,
 } from 'librereader';
@@ -41,7 +41,7 @@ export class LibreReaderWebComponent extends LitElement {
 			'Hello, everyone! This is LibreReader with plain parser for testing purposes 😸',
 		).getNodes();
 
-		this.reader = createProxiedReader({
+		this.reader = createReader({
 			nodes,
 			options: {},
 			providers: [provideShortcuts(), provideInterfaceControls()],
@@ -131,22 +131,18 @@ export class LibreReaderWebComponent extends LitElement {
 
 		return html`
 			<div data-lr-type="controls">
-				<div data-lr-type="controls-left">
-					${controlsLeft.map((control) => this.renderControlButton(control))}
-				</div>
+				<div data-lr-type="controls-left">${controlsLeft.map((control) => this.renderControl(control))}</div>
 
 				<div data-lr-type="controls-center">
-					${controlsCenter.map((control) => this.renderControlButton(control))}
+					${controlsCenter.map((control) => this.renderControl(control))}
 				</div>
 
-				<div data-lr-type="controls-right">
-					${controlsRight.map((control) => this.renderControlButton(control))}
-				</div>
+				<div data-lr-type="controls-right">${controlsRight.map((control) => this.renderControl(control))}</div>
 			</div>
 		`;
 	}
 
-	renderControlButton(control: InterfaceControl) {
+	renderControl(control: InterfaceControl) {
 		if (control.if && !control.if(this.reader)) {
 			return;
 		}

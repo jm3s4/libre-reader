@@ -1,7 +1,7 @@
-name: 🔥 Feature
+name: 🚀 Feature
 description: Suggest an idea for the project
 title: "[Feature]: "
-labels: ["enhancement", "triage"]
+labels: ["enhancement"]
 body:
   - type: checkboxes
     id: search
@@ -25,8 +25,8 @@ body:
     attributes:
       label: Do you want to work on this?
       options:
-        - Yes 🚀
-        - No 🦥
+        - Yes
+        - No
     validations:
       required: true
 

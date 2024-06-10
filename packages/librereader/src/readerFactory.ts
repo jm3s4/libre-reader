@@ -4,14 +4,14 @@ import { LibreReader, type LibreReaderOptions, type LibreReaderProviders } from 
 
 import type { LibreReaderNode } from './types.ts';
 
-type CreateProxiedReaderOptions = {
+type CreateReaderOptions = {
 	nodes: LibreReaderNode[];
 	options?: Partial<LibreReaderOptions>;
 	providers?: LibreReaderProviders;
 	plugins?: LibreReaderPlugin[];
 };
 
-export function createProxiedReader({ nodes, options, providers, plugins }: CreateProxiedReaderOptions) {
+export function createReader({ nodes, options, providers, plugins }: CreateReaderOptions) {
 	const reader = new LibreReader(nodes, options, providers, plugins);
 
 	return new Proxy(reader, {
