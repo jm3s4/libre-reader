@@ -1,8 +1,11 @@
-export * from './providers/interface-controls.ts';
+export * from './providers/interfaceControls.ts';
 export * from './providers/shortcuts.ts';
 
 export * from './plugin.ts';
-export * from './reader.ts';
 export * from './types.ts';
 
-export { batch, computed, effect, signal, untracked } from '@preact/signals-core';
+export * from './reader.ts';
+export * from './readerFactory.ts';
+
+export { createPluginEvent } from './events/plugin.ts';
+export type { StateChangeEventDetail } from './events/stateChange.ts';

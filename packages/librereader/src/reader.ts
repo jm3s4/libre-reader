@@ -1,69 +1,22 @@
-import { computed, effect, signal } from '@preact/signals-core';
 import deepmerge from 'deepmerge';
+import { createFinishEvent } from './events/finish.ts';
+import { createGoToEndEvent } from './events/goToEnd.ts';
+import { createGoToStartEvent } from './events/goToStart.ts';
+import { createNextEvent } from './events/next.ts';
+import { createPauseEvent } from './events/pause.ts';
+import { createPlayEvent } from './events/play.ts';
+import { createPrevEvent } from './events/prev.ts';
+import { createRepeatEvent } from './events/repeat.ts';
+import { createTogglePlayEvent } from './events/togglePlay.ts';
+import { createToggleRepeatEvent } from './events/toggleRepeat.ts';
 import type { LibreReaderPlugin } from './plugin.ts';
-import type { InterfaceControlsProvider } from './providers/interface-controls.ts';
+import type { InterfaceControlsProvider } from './providers/interfaceControls.ts';
 import type { ShortcutsProvider } from './providers/shortcuts.ts';
+import { LibreReaderEventTarget } from './readerEvent.ts';
 import { sleep } from './sleep.ts';
 import type { LibreReaderNode } from './types.ts';
 
-export type ReaderHooks = {
-	/**
-	 * Called when the reader store has been initialized.
-	 */
-	onInit?: (reader: Reader) => void;
-
-	/**
-	 * Called when the reader has started or resumed the reading.
-	 */
-	onPlay?: (reader: Reader) => void;
-
-	/**
-	 * Called when the reader has paused the reading.
-	 */
-	onPause?: (reader: Reader) => void;
-
-	/**
-	 * Called when the reader has started a repeation iteration having the repeat toggle on.
-	 */
-	onRepeat?: (reader: Reader) => void;
-
-	/**
-	 * Called when the reader has gone to the start of the text.
-	 */
-	onGoToStart?: (reader: Reader) => void;
-
-	/**
-	 * Called when the reader has gone to the end of the text.
-	 */
-	onGoToEnd?: (reader: Reader) => void;
-
-	/**
-	 * Called when the next reading node has been spawned.
-	 */
-	onNext?: (reader: Reader) => void;
-
-	/**
-	 * Called when the previous reading node has been spawned.
-	 */
-	onPrev?: (reader: Reader) => void;
-
-	/**
-	 * Called when the reader has reached the end of the text.
-	 */
-	onFinish?: (reader: Reader) => void;
-
-	/**
-	 * Called when the reader has toggled the play state.
-	 */
-	onTogglePlay?: (reader: Reader) => void;
-
-	/**
-	 * Called when the reader has toggled the repeat mode.
-	 */
-	onToggleRepeat?: (reader: Reader) => void;
-};
-
-export type ReaderOptions = {
+export type LibreReaderOptions = {
 	/**
 	 * The number of words shown per minute.
 	 *
@@ -94,147 +47,117 @@ export type ReaderOptions = {
 	 * @default 0
 	 */
 	spawnCheckpointAt: number;
-
-	/**
-	 * Custom events that are automatically triggered by the reader and can be used to add custom behavior.
-	 */
-	hooks: ReaderHooks;
-
-	/**
-	 * Custom plugins that are automatically initialized by the reader and can be used to extend the reader.
-	 */
-	plugins: LibreReaderPlugin[];
 };
 
-export type ReaderProviders = {
-	shortcuts?: ShortcutsProvider;
-	interfaceControls?: InterfaceControlsProvider;
-};
+export type LibreReaderProviders = ((reader: LibreReader) => void)[];
 
-type ReaderEventListenerArg = string | number | boolean | Date | RegExp | Record<string, unknown>;
-
-type ReaderEventListener = (...args: ReaderEventListenerArg[]) => void;
-
-const defaults = (): ReaderOptions => ({
+const defaults = (): LibreReaderOptions => ({
 	wordsPerMinute: 300,
 	wordsPerCycle: 1,
 	highlightMode: 'single',
 	spawnCheckpointAt: 0,
-	hooks: {},
-	plugins: [],
 });
 
-export class Reader {
-	nodes = signal<LibreReaderNode[]>([]);
-	options = signal<ReaderOptions>(defaults());
-	providers: ReaderProviders = {};
+export class LibreReader extends LibreReaderEventTarget {
+	nodes: LibreReaderNode[];
+	options: LibreReaderOptions;
+	providers: {
+		shortcuts?: ShortcutsProvider;
+		interfaceControls?: InterfaceControlsProvider;
+	} = {};
+	plugins: LibreReaderPlugin[] = [];
 
-	#checkpoint = signal<number>(0);
-	#value = computed<string>(() =>
-		this.nodes.value
-			.slice(this.#checkpoint.value, this.#checkpoint.value + this.options.value.wordsPerCycle)
-			.filter(Boolean)
-			.map((node) => node.value)
-			.join(' '),
-	);
-	#isPlaying = signal<boolean>(false);
-	#isFinished = signal<boolean>(false);
-	#isRepeating = signal<boolean>(false);
+	protected _checkpoint = 0;
 
-	#events = new Map<string, ReaderEventListener[]>();
+	protected _isPlaying = false;
+	protected _isFinished = false;
+	protected _isRepeating = false;
 
 	//#region Getters & Setters
-	get plugins() {
-		return Object.freeze(this.options.value.plugins ?? []);
+	private set checkpoint(value: number) {
+		this._checkpoint = value;
 	}
 
 	get checkpoint() {
-		return this.#checkpoint.value;
+		return this._checkpoint;
+	}
+
+	private set value(value: string) {
+		this.value = value;
 	}
 
 	get value() {
-		return this.#value.value;
+		return this.nodes
+			.slice(this._checkpoint, this._checkpoint + this.options.wordsPerCycle)
+			.filter(Boolean)
+			.map((node) => node.value)
+			.join(' ');
+	}
+
+	private set isPlaying(value: boolean) {
+		this._isPlaying = value;
 	}
 
 	get isPlaying() {
-		return this.#isPlaying.value;
+		return this._isPlaying;
+	}
+
+	private set isFinished(value: boolean) {
+		this._isFinished = value;
 	}
 
 	get isFinished() {
-		return this.#isFinished.value;
+		return this._isFinished;
+	}
+
+	private set isRepeating(value: boolean) {
+		this._isRepeating = value;
 	}
 
 	get isRepeating() {
-		return this.#isRepeating.value;
+		return this._isRepeating;
+	}
+
+	private set estimatedReadingTime(value: string) {
+		this.estimatedReadingTime = value;
 	}
 
 	get estimatedReadingTime() {
-		return (
-			(this.nodes.value.length + 1) /
-			(this.options.value.wordsPerMinute * this.options.value.wordsPerCycle)
-		).toFixed(2);
+		return ((this.nodes.length + 1) / (this.options.wordsPerMinute * this.options.wordsPerCycle)).toFixed(2);
 	}
 	//#endregion
 
 	constructor(
 		nodes: LibreReaderNode[],
-		options?: Partial<ReaderOptions>,
-		providers: ((reader: Reader) => void)[] = [],
+		options?: Partial<LibreReaderOptions>,
+		providers?: LibreReaderProviders,
+		plugins?: LibreReaderPlugin[],
 	) {
-		this.nodes.value = nodes;
-		this.options.value = deepmerge(this.options.value, options ?? {});
-		this.#checkpoint.value = this.options.value.spawnCheckpointAt;
+		super();
 
-		for (const addProvider of providers) {
+		this.nodes = nodes ?? [];
+		this.options = deepmerge(defaults(), options ?? {});
+		this.plugins = plugins ?? [];
+
+		this._checkpoint = this.options.spawnCheckpointAt;
+
+		for (const addProvider of providers ?? []) {
 			addProvider(this);
 		}
 
-		for (const plugin of this.options.value.plugins ?? []) {
+		for (const plugin of this.plugins) {
 			plugin.setup(this);
 		}
-
-		effect(() => {
-			if (this.#isFinished.value) {
-				this.options.value.hooks.onFinish?.(this);
-			}
-		});
-
-		this.options.value.hooks.onInit?.(this);
 	}
-
-	//#region Event Listeners
-	on(eventName: string, listener: ReaderEventListener) {
-		if (!this.#events.has(eventName)) {
-			this.#events.set(eventName, []);
-		}
-
-		this.#events.get(eventName)?.push(listener);
-	}
-
-	off(eventName: string, listener: ReaderEventListener) {
-		if (this.#events.has(eventName)) {
-			const listeners = this.#events.get(eventName);
-			this.#events.set(eventName, listeners?.filter((l) => l !== listener) ?? []);
-		}
-	}
-
-	emit(eventName: string, ...args: ReaderEventListenerArg[]) {
-		const listeners = this.#events.get(eventName) ?? [];
-
-		for (const emitToListener of listeners) {
-			emitToListener(...args);
-		}
-	}
-	//#endregion
 
 	//#region Plugin
 	registerPlugin(plugin: LibreReaderPlugin) {
-		this.options.value.plugins.push(plugin);
+		this.plugins.push(plugin);
 		plugin.setup(this);
 	}
 
 	unregisterPlugin(plugin: LibreReaderPlugin) {
-		this.options.value.plugins = this.options.value.plugins.filter((p) => p !== plugin);
+		this.plugins = this.plugins.filter((p) => p !== plugin);
 		plugin.teardown?.(this);
 	}
 	//#endregion
@@ -242,35 +165,36 @@ export class Reader {
 	play() {
 		// biome-ignore lint/suspicious/noAsyncPromiseExecutor: <explanation>
 		return new Promise<void>(async (resolve) => {
-			if (this.#isPlaying.value) {
+			if (this._isPlaying) {
 				// Prevent calling this function multiple times
 				return resolve();
 			}
 
-			this.options.value.hooks.onPlay?.(this);
+			this.dispatchEvent(createPlayEvent());
 
-			if (this.#isFinished.value) {
-				this.#checkpoint.value = -1;
+			if (this._isFinished) {
+				this._checkpoint = -1;
 			}
 
-			this.#isPlaying.value = true;
-			this.#isFinished.value = false;
+			this._isPlaying = true;
+			this._isFinished = false;
 
-			while (this.#isPlaying.value) {
+			while (this._isPlaying) {
 				const node = this.next();
 				if (!node) {
-					if (this.#isRepeating.value) {
-						this.#checkpoint.value = -1;
-						this.options.value.hooks.onRepeat?.(this);
+					if (this._isRepeating) {
+						this._checkpoint = -1;
+						this.dispatchEvent(createRepeatEvent());
 						continue;
 					}
 
-					this.#isPlaying.value = false;
-					this.#isFinished.value = true;
+					this._isPlaying = false;
+					this._isFinished = true;
+					this.dispatchEvent(createFinishEvent());
 					break;
 				}
 
-				await sleep((60 / this.options.value.wordsPerMinute) * 1000 * this.options.value.wordsPerCycle);
+				await sleep((60 / this.options.wordsPerMinute) * 1000 * this.options.wordsPerCycle);
 			}
 
 			resolve();
@@ -278,66 +202,66 @@ export class Reader {
 	}
 
 	pause() {
-		this.#isPlaying.value = false;
+		this._isPlaying = false;
 
-		this.options.value.hooks.onPause?.(this);
+		this.dispatchEvent(createPauseEvent());
 	}
 
 	goToStart() {
-		this.#isPlaying.value = false;
-		this.#isFinished.value = false;
-		this.#checkpoint.value = 0;
+		this._isPlaying = false;
+		this._isFinished = false;
+		this._checkpoint = 0;
 
-		this.options.value.hooks.onGoToStart?.(this);
+		this.dispatchEvent(createGoToStartEvent());
 	}
 
 	goToEnd() {
-		this.#isPlaying.value = false;
-		this.#isFinished.value = true;
-		this.#checkpoint.value = this.nodes.value.length - 1;
+		this._isPlaying = false;
+		this._isFinished = true;
+		this._checkpoint = this.nodes.length - 1;
 
-		this.options.value.hooks.onGoToEnd?.(this);
+		this.dispatchEvent(createGoToEndEvent());
 	}
 
 	prev(): LibreReaderNode | undefined {
-		if (this.#checkpoint.value - this.options.value.wordsPerCycle < 0) {
+		if (this._checkpoint - this.options.wordsPerCycle < 0) {
 			return undefined;
 		}
 
-		this.#checkpoint.value -= this.options.value.wordsPerCycle;
+		this._checkpoint -= this.options.wordsPerCycle;
 
-		this.options.value.hooks.onPrev?.(this);
+		this.dispatchEvent(createPrevEvent());
 
-		return this.nodes.value[this.#checkpoint.value];
+		return this.nodes[this._checkpoint];
 	}
 
 	next(): LibreReaderNode | undefined {
-		if (this.#checkpoint.value + this.options.value.wordsPerCycle > this.nodes.value.length - 1) {
+		if (this._checkpoint + this.options.wordsPerCycle > this.nodes.length - 1) {
 			return undefined;
 		}
 
-		this.#checkpoint.value += this.options.value.wordsPerCycle;
+		this._checkpoint += this.options.wordsPerCycle;
 
-		this.options.value.hooks.onNext?.(this);
+		this.dispatchEvent(createNextEvent());
 
-		return this.nodes.value[this.#checkpoint.value];
+		return this.nodes[this._checkpoint];
 	}
 
 	//#region Toggles
 	togglePlay() {
-		if (this.#isPlaying.value && !this.#isFinished.value) {
+		if (this._isPlaying && !this._isFinished) {
 			this.pause();
 		} else {
 			this.play();
 		}
 
-		this.options.value.hooks.onTogglePlay?.(this);
+		this.dispatchEvent(createTogglePlayEvent());
 	}
 
 	toggleRepeat() {
-		this.#isRepeating.value = !this.#isRepeating.value;
+		this._isRepeating = !this._isRepeating;
 
-		this.options.value.hooks.onToggleRepeat?.(this);
+		this.dispatchEvent(createToggleRepeatEvent());
 	}
 	//#endregion
 }

@@ -1,4 +1,4 @@
-import { type Reader, definePlugin } from 'librereader';
+import { type LibreReader, createPluginEvent, definePlugin } from 'librereader';
 import { hasWindow } from 'std-env';
 
 type PluginConfig = {
@@ -14,26 +14,27 @@ export default definePlugin<PluginConfig>((reader, config) => {
 
 	reader.providers.interfaceControls
 		?.addControl({
-			id: 'controlToggleZenMode',
+			id: 'toggle-zen-mode',
+			type: 'toggle',
 			position: 'right',
 			text: 'Zen Mode',
-			runFn: () => handleZenMode(reader, element),
+			onClick: () => handleZenModeChange(reader, element),
 		})
-		.before('controlToggleRepeat');
+		.before('toggle-repeat');
 
 	reader.providers.shortcuts?.addKeyboardShortcut({
 		key: 'z',
 		name: 'Toggle Zen Mode',
-		runFn: () => handleZenMode(reader, element),
+		runFn: () => handleZenModeChange(reader, element),
 	});
 });
 
-function handleZenMode(reader: Reader, element: HTMLElement) {
+function handleZenModeChange(reader: LibreReader, element: HTMLElement) {
 	if (document.fullscreenElement) {
 		document.exitFullscreen();
-		reader.emit('zenMode', false);
+		reader.dispatchEvent(createPluginEvent<boolean>('zenModeChange', { detail: false }));
 	} else {
 		element.requestFullscreen();
-		reader.emit('zenMode', true);
+		reader.dispatchEvent(createPluginEvent<boolean>('zenModeChange', { detail: true }));
 	}
 }

@@ -1,7 +1,8 @@
 import consola from 'consola';
 import deepmerge from 'deepmerge';
 import hotkeys from 'hotkeys-js';
-import type { Reader } from '../reader.ts';
+import { hasWindow } from 'std-env';
+import type { LibreReader } from '../reader.ts';
 
 type KeyboardOptions = {
 	isDefaultShortcutsEnabled?: boolean;
@@ -20,7 +21,7 @@ export type ShortcutsProviderOptions = {
 export type KeyboardShortcut = {
 	key: string;
 	name: string;
-	runFn: (reader: Reader) => void;
+	runFn: (reader: LibreReader) => void;
 };
 
 const defaults = (): ShortcutsProviderOptions => ({
@@ -45,37 +46,37 @@ const DEFAULT_KEYBOARD_SHORTCUTS: KeyboardShortcut[] = [
 	{
 		key: 'space',
 		name: 'Toggle Play',
-		runFn: (reader: Reader) => reader.togglePlay(),
+		runFn: (reader: LibreReader) => reader.togglePlay(),
 	},
 	{
 		key: 'left',
 		name: 'Previous',
-		runFn: (reader: Reader) => reader.prev(),
+		runFn: (reader: LibreReader) => reader.prev(),
 	},
 	{
 		key: 'right',
 		name: 'Next',
-		runFn: (reader: Reader) => reader.next(),
+		runFn: (reader: LibreReader) => reader.next(),
 	},
 	{
 		key: 'r',
 		name: 'Toggle Repeat',
-		runFn: (reader: Reader) => reader.toggleRepeat(),
+		runFn: (reader: LibreReader) => reader.toggleRepeat(),
 	},
 	{
 		key: 'home',
 		name: 'Go to start',
-		runFn: (reader: Reader) => reader.goToStart(),
+		runFn: (reader: LibreReader) => reader.goToStart(),
 	},
 	{
 		key: 'end',
 		name: 'Go to end',
-		runFn: (reader: Reader) => reader.goToEnd(),
+		runFn: (reader: LibreReader) => reader.goToEnd(),
 	},
 ];
 
 export class ShortcutsProvider {
-	#reader: Reader;
+	#reader: LibreReader;
 	#options: ShortcutsProviderOptions;
 	#keyboardShortcuts: Map<string, KeyboardShortcut> = new Map();
 
@@ -87,16 +88,18 @@ export class ShortcutsProvider {
 		return Array.from(this.#keyboardShortcuts.values());
 	}
 
-	constructor(reader: Reader, options?: Partial<ShortcutsProviderOptions>) {
+	constructor(reader: LibreReader, options?: Partial<ShortcutsProviderOptions>) {
 		this.#reader = reader;
 		this.#options = deepmerge(defaults(), options ?? {});
 
-		if (this.#options.keyboard.isDefaultShortcutsEnabled) {
-			this.#autoloadKeyboard();
-		}
+		if (hasWindow) {
+			if (this.#options.keyboard.isDefaultShortcutsEnabled) {
+				this.#autoloadKeyboard();
+			}
 
-		if (this.#options.mouse.isScrollGesturesEnabled) {
-			this.#autoloadMouse();
+			if (this.#options.mouse.isScrollGesturesEnabled) {
+				this.#autoloadMouse();
+			}
 		}
 	}
 
@@ -181,7 +184,7 @@ export class ShortcutsProvider {
 }
 
 export function provideShortcuts(config?: Partial<ShortcutsProviderOptions>) {
-	return (reader: Reader) => {
+	return (reader: LibreReader) => {
 		reader.providers.shortcuts = new ShortcutsProvider(reader, config);
 	};
 }

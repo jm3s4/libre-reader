@@ -1,15 +1,17 @@
 import deepmerge from 'deepmerge';
-import type { Reader } from '../reader.ts';
+import type { LibreReader } from '../reader.ts';
 
 export type InterfaceControlPosition = 'left' | 'center' | 'right';
 
 export type InterfaceControl = {
 	id: string;
+	type: 'button' | 'toggle';
 	position: InterfaceControlPosition;
 	text?: string;
 	icon?: string;
 	meta?: Record<string, string>;
-	runFn: (reader: Reader, event: Event) => void;
+	if?: (reader: LibreReader) => boolean;
+	onClick: (reader: LibreReader, event: Event) => void;
 };
 
 export type InterfaceControlsProviderOptions = {
@@ -23,44 +25,59 @@ const defaults = (): InterfaceControlsProviderOptions => ({
 const DEFAULT_INTERFACE_CONTROLS: InterfaceControl[] = [
 	// left
 	{
-		id: 'controlGoToStart',
+		id: 'button-go-to-start',
+		type: 'button',
 		position: 'left',
 		text: '<',
-		runFn: (reader: Reader) => reader.goToStart(),
+		onClick: (reader: LibreReader) => reader.goToStart(),
 	},
 	{
-		id: 'controlGoToEnd',
+		id: 'button-go-to-end',
+		type: 'button',
 		position: 'left',
 		text: '>',
-		runFn: (reader: Reader) => reader.goToEnd(),
+		onClick: (reader: LibreReader) => reader.goToEnd(),
 	},
 
 	// center
 	{
-		id: 'controlPrev',
+		id: 'button-prev',
+		type: 'button',
 		position: 'center',
 		text: 'Previous',
-		runFn: (reader: Reader) => reader.prev(),
+		onClick: (reader: LibreReader) => reader.prev(),
 	},
 	{
-		id: 'controlTogglePlay',
+		if: (reader: LibreReader) => reader.isPlaying,
+		id: 'button-pause',
+		type: 'button',
 		position: 'center',
-		text: 'Play/Pause',
-		runFn: (reader: Reader) => reader.togglePlay(),
+		text: 'Pause',
+		onClick: (reader: LibreReader) => reader.pause(),
 	},
 	{
-		id: 'controlNext',
+		if: (reader: LibreReader) => !reader.isPlaying,
+		id: 'button-play',
+		type: 'button',
+		position: 'center',
+		text: 'Play',
+		onClick: (reader: LibreReader) => reader.play(),
+	},
+	{
+		id: 'button-next',
+		type: 'button',
 		position: 'center',
 		text: 'Next',
-		runFn: (reader: Reader) => reader.next(),
+		onClick: (reader: LibreReader) => reader.next(),
 	},
 
 	// right
 	{
-		id: 'controlToggleRepeat',
+		id: 'toggle-repeat',
+		type: 'toggle',
 		position: 'right',
 		text: 'Toggle Repeat',
-		runFn: (reader: Reader) => reader.toggleRepeat(),
+		onClick: (reader: LibreReader) => reader.toggleRepeat(),
 	},
 ];
 
@@ -84,7 +101,7 @@ export class InterfaceControlsProvider {
 		return this.controls.filter((control) => control.position === 'right');
 	}
 
-	constructor(_reader: Reader, options?: Partial<InterfaceControlsProviderOptions>) {
+	constructor(_reader: LibreReader, options?: Partial<InterfaceControlsProviderOptions>) {
 		this.#options = deepmerge(defaults(), options ?? {});
 
 		if (this.#options.isDefaultControlsEnabled) {
@@ -161,7 +178,7 @@ export class InterfaceControlsProvider {
 }
 
 export function provideInterfaceControls(options?: InterfaceControlsProviderOptions) {
-	return (reader: Reader) => {
+	return (reader: LibreReader) => {
 		reader.providers.interfaceControls = new InterfaceControlsProvider(reader, options);
 	};
 }

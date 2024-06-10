@@ -7,7 +7,7 @@
 	"scripts": {
 		"build": "turbo build",
 		"stub": "bun --filter './packages/*' stub",
-		"play": "bun run stub && npm -C playground run dev",
+		"play": "bun run stub && bun run --cwd playground dev",
 		"test": "bun test --watch .",
 		"test:coverage": "bun test --coverage .",
 		"test:e2e": "playwright test",
@@ -30,8 +30,8 @@
 		"@librereader/parser-plain": "workspace:*",
 		"@librereader/plugin-library": "workspace:*",
 		"@librereader/plugin-vim-mode": "workspace:*",
-		"@librereader/plugin-music": "workspace:*",
 		"@librereader/plugin-zen-mode": "workspace:*",
+		"@librereader/web-component": "workspace:*",
 		"@playwright/test": "^1.44.1",
 		"@turbo/gen": "^2.0.1",
 		"@types/bun": "^1.1.3",

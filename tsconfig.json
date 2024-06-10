@@ -11,6 +11,8 @@
 		"skipDefaultLibCheck": true,
 		"skipLibCheck": true,
 		"noEmit": true,
-		"allowImportingTsExtensions": true
+		"allowImportingTsExtensions": true,
+		"experimentalDecorators": true,
+		"useDefineForClassFields": false
 	}
 }

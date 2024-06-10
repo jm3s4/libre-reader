@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, jest } from 'bun:test';
-import { Reader, type ReaderHooks } from '../src/reader.ts';
+import { LibreReader, type LibreReaderHooks } from '../src/reader.ts';
 import { sleep } from '../src/sleep.ts';
 
 describe('Reader', () => {
-	let reader: Reader;
-	let hooks: ReaderHooks;
+	let reader: LibreReader;
+	let hooks: LibreReaderHooks;
 
 	beforeEach(() => {
 		hooks = {
@@ -21,7 +21,7 @@ describe('Reader', () => {
 			onToggleRepeat: jest.fn(),
 		};
 
-		reader = new Reader(
+		reader = new LibreReader(
 			[
 				{ id: 0, kind: 'paragraph', value: 'Hello,' },
 				{ id: 1, kind: 'paragraph', value: 'world!' },
@@ -39,8 +39,8 @@ describe('Reader', () => {
 	});
 
 	it('should return an empty array when the text is empty', () => {
-		reader.nodes.value = [];
-		expect(reader.nodes.value).toEqual([]);
+		reader.nodes = [];
+		expect(reader.nodes).toEqual([]);
 	});
 
 	it('should correctly handle the play and pause states', () => {
@@ -54,7 +54,7 @@ describe('Reader', () => {
 	});
 
 	it('should correctly handle the go to start state', () => {
-		reader = new Reader(
+		reader = new LibreReader(
 			[
 				{ id: 0, kind: 'paragraph', value: 'Hello,' },
 				{ id: 1, kind: 'paragraph', value: 'world!' },
@@ -122,7 +122,7 @@ describe('Reader', () => {
 	});
 
 	it('should correctly handle the toggleRepeat state', async () => {
-		reader = new Reader(
+		reader = new LibreReader(
 			[
 				{ id: 0, kind: 'paragraph', value: 'Hello,' },
 				{ id: 1, kind: 'paragraph', value: 'world!' },
@@ -148,13 +148,13 @@ describe('Reader', () => {
 	});
 
 	it('should correctly handle the estimatedReadingTime', () => {
-		reader.options.value.wordsPerMinute = 300;
-		reader.options.value.wordsPerCycle = 1;
+		reader.options.wordsPerMinute = 300;
+		reader.options.wordsPerCycle = 1;
 		expect(reader.estimatedReadingTime).toBe('0.04');
 	});
 
 	it('should correctly handle the play state with different wordsPerCycle', () => {
-		reader.options.value.wordsPerCycle = 2;
+		reader.options.wordsPerCycle = 2;
 		expect(reader.checkpoint).toBe(0);
 		expect(reader.value).toBe('Hello, world!');
 
@@ -168,7 +168,7 @@ describe('Reader', () => {
 	});
 
 	it('should correctly spawn at a different checkpoint', () => {
-		reader = new Reader(
+		reader = new LibreReader(
 			[
 				{ id: 0, kind: 'paragraph', value: 'Hello,' },
 				{ id: 1, kind: 'paragraph', value: 'world!' },
@@ -195,56 +195,56 @@ describe('Reader', () => {
 
 	// Hooks
 	it('should call the onInit hook when the reader is initialized', () => {
-		expect(hooks.onInit).toHaveBeenCalledWith(expect.any(Reader));
+		expect(hooks.onInit).toHaveBeenCalledWith(expect.any(LibreReader));
 	});
 
 	it('should call the onPlay hook when the reader starts playing', () => {
 		reader.play();
-		expect(hooks.onPlay).toHaveBeenCalledWith(expect.any(Reader));
+		expect(hooks.onPlay).toHaveBeenCalledWith(expect.any(LibreReader));
 	});
 
 	it('should call the onPause hook when the reader pauses', () => {
 		reader.pause();
-		expect(hooks.onPause).toHaveBeenCalledWith(expect.any(Reader));
+		expect(hooks.onPause).toHaveBeenCalledWith(expect.any(LibreReader));
 	});
 
 	it('should call the onRepeat hook when the reader repeats', () => {
 		reader.toggleRepeat();
 		reader.play().then(() => {
-			expect(hooks.onRepeat).toHaveBeenCalledWith(expect.any(Reader));
+			expect(hooks.onRepeat).toHaveBeenCalledWith(expect.any(LibreReader));
 		});
 	});
 
 	it('should call the onRestart hook when the reader restarts', () => {
 		reader.goToStart();
-		expect(hooks.onGoToStart).toHaveBeenCalledWith(expect.any(Reader));
+		expect(hooks.onGoToStart).toHaveBeenCalledWith(expect.any(LibreReader));
 	});
 
 	it('should call the onNext hook when the reader moves to the next node', () => {
 		reader.next();
-		expect(hooks.onNext).toHaveBeenCalledWith(expect.any(Reader));
+		expect(hooks.onNext).toHaveBeenCalledWith(expect.any(LibreReader));
 	});
 
 	it('should call the onPrev hook when the reader moves to the previous node', () => {
 		reader.next();
 		reader.prev();
-		expect(hooks.onPrev).toHaveBeenCalledWith(expect.any(Reader));
+		expect(hooks.onPrev).toHaveBeenCalledWith(expect.any(LibreReader));
 	});
 
 	it('should call the onFinish hook when the reader finishes', async () => {
-		reader.nodes.value = [{ id: 0, kind: 'paragraph', value: 'Hello,' }];
+		reader.nodes = [{ id: 0, kind: 'paragraph', value: 'Hello,' }];
 		await reader.play();
-		expect(hooks.onFinish).toHaveBeenCalledWith(expect.any(Reader));
+		expect(hooks.onFinish).toHaveBeenCalledWith(expect.any(LibreReader));
 	});
 
 	it('should call the onToggleRepeat hook when the reader toggles repeat', () => {
 		reader.toggleRepeat();
-		expect(hooks.onToggleRepeat).toHaveBeenCalledWith(expect.any(Reader));
+		expect(hooks.onToggleRepeat).toHaveBeenCalledWith(expect.any(LibreReader));
 	});
 
 	it('should call the onTogglePlay hook when the reader toggles play', () => {
 		reader.togglePlay();
-		expect(hooks.onTogglePlay).toHaveBeenCalledWith(expect.any(Reader));
+		expect(hooks.onTogglePlay).toHaveBeenCalledWith(expect.any(LibreReader));
 	});
 
 	it('should correctly handle the on method', () => {

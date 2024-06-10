@@ -19,11 +19,30 @@ body {
 	@apply h-full;
 }
 
-button {
+libre-reader [data-lr-type='container'] {
+	@apply h-full flex flex-col p-6;
+}
+
+libre-reader [data-lr-type='display'] {
+	@apply flex-1 my-24 rounded-lg border-2 flex items-center justify-center text-8xl font-serif;
+}
+
+libre-reader [data-lr-type='controls'] {
+	@apply flex items-center justify-between gap-2 mt-4;
+}
+
+libre-reader [data-lr-type='controls-left'],
+libre-reader [data-lr-type='controls-center'],
+libre-reader [data-lr-type='controls-right'] {
+	@apply flex items-center gap-2;
+}
+
+libre-reader [data-lr-type='control'] {
 	@apply rounded border-2 border-transparent;
 	@apply py-1 px-3 text-base font-normal;
-	@apply bg-stone-900 cursor-pointer;
+	@apply cursor-pointer;
 	@apply transition-colors;
+	@apply bg-stone-950;
 
 	&:hover {
 		@apply border-blue;
@@ -33,10 +52,10 @@ button {
 	&:focus-visible {
 		@apply outline-4 outline-blue/50;
 	}
+}
 
-	&[data-librereader-control-toggle-active='true'] {
-		@apply border-blue;
-	}
+& [data-lr-control-type='toggle'][data-lr-active='true'] {
+	@apply border-blue;
 }
 
 @media (prefers-color-scheme: light) {
@@ -45,7 +64,7 @@ button {
 		background-color: #ffffff;
 	}
 
-	button {
+	libre-reader [data-lr-type='control'] {
 		@apply bg-stone-100;
 	}
 }

@@ -3,22 +3,23 @@ import {
 	type InterfaceControl,
 	InterfaceControlsProvider,
 	provideInterfaceControls,
-} from '../../src/providers/interface-controls.ts';
-import { Reader } from '../../src/reader.ts';
+} from '../../src/providers/interfaceControls.ts';
+import { LibreReader } from '../../src/reader.ts';
 
 const mockRandom = mock(() => Math.random());
 
 describe('InterfaceControlsProvider', () => {
-	let reader: Reader;
+	let reader: LibreReader;
 	let control: InterfaceControl;
 
 	beforeEach(() => {
-		reader = new Reader([]);
+		reader = new LibreReader([]);
 		control = {
-			id: 'testControl',
+			id: 'test-control',
+			type: 'button',
 			position: 'left',
 			text: 'Test',
-			runFn: () => mockRandom(),
+			onClick: () => mockRandom(),
 		};
 	});
 
@@ -48,24 +49,24 @@ describe('InterfaceControlsProvider', () => {
 		const provider = new InterfaceControlsProvider(reader);
 		provider.addControl(control);
 
-		expect(provider.getControl('testControl')).toEqual(control);
+		expect(provider.getControl('test-control')).toEqual(control);
 	});
 
 	it('should not add a control with the same id as another control', () => {
 		const provider = new InterfaceControlsProvider(reader);
-		provider.addControl(control);
+		provider.addControl({ ...control, id: 'test-control-2' });
 
-		expect(() => provider.addControl({ ...control, text: 'Test 2' })).toThrowError(/already exists/g);
+		expect(() => provider.addControl({ ...control, id: 'test-control-2' })).toThrowError(/already exists/g);
 	});
 
 	it('should add a control before another control', () => {
 		const provider = new InterfaceControlsProvider(reader);
 
 		provider.addControl(control);
-		provider.addControl({ ...control, id: 'testControl2', text: 'Test 2' }).before('testControl');
+		provider.addControl({ ...control, id: 'test-control-2' }).before('test-control');
 
-		const controlIndex = provider.controls.findIndex((ctrl) => ctrl.id === 'testControl');
-		const control2Index = provider.controls.findIndex((ctrl) => ctrl.id === 'testControl2');
+		const controlIndex = provider.controls.findIndex((ctrl) => ctrl.id === 'test-control');
+		const control2Index = provider.controls.findIndex((ctrl) => ctrl.id === 'test-control-2');
 
 		expect(control2Index).toBeLessThan(controlIndex);
 	});
@@ -74,7 +75,7 @@ describe('InterfaceControlsProvider', () => {
 		const provider = new InterfaceControlsProvider(reader);
 		provider.addControl(control);
 
-		expect(() => provider.addControl({ ...control, text: 'Test 2' }).before('testControl')).toThrowError(
+		expect(() => provider.addControl({ ...control, id: 'test-control-2' }).before('test-control')).toThrowError(
 			/already exists/gi,
 		);
 	});
@@ -82,10 +83,10 @@ describe('InterfaceControlsProvider', () => {
 	it('should add a control after another control', () => {
 		const provider = new InterfaceControlsProvider(reader);
 		provider.addControl(control);
-		provider.addControl({ ...control, id: 'testControl2', text: 'Test 2' }).after('testControl');
+		provider.addControl({ ...control, id: 'test-control-2' }).after('test-control');
 
-		const controlIndex = provider.controls.findIndex((ctrl) => ctrl.id === 'testControl');
-		const control2Index = provider.controls.findIndex((ctrl) => ctrl.id === 'testControl2');
+		const controlIndex = provider.controls.findIndex((ctrl) => ctrl.id === 'test-control');
+		const control2Index = provider.controls.findIndex((ctrl) => ctrl.id === 'test-control-2');
 
 		expect(control2Index).toBeGreaterThan(controlIndex);
 	});
@@ -94,7 +95,7 @@ describe('InterfaceControlsProvider', () => {
 		const provider = new InterfaceControlsProvider(reader);
 		provider.addControl(control);
 
-		expect(() => provider.addControl({ ...control, text: 'Test 2' }).after('testControl')).toThrowError(
+		expect(() => provider.addControl({ ...control, id: 'test-control-2' }).after('test-control')).toThrowError(
 			/already exists/gi,
 		);
 	});
@@ -102,36 +103,36 @@ describe('InterfaceControlsProvider', () => {
 	it('should remove a control', () => {
 		const provider = new InterfaceControlsProvider(reader);
 		provider.addControl(control);
-		provider.removeControl('testControl');
+		provider.removeControl('test-control');
 
-		expect(provider.getControl('testControl')).toBeUndefined();
+		expect(provider.getControl('test-control')).toBeUndefined();
 	});
 
 	it('should maintain the order of controls when a control is removed', () => {
 		const provider = new InterfaceControlsProvider(reader);
-		const control2 = { ...control, id: 'testControl2' };
-		const control3 = { ...control, id: 'testControl3' };
+		const control2 = { ...control, id: 'test-control-2' };
+		const control3 = { ...control, id: 'test-control3' };
 		provider.addControl(control);
-		provider.addControl(control2).after('testControl');
-		provider.addControl(control3).after('testControl2');
-		provider.removeControl('testControl2');
+		provider.addControl(control2).after('test-control');
+		provider.addControl(control3).after('test-control-2');
+		provider.removeControl('test-control-2');
 
 		const controls = Array.from(provider.controls.values());
-		const controlIndex = controls.findIndex((ctrl) => ctrl.id === 'testControl');
-		const control3Index = controls.findIndex((ctrl) => ctrl.id === 'testControl3');
+		const controlIndex = controls.findIndex((ctrl) => ctrl.id === 'test-control');
+		const control3Index = controls.findIndex((ctrl) => ctrl.id === 'test-control3');
 
 		expect(control3Index).toBeGreaterThan(controlIndex);
 	});
 
 	it('should move a control before another control', () => {
 		const provider = new InterfaceControlsProvider(reader);
-		const control2 = { ...control, id: 'testControl2' };
+		const control2 = { ...control, id: 'test-control-2' };
 		provider.addControl(control);
 		provider.addControl(control2);
-		provider.moveControl('testControl2').before('testControl');
+		provider.moveControl('test-control-2').before('test-control');
 
-		const controlIndex = provider.controls.findIndex((ctrl) => ctrl.id === 'testControl');
-		const control2Index = provider.controls.findIndex((ctrl) => ctrl.id === 'testControl2');
+		const controlIndex = provider.controls.findIndex((ctrl) => ctrl.id === 'test-control');
+		const control2Index = provider.controls.findIndex((ctrl) => ctrl.id === 'test-control-2');
 
 		expect(control2Index).toBeLessThan(controlIndex);
 	});
@@ -139,46 +140,46 @@ describe('InterfaceControlsProvider', () => {
 	it('should move a control before another control with a new position of left', () => {
 		const provider = new InterfaceControlsProvider(reader);
 		control.position = 'right';
-		const control2 = { ...control, id: 'testControl2' };
+		const control2 = { ...control, id: 'test-control-2' };
 		provider.addControl(control);
 		provider.addControl(control2);
-		provider.moveControl('testControl2').before('testControl', { newPosition: 'left' });
+		provider.moveControl('test-control-2').before('test-control', { newPosition: 'left' });
 
-		const movedControl = provider.getControl('testControl2');
+		const movedControl = provider.getControl('test-control-2');
 		expect(movedControl?.position).toEqual('left');
 	});
 
 	it('should move a control before another control with a new position of center', () => {
 		const provider = new InterfaceControlsProvider(reader);
-		const control2 = { ...control, id: 'testControl2' };
+		const control2 = { ...control, id: 'test-control-2' };
 		provider.addControl(control);
 		provider.addControl(control2);
-		provider.moveControl('testControl2').before('testControl', { newPosition: 'center' });
+		provider.moveControl('test-control-2').before('test-control', { newPosition: 'center' });
 
-		const movedControl = provider.getControl('testControl2');
+		const movedControl = provider.getControl('test-control-2');
 		expect(movedControl?.position).toEqual('center');
 	});
 
 	it('should move a control before another control with a new position of right', () => {
 		const provider = new InterfaceControlsProvider(reader);
-		const control2 = { ...control, id: 'testControl2' };
+		const control2 = { ...control, id: 'test-control-2' };
 		provider.addControl(control);
 		provider.addControl(control2);
-		provider.moveControl('testControl2').before('testControl', { newPosition: 'right' });
+		provider.moveControl('test-control-2').before('test-control', { newPosition: 'right' });
 
-		const movedControl = provider.getControl('testControl2');
+		const movedControl = provider.getControl('test-control-2');
 		expect(movedControl?.position).toEqual('right');
 	});
 
 	it('should move a control after another control', () => {
 		const provider = new InterfaceControlsProvider(reader);
-		const control2 = { ...control, id: 'testControl2' };
+		const control2 = { ...control, id: 'test-control-2' };
 		provider.addControl(control);
 		provider.addControl(control2);
-		provider.moveControl('testControl').after('testControl2');
+		provider.moveControl('test-control').after('test-control-2');
 
-		const controlIndex = provider.controls.findIndex((ctrl) => ctrl.id === 'testControl');
-		const control2Index = provider.controls.findIndex((ctrl) => ctrl.id === 'testControl2');
+		const controlIndex = provider.controls.findIndex((ctrl) => ctrl.id === 'test-control');
+		const control2Index = provider.controls.findIndex((ctrl) => ctrl.id === 'test-control-2');
 
 		expect(controlIndex).toBeGreaterThan(control2Index);
 	});
@@ -186,41 +187,41 @@ describe('InterfaceControlsProvider', () => {
 	it('should move a control after another control with a new position of left', () => {
 		const provider = new InterfaceControlsProvider(reader);
 		control.position = 'right';
-		const control2 = { ...control, id: 'testControl2' };
+		const control2 = { ...control, id: 'test-control-2' };
 		provider.addControl(control);
 		provider.addControl(control2);
-		provider.moveControl('testControl').after('testControl2', { newPosition: 'left' });
+		provider.moveControl('test-control').after('test-control-2', { newPosition: 'left' });
 
-		const movedControl = provider.getControl('testControl');
+		const movedControl = provider.getControl('test-control');
 		expect(movedControl?.position).toEqual('left');
 	});
 
 	it('should move a control after another control with a new position of center', () => {
 		const provider = new InterfaceControlsProvider(reader);
-		const control2 = { ...control, id: 'testControl2' };
+		const control2 = { ...control, id: 'test-control-2' };
 		provider.addControl(control);
 		provider.addControl(control2);
-		provider.moveControl('testControl').after('testControl2', { newPosition: 'center' });
+		provider.moveControl('test-control').after('test-control-2', { newPosition: 'center' });
 
-		const movedControl = provider.getControl('testControl');
+		const movedControl = provider.getControl('test-control');
 		expect(movedControl?.position).toEqual('center');
 	});
 
 	it('should move a control after another control with a new position of right', () => {
 		const provider = new InterfaceControlsProvider(reader);
-		const control2 = { ...control, id: 'testControl2' };
+		const control2 = { ...control, id: 'test-control-2' };
 		provider.addControl(control);
 		provider.addControl(control2);
-		provider.moveControl('testControl').after('testControl2', { newPosition: 'right' });
+		provider.moveControl('test-control').after('test-control-2', { newPosition: 'right' });
 
-		const movedControl = provider.getControl('testControl');
+		const movedControl = provider.getControl('test-control');
 		expect(movedControl?.position).toEqual('right');
 	});
 
 	it('should throw an error if the control to be moved does not exist', () => {
 		const provider = new InterfaceControlsProvider(reader);
 
-		expect(() => provider.moveControl('nonexistentControl').before('testControl')).toThrowError(/cannot find/gi);
+		expect(() => provider.moveControl('nonexistentControl').before('test-control')).toThrowError(/cannot find/gi);
 	});
 
 	it('should return all controls when the getter controls is called', () => {
