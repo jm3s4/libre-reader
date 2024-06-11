@@ -79,18 +79,6 @@ LibreReader exports core packages that enables developers to create similar RSVP
 
     # If you need to support HTML
     npm install @librereader/parser-html
-    
-    # If you need to support Markdown
-    npm install @librereader/parser-markdown
-
-    # If you need to support eBook
-    npm install @librereader/parser-ebook
-
-    # If you need to support EPUB
-    npm install @librereader/parser-epub
-
-    # If you need to support Mobi
-    npm install @librereader/parser-mobi
     ```
 
 3. (_Optional_) Install LibreReader plugins as needed to enhance and extend the functionality of the core package.

@@ -1,0 +1,15 @@
+{
+	"name": "@librereader/docs",
+	"type": "module",
+	"private": true,
+	"scripts": {
+		"dev": "vitepress dev",
+		"build": "vitepress build",
+		"preview": "vitepress preview"
+	},
+	"devDependencies": {
+		"@iconify-json/solar": "^1.1.9",
+		"unocss": "^0.60.4",
+		"vitepress": "^1.2.3"
+	}
+}
