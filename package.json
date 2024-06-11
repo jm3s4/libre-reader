@@ -8,7 +8,7 @@
 		"build": "turbo build",
 		"stub": "bun --filter './packages/*' stub",
 		"docs": "bun run --cwd docs dev",
-		"playground": "bun run stub && bun run --cwd playground dev",
+		"play": "bun run stub && bun run --cwd playground dev",
 		"test": "bun test .",
 		"test:watch": "bun test --watch .",
 		"test:coverage": "bun test --coverage .",

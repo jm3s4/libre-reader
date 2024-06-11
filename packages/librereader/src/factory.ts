@@ -1,16 +1,16 @@
-import type { LibreReaderNode } from './node.ts';
+import type { LibreReaderParser } from './parser.ts';
 import type { LibreReaderPlugin } from './plugins/index.ts';
 import { DEFAULT_EVENTS, LibreReader, type LibreReaderOptions, type LibreReaderProviders } from './reader.ts';
 
 type CreateReaderOptions = {
-	nodes: LibreReaderNode[];
+	parser: LibreReaderParser;
 	options?: Partial<LibreReaderOptions>;
 	providers?: LibreReaderProviders;
 	plugins?: LibreReaderPlugin[];
 };
 
-export function createReader({ nodes, options, providers, plugins }: CreateReaderOptions) {
-	const reader = new LibreReader(nodes, options, providers, plugins);
+export function createReader({ parser, options, providers, plugins }: CreateReaderOptions) {
+	const reader = new LibreReader(parser, options, providers, plugins);
 
 	return new Proxy(reader, {
 		set: (target, property, value) => {

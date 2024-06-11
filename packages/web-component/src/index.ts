@@ -1,4 +1,4 @@
-import { Parser } from '@librereader/parser-txt';
+import { Parser } from '@librereader/parser-pdf';
 import pluginVimMode from '@librereader/plugin-vim-mode';
 import pluginZenMode from '@librereader/plugin-zen-mode';
 import { DEFAULT_EVENTS, type LibreReader, createReader } from 'librereader';
@@ -8,55 +8,12 @@ import { customElement, state } from 'lit/decorators.js';
 
 @customElement('libre-reader')
 export class LibreReaderWebComponent extends LitElement {
-	@state() value: string;
+	@state() value = '';
+	@state() isLoadingNodes = false;
 
-	reader: LibreReader;
+	reader: LibreReader | undefined;
 
 	eventListeners: { event: string; listener: (event: Event) => void }[] = [];
-
-	constructor() {
-		super();
-
-		const nodes = new Parser(
-			'Hello, everyone! This is LibreReader with plain parser for testing purposes 😸',
-		).getNodes();
-
-		this.reader = createReader({
-			nodes,
-			options: {},
-			providers: [provideShortcuts(), provideInterfaceControls()],
-			plugins: [
-				pluginZenMode({
-					focusElement: this,
-				}),
-				pluginVimMode(),
-			],
-		});
-
-		this.value = this.reader.currentValue;
-
-		this.reader.addEventListener(DEFAULT_EVENTS.stateChange, (event) => {
-			const customEvent = event as CustomEvent;
-
-			if (customEvent.detail.property === '_checkpoint') {
-				this.value = this.reader.currentValue;
-			}
-
-			if (customEvent.detail.property === '_isRepeating') {
-				const control = this.querySelector<HTMLButtonElement>('[data-lr-id="toggle-repeat"]');
-				control?.setAttribute('data-lr-active', String(this.reader.isRepeating));
-			}
-
-			this.requestUpdate();
-		});
-
-		this.reader.addEventListener('plugin:zenModeChange', (event) => {
-			const customEvent = event as CustomEvent<boolean>;
-
-			const control = this.querySelector<HTMLButtonElement>('[data-lr-id="toggle-zen-mode"]');
-			control?.setAttribute('data-lr-active', String(customEvent.detail));
-		});
-	}
 
 	connectedCallback() {
 		super.connectedCallback();
@@ -77,7 +34,7 @@ export class LibreReaderWebComponent extends LitElement {
 				);
 			};
 
-			this.reader.addEventListener(event, listener);
+			this.reader?.addEventListener(event, listener);
 			this.eventListeners.push({ event, listener });
 		}
 	}
@@ -86,8 +43,69 @@ export class LibreReaderWebComponent extends LitElement {
 		super.disconnectedCallback();
 
 		for (const { event, listener } of this.eventListeners) {
-			this.reader.removeEventListener(event, listener);
+			this.reader?.removeEventListener(event, listener);
 		}
+	}
+
+	firstUpdated() {
+		const fileInput = this.querySelector('#input-pdf') as HTMLInputElement;
+
+		fileInput?.addEventListener('change', (event) => {
+			const target = event.target as HTMLInputElement;
+			const file = target.files?.[0];
+			const fileReader = new FileReader();
+			fileReader.onload = async () => {
+				const parser = new Parser(fileReader.result as ArrayBuffer);
+
+				this.reader = createReader({
+					parser,
+					options: {},
+					providers: [provideShortcuts(), provideInterfaceControls()],
+					plugins: [
+						pluginZenMode({
+							focusElement: this,
+						}),
+						pluginVimMode(),
+					],
+				});
+
+				this.isLoadingNodes = true;
+
+				this.reader.addEventListener(DEFAULT_EVENTS.displayNodesLoad, () => {
+					this.value = this.reader?.currentValue ?? '';
+				});
+
+				this.reader.addEventListener(DEFAULT_EVENTS.allNodesLoad, () => {
+					this.isLoadingNodes = false;
+				});
+
+				this.reader.addEventListener(DEFAULT_EVENTS.stateChange, (event) => {
+					const customEvent = event as CustomEvent;
+
+					if (customEvent.detail.property === '_checkpoint') {
+						this.value = this.reader?.currentValue ?? '';
+					}
+
+					if (customEvent.detail.property === '_isRepeating') {
+						const control = this.querySelector<HTMLButtonElement>('[data-lr-id="toggle-repeat"]');
+						control?.setAttribute('data-lr-active', String(Boolean(this.reader?.isRepeating)));
+					}
+
+					this.requestUpdate();
+				});
+
+				this.reader.addEventListener('plugin:zenModeChange', (event) => {
+					const customEvent = event as CustomEvent<boolean>;
+
+					const control = this.querySelector<HTMLButtonElement>('[data-lr-id="toggle-zen-mode"]');
+					control?.setAttribute('data-lr-active', String(customEvent.detail));
+				});
+
+				this.requestUpdate();
+			};
+
+			fileReader.readAsArrayBuffer(file as Blob);
+		});
 	}
 
 	protected createRenderRoot() {
@@ -95,7 +113,17 @@ export class LibreReaderWebComponent extends LitElement {
 	}
 
 	render() {
-		return html` <div data-lr-type="container">${this.renderDisplay()} ${this.renderControls()}</div> `;
+		return html`
+			<input
+				type="file"
+				id="input-pdf"
+				accept=".pdf"
+			/>
+
+			${this.isLoadingNodes ? html` <div data-lr-type="loader">Loading nodes...</div> ` : html``}
+
+			<div data-lr-type="container">${this.renderDisplay()} ${this.renderControls()}</div>
+		`;
 	}
 
 	renderDisplay() {
@@ -103,7 +131,7 @@ export class LibreReaderWebComponent extends LitElement {
 	}
 
 	renderControls() {
-		if (!this.reader.providers.interfaceControls) {
+		if (!this.reader?.providers.interfaceControls) {
 			return;
 		}
 

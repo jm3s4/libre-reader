@@ -1,12 +1,15 @@
 import deepmerge from 'deepmerge';
 import type { LibreReaderPlugin } from '../src/plugins/index.ts';
 import { LibreReaderEventTarget } from './event.ts';
-import { type LibreReaderNode, isLibreReaderChildNode } from './node.ts';
+import type { LibreReaderNode } from './node.ts';
+import type { LibreReaderParser } from './parser.ts';
 import type { InterfaceControlsProvider } from './providers/interfaceControls.ts';
 import type { ShortcutsProvider } from './providers/shortcuts.ts';
 import { sleep } from './sleep.ts';
 
 export const DEFAULT_EVENTS = {
+	displayNodesLoad: 'displaynodesload',
+	allNodesLoad: 'allnodesload',
 	play: 'play',
 	pause: 'pause',
 	finish: 'finish',
@@ -63,7 +66,7 @@ const defaults = (): LibreReaderOptions => ({
 });
 
 export class LibreReader extends LibreReaderEventTarget {
-	nodes: LibreReaderNode[];
+	parser: LibreReaderParser;
 	options: LibreReaderOptions;
 	providers: {
 		shortcuts?: ShortcutsProvider;
@@ -71,35 +74,48 @@ export class LibreReader extends LibreReaderEventTarget {
 	} = {};
 	plugins: LibreReaderPlugin[] = [];
 
+	_nodes: Map<number, LibreReaderNode> = new Map();
 	_checkpoint = 0;
 
 	_isPlaying = false;
 	_isFinished = false;
 	_isRepeating = false;
 
+	_isFirstDysplayableNodesBatchLoaded = false;
+	_isAllDisplayableNodesLoaded = false;
+
 	//#region Getters & Setters
 	get checkpoint() {
 		return this._checkpoint;
 	}
 
+	get currentNode() {
+		return this._nodes.get(this._checkpoint) ?? this.firstNode;
+	}
+
 	get firstNode() {
-		return this.nodes[0];
+		return this._nodes.get(0);
 	}
 
 	get lastNode() {
-		return this.nodes.at(-1);
-	}
+		if (this._isAllDisplayableNodesLoaded) {
+			return this._nodes.get(this._nodes.size - 1);
+		}
 
-	get currentNode() {
-		return this.nodes[this.checkpoint];
+		return this.currentNode;
 	}
 
 	get currentValue() {
-		return this.nodes
-			.slice(this._checkpoint, this._checkpoint + this.options.wordsPerCycle)
-			.filter(Boolean)
-			.map((node) => (isLibreReaderChildNode(node) ? node.value : ''))
-			.join(' ');
+		let value = '';
+
+		for (let i = 0; i < this.options.wordsPerCycle; i++) {
+			const node = this._nodes.get(this._checkpoint + i);
+			if (node) {
+				value += `${node.value} `;
+			}
+		}
+
+		return value;
 	}
 
 	get isPlaying() {
@@ -115,23 +131,25 @@ export class LibreReader extends LibreReaderEventTarget {
 	}
 
 	get estimatedReadingTime() {
-		return ((this.nodes.length + 1) / (this.options.wordsPerMinute * this.options.wordsPerCycle)).toFixed(2);
+		return ((this._nodes.size + 1) / (this.options.wordsPerMinute * this.options.wordsPerCycle)).toFixed(2);
 	}
 	//#endregion
 
 	constructor(
-		nodes: LibreReaderNode[],
+		parser: LibreReaderParser,
 		options?: Partial<LibreReaderOptions>,
 		providers?: LibreReaderProviders,
 		plugins?: LibreReaderPlugin[],
 	) {
 		super();
 
-		this.nodes = nodes ?? [];
+		this.parser = parser;
 		this.options = deepmerge(defaults(), options ?? {});
 		this.plugins = plugins ?? [];
 
 		this._checkpoint = this.options.spawnCheckpointAt;
+
+		this.#lazyLoadNodes();
 
 		for (const addProvider of providers ?? []) {
 			addProvider(this);
@@ -153,6 +171,34 @@ export class LibreReader extends LibreReaderEventTarget {
 		plugin.teardown?.(this);
 	}
 	//#endregion
+
+	async #lazyLoadNodes() {
+		for await (const node of this.parser.getNodes()) {
+			this._nodes.set(node.idx, node);
+
+			if (!this._isFirstDysplayableNodesBatchLoaded && this._nodes.size % this.options.wordsPerCycle === 0) {
+				this.dispatchEvent(
+					new CustomEvent(DEFAULT_EVENTS.displayNodesLoad, {
+						detail: {
+							reader: this,
+						},
+					}),
+				);
+
+				this._isFirstDysplayableNodesBatchLoaded = true;
+			}
+		}
+
+		this.dispatchEvent(
+			new CustomEvent(DEFAULT_EVENTS.allNodesLoad, {
+				detail: {
+					reader: this,
+				},
+			}),
+		);
+
+		this._isAllDisplayableNodesLoaded = true;
+	}
 
 	play() {
 		// biome-ignore lint/suspicious/noAsyncPromiseExecutor: <explanation>
@@ -180,7 +226,7 @@ export class LibreReader extends LibreReaderEventTarget {
 			while (this._isPlaying) {
 				this.next();
 
-				if (this.currentNode.id === this.lastNode?.id) {
+				if (this._isAllDisplayableNodesLoaded && this.currentNode?.idx === this.lastNode?.idx) {
 					if (this._isRepeating) {
 						this._checkpoint = -1;
 
@@ -245,7 +291,7 @@ export class LibreReader extends LibreReaderEventTarget {
 	goToEnd() {
 		this._isPlaying = false;
 		this._isFinished = true;
-		this._checkpoint = this.nodes.length - 1;
+		this._checkpoint = this._nodes.size - 1;
 
 		this.dispatchEvent(
 			new CustomEvent(DEFAULT_EVENTS.goToEnd, {
@@ -273,7 +319,7 @@ export class LibreReader extends LibreReaderEventTarget {
 	}
 
 	next() {
-		if (this._checkpoint + this.options.wordsPerCycle > this.nodes.length - 1) {
+		if (this._checkpoint + this.options.wordsPerCycle > this._nodes.size - 1) {
 			return undefined;
 		}
 

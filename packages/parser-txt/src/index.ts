@@ -1,21 +1,26 @@
-import { type LibreReaderNode, generateChildNodeId } from 'librereader';
+import type { LibreReaderNode, LibreReaderParser } from 'librereader';
 
-export class Parser {
+export class Parser implements LibreReaderParser {
 	#text: string;
 
 	constructor(text: string) {
 		this.#text = text;
 	}
 
-	getNodes(): LibreReaderNode[] {
+	*getNodes(): Iterable<LibreReaderNode> {
+		let nodeIdx = 0;
+
 		const words: string[] = this.#text.match(/\S+/g) || [];
 
-		const nodes: LibreReaderNode[] = words.map((word, idx) => ({
-			id: generateChildNodeId(idx),
-			kind: 'text',
-			value: word,
-		}));
+		for (const [idx, word] of words.entries()) {
+			yield {
+				idx: nodeIdx,
+				kind: 'text',
+				page: idx + 1,
+				value: word,
+			};
 
-		return nodes;
+			nodeIdx++;
+		}
 	}
 }

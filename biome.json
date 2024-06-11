@@ -24,7 +24,8 @@
 			"nursery": {
 				"all": true,
 				"noUndeclaredDependencies": "off",
-				"useImportRestrictions": "off"
+				"useImportRestrictions": "off",
+				"noConsole": "off"
 			},
 			"correctness": {
 				"noNodejsModules": "off"

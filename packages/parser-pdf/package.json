@@ -32,5 +32,9 @@
 	},
 	"publishConfig": {
 		"access": "public"
+	},
+	"dependencies": {
+		"librereader": "workspace:*",
+		"pdfjs-dist": "^4.3.136"
 	}
 }

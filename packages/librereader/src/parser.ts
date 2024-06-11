@@ -1,12 +1,16 @@
 import type { LibreReaderNode } from './node.ts';
 
-export type ReaderParserResult = {
+export interface LibreReaderParser {
+	getNodes(): Iterable<LibreReaderNode> | AsyncIterable<LibreReaderNode>;
+}
+
+export type LibreReaderParserResult = {
 	format: 'txt' | 'html' | 'markdown' | 'pdf' | 'epub' | 'mobi' | 'docx';
 	nodes: LibreReaderNode[];
-	metadata?: ReaderParserResultMetadata;
+	metadata?: LibreReaderParserResultMetadata;
 };
 
-export type ReaderParserResultMetadata = {
+export type LibreReaderParserResultMetadata = {
 	title?: string;
 	cover?: string;
 	author?: string;
