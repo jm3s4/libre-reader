@@ -7,6 +7,7 @@ import './style.css';
 
 const libreReader = document.querySelector<LibreReaderWebComponent>('libre-reader');
 
-libreReader?.addEventListener('finish', () => {
-	alert('Finished!');
+libreReader?.addEventListener('finish', (event) => {
+	const customEvent = event as CustomEvent;
+	console.log(customEvent);
 });

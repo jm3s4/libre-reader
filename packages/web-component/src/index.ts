@@ -2,6 +2,7 @@ import { Parser } from '@librereader/parser-plain';
 import pluginVimMode from '@librereader/plugin-vim-mode';
 import pluginZenMode from '@librereader/plugin-zen-mode';
 import {
+	DEFAULT_EVENTS,
 	type InterfaceControl,
 	type LibreReader,
 	type StateChangeEventDetail,
@@ -11,20 +12,6 @@ import {
 } from 'librereader';
 import { LitElement, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
-
-const EVENTS = [
-	'play',
-	'pause',
-	'next',
-	'prev',
-	'goToStart',
-	'goToEnd',
-	'finish',
-	'repeat',
-	'toggleRepeat',
-	'togglePlay',
-	'stateChange',
-] as const;
 
 @customElement('libre-reader')
 export class LibreReaderWebComponent extends LitElement {
@@ -53,13 +40,13 @@ export class LibreReaderWebComponent extends LitElement {
 			],
 		});
 
-		this.value = this.reader.value;
+		this.value = this.reader.currentValue;
 
 		this.reader.addEventListener('stateChange', (event) => {
 			const customEvent = event as CustomEvent<StateChangeEventDetail>;
 
 			if (customEvent.detail.property === '_checkpoint') {
-				this.value = this.reader.value;
+				this.value = this.reader.currentValue;
 			}
 
 			if (customEvent.detail.property === '_isRepeating') {
@@ -83,7 +70,7 @@ export class LibreReaderWebComponent extends LitElement {
 
 		this.eventListeners = [];
 
-		for (const event of EVENTS) {
+		for (const event of Object.values(DEFAULT_EVENTS)) {
 			const listener = (event: Event) => {
 				const customEvent = event as CustomEvent;
 

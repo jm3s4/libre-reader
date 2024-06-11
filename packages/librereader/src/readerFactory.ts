@@ -18,9 +18,9 @@ export function createReader({ nodes, options, providers, plugins }: CreateReade
 		set: (target, property, value) => {
 			const oldValue = target[property as keyof LibreReader];
 
-			target[property as keyof LibreReader] = value as never;
-
 			if (oldValue !== value) {
+				(target as unknown as Record<string, unknown>)[property as string] = value;
+
 				target.dispatchEvent(
 					createStateChangeEvent({
 						property,

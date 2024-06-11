@@ -1,20 +1,24 @@
 import deepmerge from 'deepmerge';
-import { createFinishEvent } from './events/finish.ts';
-import { createGoToEndEvent } from './events/goToEnd.ts';
-import { createGoToStartEvent } from './events/goToStart.ts';
-import { createNextEvent } from './events/next.ts';
-import { createPauseEvent } from './events/pause.ts';
-import { createPlayEvent } from './events/play.ts';
-import { createPrevEvent } from './events/prev.ts';
-import { createRepeatEvent } from './events/repeat.ts';
-import { createTogglePlayEvent } from './events/togglePlay.ts';
-import { createToggleRepeatEvent } from './events/toggleRepeat.ts';
 import type { LibreReaderPlugin } from './plugin.ts';
 import type { InterfaceControlsProvider } from './providers/interfaceControls.ts';
 import type { ShortcutsProvider } from './providers/shortcuts.ts';
 import { LibreReaderEventTarget } from './readerEvent.ts';
 import { sleep } from './sleep.ts';
 import type { LibreReaderNode } from './types.ts';
+
+export const DEFAULT_EVENTS = {
+	play: 'play',
+	pause: 'pause',
+	finish: 'finish',
+	repeat: 'repeat',
+	goToStart: 'goToStart',
+	goToEnd: 'goToEnd',
+	prev: 'prev',
+	next: 'next',
+	togglePlay: 'togglePlay',
+	toggleRepeat: 'toggleRepeat',
+	stateChange: 'stateChange',
+};
 
 export type LibreReaderOptions = {
 	/**
@@ -67,26 +71,30 @@ export class LibreReader extends LibreReaderEventTarget {
 	} = {};
 	plugins: LibreReaderPlugin[] = [];
 
-	protected _checkpoint = 0;
+	_checkpoint = 0;
 
-	protected _isPlaying = false;
-	protected _isFinished = false;
-	protected _isRepeating = false;
+	_isPlaying = false;
+	_isFinished = false;
+	_isRepeating = false;
 
 	//#region Getters & Setters
-	private set checkpoint(value: number) {
-		this._checkpoint = value;
-	}
-
 	get checkpoint() {
 		return this._checkpoint;
 	}
 
-	private set value(value: string) {
-		this.value = value;
+	get firstNode() {
+		return this.nodes[0];
 	}
 
-	get value() {
+	get lastNode() {
+		return this.nodes.at(-1);
+	}
+
+	get currentNode() {
+		return this.nodes[this.checkpoint];
+	}
+
+	get currentValue() {
 		return this.nodes
 			.slice(this._checkpoint, this._checkpoint + this.options.wordsPerCycle)
 			.filter(Boolean)
@@ -94,32 +102,16 @@ export class LibreReader extends LibreReaderEventTarget {
 			.join(' ');
 	}
 
-	private set isPlaying(value: boolean) {
-		this._isPlaying = value;
-	}
-
 	get isPlaying() {
 		return this._isPlaying;
-	}
-
-	private set isFinished(value: boolean) {
-		this._isFinished = value;
 	}
 
 	get isFinished() {
 		return this._isFinished;
 	}
 
-	private set isRepeating(value: boolean) {
-		this._isRepeating = value;
-	}
-
 	get isRepeating() {
 		return this._isRepeating;
-	}
-
-	private set estimatedReadingTime(value: string) {
-		this.estimatedReadingTime = value;
 	}
 
 	get estimatedReadingTime() {
@@ -170,7 +162,13 @@ export class LibreReader extends LibreReaderEventTarget {
 				return resolve();
 			}
 
-			this.dispatchEvent(createPlayEvent());
+			this.dispatchEvent(
+				new CustomEvent(DEFAULT_EVENTS.play, {
+					detail: {
+						reader: this,
+					},
+				}),
+			);
 
 			if (this._isFinished) {
 				this._checkpoint = -1;
@@ -180,17 +178,34 @@ export class LibreReader extends LibreReaderEventTarget {
 			this._isFinished = false;
 
 			while (this._isPlaying) {
-				const node = this.next();
-				if (!node) {
+				this.next();
+
+				if (this.currentNode.id === this.lastNode?.id) {
 					if (this._isRepeating) {
 						this._checkpoint = -1;
-						this.dispatchEvent(createRepeatEvent());
+
+						this.dispatchEvent(
+							new CustomEvent(DEFAULT_EVENTS.repeat, {
+								detail: {
+									reader: this,
+								},
+							}),
+						);
+
 						continue;
 					}
 
 					this._isPlaying = false;
 					this._isFinished = true;
-					this.dispatchEvent(createFinishEvent());
+
+					this.dispatchEvent(
+						new CustomEvent(DEFAULT_EVENTS.finish, {
+							detail: {
+								reader: this,
+							},
+						}),
+					);
+
 					break;
 				}
 
@@ -204,7 +219,13 @@ export class LibreReader extends LibreReaderEventTarget {
 	pause() {
 		this._isPlaying = false;
 
-		this.dispatchEvent(createPauseEvent());
+		this.dispatchEvent(
+			new CustomEvent(DEFAULT_EVENTS.pause, {
+				detail: {
+					reader: this,
+				},
+			}),
+		);
 	}
 
 	goToStart() {
@@ -212,7 +233,13 @@ export class LibreReader extends LibreReaderEventTarget {
 		this._isFinished = false;
 		this._checkpoint = 0;
 
-		this.dispatchEvent(createGoToStartEvent());
+		this.dispatchEvent(
+			new CustomEvent(DEFAULT_EVENTS.goToStart, {
+				detail: {
+					reader: this,
+				},
+			}),
+		);
 	}
 
 	goToEnd() {
@@ -220,31 +247,45 @@ export class LibreReader extends LibreReaderEventTarget {
 		this._isFinished = true;
 		this._checkpoint = this.nodes.length - 1;
 
-		this.dispatchEvent(createGoToEndEvent());
+		this.dispatchEvent(
+			new CustomEvent(DEFAULT_EVENTS.goToEnd, {
+				detail: {
+					reader: this,
+				},
+			}),
+		);
 	}
 
-	prev(): LibreReaderNode | undefined {
+	prev() {
 		if (this._checkpoint - this.options.wordsPerCycle < 0) {
 			return undefined;
 		}
 
 		this._checkpoint -= this.options.wordsPerCycle;
 
-		this.dispatchEvent(createPrevEvent());
-
-		return this.nodes[this._checkpoint];
+		this.dispatchEvent(
+			new CustomEvent(DEFAULT_EVENTS.prev, {
+				detail: {
+					reader: this,
+				},
+			}),
+		);
 	}
 
-	next(): LibreReaderNode | undefined {
+	next() {
 		if (this._checkpoint + this.options.wordsPerCycle > this.nodes.length - 1) {
 			return undefined;
 		}
 
 		this._checkpoint += this.options.wordsPerCycle;
 
-		this.dispatchEvent(createNextEvent());
-
-		return this.nodes[this._checkpoint];
+		this.dispatchEvent(
+			new CustomEvent(DEFAULT_EVENTS.next, {
+				detail: {
+					reader: this,
+				},
+			}),
+		);
 	}
 
 	//#region Toggles
@@ -255,13 +296,25 @@ export class LibreReader extends LibreReaderEventTarget {
 			this.play();
 		}
 
-		this.dispatchEvent(createTogglePlayEvent());
+		this.dispatchEvent(
+			new CustomEvent(DEFAULT_EVENTS.togglePlay, {
+				detail: {
+					reader: this,
+				},
+			}),
+		);
 	}
 
 	toggleRepeat() {
 		this._isRepeating = !this._isRepeating;
 
-		this.dispatchEvent(createToggleRepeatEvent());
+		this.dispatchEvent(
+			new CustomEvent(DEFAULT_EVENTS.toggleRepeat, {
+				detail: {
+					reader: this,
+				},
+			}),
+		);
 	}
 	//#endregion
 }
