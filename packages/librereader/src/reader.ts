@@ -1,9 +1,9 @@
 import deepmerge from 'deepmerge';
 import type { LibreReaderPlugin } from '../src/plugins/index.ts';
+import { LibreReaderEventTarget } from './event.ts';
+import { type LibreReaderNode, isLibreReaderChildNode } from './node.ts';
 import type { InterfaceControlsProvider } from './providers/interfaceControls.ts';
 import type { ShortcutsProvider } from './providers/shortcuts.ts';
-import { LibreReaderEventTarget } from './readerEvent.ts';
-import { type LibreReaderNode, isLibreReaderChildNode } from './readerNode.ts';
 import { sleep } from './sleep.ts';
 
 export const DEFAULT_EVENTS = {

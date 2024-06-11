@@ -24,7 +24,19 @@ export class LibreReaderWebComponent extends LitElement {
 		this.reader = createReader({
 			nodes,
 			options: {},
-			providers: [provideShortcuts(), provideInterfaceControls()],
+			providers: [
+				provideShortcuts({
+					keyboard: {
+						isDefaultShortcutsEnabled: true,
+					},
+					mouse: {
+						isScrollGesturesEnabled: true,
+					},
+				}),
+				provideInterfaceControls({
+					isDefaultControlsEnabled: true,
+				}),
+			],
 			plugins: [
 				pluginZenMode({
 					focusElement: this,

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
+import type { LibreReaderChildNode } from '../src/node.ts';
 import { LibreReader } from '../src/reader.ts';
-import type { LibreReaderChildNode } from '../src/readerNode.ts';
 import { sleep } from '../src/sleep.ts';
 
 describe('Reader', () => {

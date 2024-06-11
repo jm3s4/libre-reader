@@ -1,5 +1,5 @@
 import deepmerge from 'deepmerge';
-import type { LibreReader } from '../reader.ts';
+import type { LibreReader } from '../index.ts';
 
 export type InterfaceControlPosition = 'left' | 'center' | 'right';
 

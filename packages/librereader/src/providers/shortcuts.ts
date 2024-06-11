@@ -1,7 +1,7 @@
 import consola from 'consola';
 import deepmerge from 'deepmerge';
 import hotkeys from 'hotkeys-js';
-import type { LibreReader } from '../reader.ts';
+import type { LibreReader } from '../index.ts';
 
 type KeyboardOptions = {
 	isDefaultShortcutsEnabled?: boolean;
@@ -28,7 +28,7 @@ const defaults = (): ShortcutsProviderOptions => ({
 		isDefaultShortcutsEnabled: false,
 	},
 	mouse: {
-		isScrollGesturesEnabled: true,
+		isScrollGesturesEnabled: false,
 		isScrollInverted: false,
 	},
 });

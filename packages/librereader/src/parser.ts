@@ -1,4 +1,4 @@
-import type { LibreReaderNode } from './readerNode.ts';
+import type { LibreReaderNode } from './node.ts';
 
 export type ReaderParserResult = {
 	format: 'txt' | 'html' | 'markdown' | 'pdf' | 'epub' | 'mobi' | 'docx';
