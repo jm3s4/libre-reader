@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import { Parser } from '../src/index.ts';
 
-describe('parser-plain', () => {
+describe('parser-txt', () => {
 	it('should return an empty array when the text is empty', () => {
 		const parser = new Parser('');
 		expect(parser.getNodes()).toEqual([]);

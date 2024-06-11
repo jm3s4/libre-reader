@@ -1,6 +1,6 @@
 # @librereader/parser-html
 
-librereader parser for HTML
+Parser to extract text nodes from HTML
 
 ## Changelog
 

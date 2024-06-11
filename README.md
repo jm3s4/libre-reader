@@ -72,7 +72,7 @@ LibreReader exports core packages that enables developers to create similar RSVP
 
     ```sh
     # If you need to support PlainText
-    npm install @librereader/parser-plain
+    npm install @librereader/parser-txt
 
     # If you need to support PDF
     npm install @librereader/parser-pdf
@@ -198,7 +198,7 @@ LibreReader exports core packages that enables developers to create similar RSVP
 
     ```ts
     import { createReader } from "librereader";
-    import { Parser } from "@librereader/parser-plain";
+    import { Parser } from "@librereader/parser-txt";
 
     const nodes = new Parser('Hello, world! This is LibreReader!').getNodes();
 

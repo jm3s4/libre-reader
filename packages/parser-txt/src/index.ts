@@ -12,7 +12,7 @@ export class Parser {
 
 		const nodes: LibreReaderNode[] = words.map((word, idx) => ({
 			id: idx,
-			kind: 'paragraph',
+			kind: 'text',
 			value: word,
 		}));
 

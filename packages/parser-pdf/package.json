@@ -1,7 +1,7 @@
 {
 	"name": "@librereader/parser-pdf",
 	"version": "0.0.0",
-	"description": "librereader parser for PDF",
+	"description": "Parser to extract text nodes from PDF",
 	"keywords": ["librereader", "reader", "speed-reader", "text-to-speech", "pdf", "epub", "mobi", "docx"],
 	"homepage": "https://github.com/jm2097/librereader/tree/main/packages/parser-pdf#readme",
 	"bugs": {

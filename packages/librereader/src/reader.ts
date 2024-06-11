@@ -3,21 +3,21 @@ import type { LibreReaderPlugin } from './plugin.ts';
 import type { InterfaceControlsProvider } from './providers/interfaceControls.ts';
 import type { ShortcutsProvider } from './providers/shortcuts.ts';
 import { LibreReaderEventTarget } from './readerEvent.ts';
+import type { LibreReaderNode } from './readerNode.ts';
 import { sleep } from './sleep.ts';
-import type { LibreReaderNode } from './types.ts';
 
 export const DEFAULT_EVENTS = {
 	play: 'play',
 	pause: 'pause',
 	finish: 'finish',
 	repeat: 'repeat',
-	goToStart: 'goToStart',
-	goToEnd: 'goToEnd',
+	goToStart: 'gotostart',
+	goToEnd: 'gotoend',
 	prev: 'prev',
 	next: 'next',
-	togglePlay: 'togglePlay',
-	toggleRepeat: 'toggleRepeat',
-	stateChange: 'stateChange',
+	togglePlay: 'toggleplay',
+	toggleRepeat: 'togglerepeat',
+	stateChange: 'statechange',
 };
 
 export type LibreReaderOptions = {

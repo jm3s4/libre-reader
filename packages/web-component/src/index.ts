@@ -1,11 +1,10 @@
-import { Parser } from '@librereader/parser-plain';
+import { Parser } from '@librereader/parser-txt';
 import pluginVimMode from '@librereader/plugin-vim-mode';
 import pluginZenMode from '@librereader/plugin-zen-mode';
 import {
 	DEFAULT_EVENTS,
 	type InterfaceControl,
 	type LibreReader,
-	type StateChangeEventDetail,
 	createReader,
 	provideInterfaceControls,
 	provideShortcuts,
@@ -42,8 +41,8 @@ export class LibreReaderWebComponent extends LitElement {
 
 		this.value = this.reader.currentValue;
 
-		this.reader.addEventListener('stateChange', (event) => {
-			const customEvent = event as CustomEvent<StateChangeEventDetail>;
+		this.reader.addEventListener(DEFAULT_EVENTS.stateChange, (event) => {
+			const customEvent = event as CustomEvent;
 
 			if (customEvent.detail.property === '_checkpoint') {
 				this.value = this.reader.currentValue;

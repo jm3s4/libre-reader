@@ -1,6 +1,6 @@
 # @librereader/parser-pdf
 
-librereader parser for PDF
+Parser to extract text nodes from PDF
 
 ## Changelog
 

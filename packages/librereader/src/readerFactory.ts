@@ -1,8 +1,6 @@
-import { createStateChangeEvent } from './events/stateChange.ts';
 import type { LibreReaderPlugin } from './plugin.ts';
-import { LibreReader, type LibreReaderOptions, type LibreReaderProviders } from './reader.ts';
-
-import type { LibreReaderNode } from './types.ts';
+import { DEFAULT_EVENTS, LibreReader, type LibreReaderOptions, type LibreReaderProviders } from './reader.ts';
+import type { LibreReaderNode } from './readerNode.ts';
 
 type CreateReaderOptions = {
 	nodes: LibreReaderNode[];
@@ -22,10 +20,12 @@ export function createReader({ nodes, options, providers, plugins }: CreateReade
 				(target as unknown as Record<string, unknown>)[property as string] = value;
 
 				target.dispatchEvent(
-					createStateChangeEvent({
-						property,
-						oldValue,
-						value,
+					new CustomEvent(DEFAULT_EVENTS.stateChange, {
+						detail: {
+							property,
+							oldValue,
+							value,
+						},
 					}),
 				);
 			}

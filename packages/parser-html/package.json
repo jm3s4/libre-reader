@@ -1,7 +1,7 @@
 {
 	"name": "@librereader/parser-html",
 	"version": "0.0.0",
-	"description": "librereader parser for HTML",
+	"description": "Parser to extract text nodes from HTML",
 	"keywords": ["librereader", "reader", "speed-reader", "text-to-speech", "pdf", "epub", "mobi", "docx"],
 	"homepage": "https://github.com/jm2097/librereader/tree/main/packages/parser-html#readme",
 	"bugs": {

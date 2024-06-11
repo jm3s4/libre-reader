@@ -1,6 +1,6 @@
-# @librereader/parser-plain
+# @librereader/parser-markdown
 
-librereader parser for plaintext
+Parser to extract text nodes from Markdown
 
 ## Changelog
 

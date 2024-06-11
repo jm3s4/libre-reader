@@ -1,16 +1,16 @@
 {
-	"name": "@librereader/parser-plain",
+	"name": "@librereader/parser-docx",
 	"version": "0.0.0",
-	"description": "librereader parser for plaintext",
+	"description": "Parser to extract text nodes from DOCX",
 	"keywords": ["librereader", "reader", "speed-reader", "text-to-speech", "pdf", "epub", "mobi", "docx"],
-	"homepage": "https://github.com/jm2097/librereader/tree/main/packages/parser-plain#readme",
+	"homepage": "https://github.com/jm2097/librereader/tree/main/packages/parser-docx#readme",
 	"bugs": {
 		"url": "https://github.com/jm2097/librereader/issues"
 	},
 	"repository": {
 		"type": "git",
 		"url": "https://github.com/jm2097/librereader",
-		"directory": "packages/parser-plain"
+		"directory": "packages/parser-docx"
 	},
 	"license": "MIT",
 	"author": "Juan Mesa <juanmesa2097@proton.me>",
@@ -32,8 +32,5 @@
 	},
 	"publishConfig": {
 		"access": "public"
-	},
-	"dependencies": {
-		"librereader": "workspace:*"
 	}
 }
