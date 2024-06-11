@@ -1,14 +1,8 @@
 import { Parser } from '@librereader/parser-txt';
 import pluginVimMode from '@librereader/plugin-vim-mode';
 import pluginZenMode from '@librereader/plugin-zen-mode';
-import {
-	DEFAULT_EVENTS,
-	type InterfaceControl,
-	type LibreReader,
-	createReader,
-	provideInterfaceControls,
-	provideShortcuts,
-} from 'librereader';
+import { DEFAULT_EVENTS, type LibreReader, createReader } from 'librereader';
+import { type InterfaceControl, provideInterfaceControls, provideShortcuts } from 'librereader/providers';
 import { LitElement, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 

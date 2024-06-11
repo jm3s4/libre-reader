@@ -8,6 +8,9 @@
 		"build": "tsc && vite build",
 		"preview": "vite preview"
 	},
+	"dependencies": {
+		"@librereader/web-component": "workspace:*"
+	},
 	"devDependencies": {
 		"@iconify/json": "^2.2.218",
 		"@unocss/reset": "^0.60.4",

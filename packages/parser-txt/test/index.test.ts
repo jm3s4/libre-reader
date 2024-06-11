@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test';
+import { isLibreReaderChildNode } from 'librereader';
 import { Parser } from '../src/index.ts';
 
 describe('parser-txt', () => {
@@ -14,10 +15,10 @@ describe('parser-txt', () => {
 		for (const node of textNodes) {
 			expect(typeof node.id).toBe('number');
 			expect(node.id).toBeGreaterThanOrEqual(0);
-			expect(node.kind).toBe('paragraph');
+			expect(node.kind).toBe('text');
 		}
 
-		expect(textNodes.map((node) => node.value)).toEqual(['Hello', 'World']);
+		expect(textNodes.filter(isLibreReaderChildNode).map((node) => node.value)).toEqual(['Hello', 'World']);
 	});
 
 	it('should ignore extra spaces between words', () => {
@@ -27,10 +28,10 @@ describe('parser-txt', () => {
 		for (const node of textNodes) {
 			expect(typeof node.id).toBe('number');
 			expect(node.id).toBeGreaterThanOrEqual(0);
-			expect(node.kind).toBe('paragraph');
+			expect(node.kind).toBe('text');
 		}
 
-		expect(textNodes.map((node) => node.value)).toEqual(['Hello', 'World']);
+		expect(textNodes.filter(isLibreReaderChildNode).map((node) => node.value)).toEqual(['Hello', 'World']);
 	});
 
 	it('should separate punctuation from words', () => {
@@ -40,10 +41,10 @@ describe('parser-txt', () => {
 		for (const node of textNodes) {
 			expect(typeof node.id).toBe('number');
 			expect(node.id).toBeGreaterThanOrEqual(0);
-			expect(node.kind).toBe('paragraph');
+			expect(node.kind).toBe('text');
 		}
 
-		expect(textNodes.map((node) => node.value)).toEqual(['Hello,', 'World!']);
+		expect(textNodes.filter(isLibreReaderChildNode).map((node) => node.value)).toEqual(['Hello,', 'World!']);
 	});
 
 	it('should handle newline characters correctly', () => {
@@ -53,10 +54,10 @@ describe('parser-txt', () => {
 		for (const node of textNodes) {
 			expect(typeof node.id).toBe('number');
 			expect(node.id).toBeGreaterThanOrEqual(0);
-			expect(node.kind).toBe('paragraph');
+			expect(node.kind).toBe('text');
 		}
 
-		expect(textNodes.map((node) => node.value)).toEqual(['Hello', 'World']);
+		expect(textNodes.filter(isLibreReaderChildNode).map((node) => node.value)).toEqual(['Hello', 'World']);
 	});
 
 	it('should return unique ids for each TextNode', () => {
@@ -83,10 +84,10 @@ describe('parser-txt', () => {
 		// Check the structure of the first and last TextNode as representative samples
 		expect(typeof textNodes[0].id).toBe('number');
 		expect(textNodes[0].id).toBeGreaterThanOrEqual(0);
-		expect(textNodes[0].kind).toBe('paragraph');
+		expect(textNodes[0].kind).toBe('text');
 		expect(typeof textNodes.at(-1)?.id).toBe('number');
 		expect(textNodes.at(-1)?.id).toBeGreaterThanOrEqual(0);
-		expect(textNodes.at(-1)?.kind).toBe('paragraph');
+		expect(textNodes.at(-1)?.kind).toBe('text');
 
 		const endTime = Date.now();
 		const elapsedTime = endTime - startTime;

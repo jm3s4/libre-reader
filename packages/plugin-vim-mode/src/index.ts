@@ -1,35 +1,37 @@
-import { type KeyboardShortcut, type Reader, definePlugin } from 'librereader';
+import type { LibreReader } from 'librereader';
+import { definePlugin } from 'librereader/plugins';
+import type { KeyboardShortcut } from 'librereader/providers';
 
 const VIM_KEYBOARD_SHORTCUTS: KeyboardShortcut[] = [
 	{
 		key: 'space',
 		name: 'Toggle Play',
-		runFn: (reader: Reader) => reader.togglePlay(),
+		runFn: (reader: LibreReader) => reader.togglePlay(),
 	},
 	{
 		key: 'h',
 		name: 'Previous',
-		runFn: (reader: Reader) => reader.prev(),
+		runFn: (reader: LibreReader) => reader.prev(),
 	},
 	{
 		key: 'l',
 		name: 'Next',
-		runFn: (reader: Reader) => reader.next(),
+		runFn: (reader: LibreReader) => reader.next(),
 	},
 	{
 		key: 'r',
 		name: 'Toggle Repeat',
-		runFn: (reader: Reader) => reader.toggleRepeat(),
+		runFn: (reader: LibreReader) => reader.toggleRepeat(),
 	},
 	{
 		key: '0',
 		name: 'Go to start',
-		runFn: (reader: Reader) => reader.goToStart(),
+		runFn: (reader: LibreReader) => reader.goToStart(),
 	},
 	{
 		key: 'G',
 		name: 'Go to end',
-		runFn: (reader: Reader) => reader.goToEnd(),
+		runFn: (reader: LibreReader) => reader.goToEnd(),
 	},
 ];
 

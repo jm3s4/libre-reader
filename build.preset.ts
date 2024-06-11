@@ -6,5 +6,8 @@ export default definePreset({
 	declaration: true,
 	rollup: {
 		inlineDependencies: true,
+		esbuild: {
+			minify: true,
+		},
 	},
 });

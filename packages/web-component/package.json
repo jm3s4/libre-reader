@@ -34,6 +34,8 @@
 		"access": "public"
 	},
 	"dependencies": {
-		"lit": "^3.1.4"
+		"lit": "^3.1.4",
+		"librereader": "workspace:*",
+		"@librereader/parser-txt": "workspace:*"
 	}
 }

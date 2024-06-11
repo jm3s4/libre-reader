@@ -1,4 +1,4 @@
-import type { LibreReaderPlugin } from './plugin.ts';
+import type { LibreReaderPlugin } from '../src/plugins/index.ts';
 import { DEFAULT_EVENTS, LibreReader, type LibreReaderOptions, type LibreReaderProviders } from './reader.ts';
 import type { LibreReaderNode } from './readerNode.ts';
 

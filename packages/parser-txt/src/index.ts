@@ -1,4 +1,4 @@
-import type { LibreReaderNode } from 'librereader';
+import { type LibreReaderNode, generateChildNodeId } from 'librereader';
 
 export class Parser {
 	#text: string;
@@ -11,7 +11,7 @@ export class Parser {
 		const words: string[] = this.#text.match(/\S+/g) || [];
 
 		const nodes: LibreReaderNode[] = words.map((word, idx) => ({
-			id: idx,
+			id: generateChildNodeId(idx),
 			kind: 'text',
 			value: word,
 		}));

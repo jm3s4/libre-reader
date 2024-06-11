@@ -1,4 +1,4 @@
-import type { LibreReader } from './reader.ts';
+import type { LibreReader } from '../reader.ts';
 
 // biome-ignore lint/suspicious/noExplicitAny:
 export interface LibreReaderPlugin<ConfigType = any> {

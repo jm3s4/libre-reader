@@ -184,4 +184,6 @@ export default defineConfig({
 		},
 		socialLinks: [{ icon: 'github', link: 'https://github.com/jm2097/librereader' }],
 	},
+	// TODO: remove once the docs are complete
+	ignoreDeadLinks: true,
 });

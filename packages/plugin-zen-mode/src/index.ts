@@ -1,4 +1,5 @@
-import { type LibreReader, createPluginEvent, definePlugin } from 'librereader';
+import { type LibreReader, createPluginEvent } from 'librereader';
+import { definePlugin } from 'librereader/plugins';
 import { hasWindow } from 'std-env';
 
 type PluginConfig = {
