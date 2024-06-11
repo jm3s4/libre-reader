@@ -1,16 +1,11 @@
 import { type LibreReader, createPluginEvent } from 'librereader';
 import { definePlugin } from 'librereader/plugins';
-import { hasWindow } from 'std-env';
 
 type PluginConfig = {
 	focusElement: HTMLElement;
 };
 
 export default definePlugin<PluginConfig>((reader, config) => {
-	if (!hasWindow) {
-		return;
-	}
-
 	const element = config?.focusElement ?? document.body;
 
 	reader.providers.interfaceControls

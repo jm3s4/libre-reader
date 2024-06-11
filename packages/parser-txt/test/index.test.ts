@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import { isLibreReaderChildNode } from 'librereader';
 import { Parser } from '../src/index.ts';
 
-describe('parser-txt', () => {
+describe('ParserTxt', () => {
 	it('should return an empty array when the text is empty', () => {
 		const parser = new Parser('');
 		expect(parser.getNodes()).toEqual([]);
@@ -13,8 +13,7 @@ describe('parser-txt', () => {
 		const textNodes = parser.getNodes();
 
 		for (const node of textNodes) {
-			expect(typeof node.id).toBe('number');
-			expect(node.id).toBeGreaterThanOrEqual(0);
+			expect(typeof node.id).toBe('string');
 			expect(node.kind).toBe('text');
 		}
 
@@ -26,8 +25,7 @@ describe('parser-txt', () => {
 		const textNodes = parser.getNodes();
 
 		for (const node of textNodes) {
-			expect(typeof node.id).toBe('number');
-			expect(node.id).toBeGreaterThanOrEqual(0);
+			expect(typeof node.id).toBe('string');
 			expect(node.kind).toBe('text');
 		}
 
@@ -39,8 +37,7 @@ describe('parser-txt', () => {
 		const textNodes = parser.getNodes();
 
 		for (const node of textNodes) {
-			expect(typeof node.id).toBe('number');
-			expect(node.id).toBeGreaterThanOrEqual(0);
+			expect(typeof node.id).toBe('string');
 			expect(node.kind).toBe('text');
 		}
 
@@ -52,8 +49,7 @@ describe('parser-txt', () => {
 		const textNodes = parser.getNodes();
 
 		for (const node of textNodes) {
-			expect(typeof node.id).toBe('number');
-			expect(node.id).toBeGreaterThanOrEqual(0);
+			expect(typeof node.id).toBe('string');
 			expect(node.kind).toBe('text');
 		}
 
@@ -82,11 +78,9 @@ describe('parser-txt', () => {
 		expect(textNodes.length).toBe(expectedWordCount);
 
 		// Check the structure of the first and last TextNode as representative samples
-		expect(typeof textNodes[0].id).toBe('number');
-		expect(textNodes[0].id).toBeGreaterThanOrEqual(0);
+		expect(typeof textNodes[0].id).toBe('string');
 		expect(textNodes[0].kind).toBe('text');
-		expect(typeof textNodes.at(-1)?.id).toBe('number');
-		expect(textNodes.at(-1)?.id).toBeGreaterThanOrEqual(0);
+		expect(typeof textNodes.at(-1)?.id).toBe('string');
 		expect(textNodes.at(-1)?.kind).toBe('text');
 
 		const endTime = Date.now();

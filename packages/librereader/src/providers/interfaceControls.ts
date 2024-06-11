@@ -19,7 +19,7 @@ export type InterfaceControlsProviderOptions = {
 };
 
 const defaults = (): InterfaceControlsProviderOptions => ({
-	isDefaultControlsEnabled: true,
+	isDefaultControlsEnabled: false,
 });
 
 const DEFAULT_INTERFACE_CONTROLS: InterfaceControl[] = [

@@ -1,7 +1,6 @@
 import consola from 'consola';
 import deepmerge from 'deepmerge';
 import hotkeys from 'hotkeys-js';
-import { hasWindow } from 'std-env';
 import type { LibreReader } from '../reader.ts';
 
 type KeyboardOptions = {
@@ -26,7 +25,7 @@ export type KeyboardShortcut = {
 
 const defaults = (): ShortcutsProviderOptions => ({
 	keyboard: {
-		isDefaultShortcutsEnabled: true,
+		isDefaultShortcutsEnabled: false,
 	},
 	mouse: {
 		isScrollGesturesEnabled: true,
@@ -92,7 +91,7 @@ export class ShortcutsProvider {
 		this.#reader = reader;
 		this.#options = deepmerge(defaults(), options ?? {});
 
-		if (hasWindow) {
+		if (typeof window !== 'undefined') {
 			if (this.#options.keyboard.isDefaultShortcutsEnabled) {
 				this.#autoloadKeyboard();
 			}

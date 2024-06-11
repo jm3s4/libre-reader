@@ -1,19 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, mock, spyOn } from 'bun:test';
 import { JSDOM } from 'jsdom';
 import { ShortcutsProvider, provideShortcuts } from '../../src/providers/shortcuts.ts';
-import { Reader } from '../../src/reader.ts';
+import { LibreReader } from '../../src/reader.ts';
 
 const mockRandom = mock(() => Math.random());
 
 describe('ShortcutsProvider', () => {
-	let reader: Reader;
+	let reader: LibreReader;
 
 	beforeEach(() => {
 		const jsdom = new JSDOM('<!doctype html><html><body></body></html>');
 		global.window = jsdom.window as unknown as Window & typeof globalThis;
 		global.document = window.document;
 
-		reader = new Reader([]);
+		reader = new LibreReader([]);
 	});
 
 	afterEach(() => {
@@ -29,8 +29,12 @@ describe('ShortcutsProvider', () => {
 		expect(reader.providers.shortcuts).toBeInstanceOf(ShortcutsProvider);
 	});
 
-	it('should have keyboard shortcuts by default', () => {
-		const provider = new ShortcutsProvider(reader);
+	it('should have default keyboard shortcuts if they are enabled', () => {
+		const provider = new ShortcutsProvider(reader, {
+			keyboard: {
+				isDefaultShortcutsEnabled: true,
+			},
+		});
 
 		expect(provider.keyboardShortcuts.length).toBeGreaterThan(0);
 		expect(provider.isShortcutBound('space')).toBeTrue();
@@ -41,12 +45,8 @@ describe('ShortcutsProvider', () => {
 		expect(provider.isShortcutBound('end')).toBeTrue();
 	});
 
-	it('should not have default shortcuts if they are disabled', () => {
-		const provider = new ShortcutsProvider(reader, {
-			keyboard: {
-				isDefaultShortcutsEnabled: false,
-			},
-		});
+	it('should not have default keyboard shortcuts if they are not enabled', () => {
+		const provider = new ShortcutsProvider(reader);
 
 		expect(provider.keyboardShortcuts).toHaveLength(0);
 	});
