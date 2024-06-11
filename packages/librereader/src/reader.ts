@@ -98,11 +98,7 @@ export class LibreReader extends LibreReaderEventTarget {
 	}
 
 	get lastNode() {
-		if (this._isAllDisplayableNodesLoaded) {
-			return this._nodes.get(this._nodes.size - 1);
-		}
-
-		return this.currentNode;
+		return this._nodes.get(this._nodes.size - 1);
 	}
 
 	get currentValue() {
