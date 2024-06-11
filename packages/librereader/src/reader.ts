@@ -1,8 +1,8 @@
 import deepmerge from 'deepmerge';
-import type { LibreReaderPlugin } from '../src/plugins/index.ts';
 import { LibreReaderEventTarget } from './event.ts';
 import type { LibreReaderNode } from './node.ts';
 import type { LibreReaderParser } from './parser.ts';
+import type { LibreReaderPlugin, PluginTeardownFn } from './plugin.ts';
 import type { InterfaceControlsProvider } from './providers/interfaceControls.ts';
 import type { ShortcutsProvider } from './providers/shortcuts.ts';
 import { sleep } from './sleep.ts';
@@ -72,7 +72,7 @@ export class LibreReader extends LibreReaderEventTarget {
 		shortcuts?: ShortcutsProvider;
 		interfaceControls?: InterfaceControlsProvider;
 	} = {};
-	plugins: LibreReaderPlugin[] = [];
+	plugins: { plugin: LibreReaderPlugin; teardownFn?: PluginTeardownFn }[] = [];
 
 	_nodes: Map<number, LibreReaderNode> = new Map();
 	_checkpoint = 0;
@@ -141,30 +141,35 @@ export class LibreReader extends LibreReaderEventTarget {
 
 		this.parser = parser;
 		this.options = deepmerge(defaults(), options ?? {});
-		this.plugins = plugins ?? [];
 
 		this._checkpoint = this.options.spawnCheckpointAt;
 
 		this.#lazyLoadNodes();
 
-		for (const addProvider of providers ?? []) {
-			addProvider(this);
+		for (const registerProvider of providers ?? []) {
+			registerProvider(this);
 		}
 
-		for (const plugin of this.plugins) {
-			plugin.setup(this);
+		for (const plugin of plugins ?? []) {
+			this.registerPlugin(plugin);
 		}
 	}
 
 	//#region Plugin
 	registerPlugin(plugin: LibreReaderPlugin) {
-		this.plugins.push(plugin);
-		plugin.setup(this);
+		const teardownFn = plugin.setup(this) as PluginTeardownFn;
+		this.plugins.push({ plugin, teardownFn });
 	}
 
 	unregisterPlugin(plugin: LibreReaderPlugin) {
-		this.plugins = this.plugins.filter((p) => p !== plugin);
-		plugin.teardown?.(this);
+		const idx = this.plugins.findIndex((p) => p.plugin === plugin);
+		if (idx !== -1) {
+			const { teardownFn } = this.plugins[idx];
+
+			teardownFn?.(this);
+
+			this.plugins.splice(idx, 1);
+		}
 	}
 	//#endregion
 

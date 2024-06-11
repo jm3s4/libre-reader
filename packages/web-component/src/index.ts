@@ -1,8 +1,15 @@
 import { Parser } from '@librereader/parser-pdf';
+import pluginConfetti from '@librereader/plugin-confetti';
 import pluginVimMode from '@librereader/plugin-vim-mode';
 import pluginZenMode from '@librereader/plugin-zen-mode';
-import { DEFAULT_EVENTS, type LibreReader, createReader } from 'librereader';
-import { type InterfaceControl, provideInterfaceControls, provideShortcuts } from 'librereader/providers';
+import {
+	DEFAULT_EVENTS,
+	type InterfaceControl,
+	type LibreReader,
+	createReader,
+	provideInterfaceControls,
+	provideShortcuts,
+} from 'librereader';
 import { LitElement, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 
@@ -59,13 +66,16 @@ export class LibreReaderWebComponent extends LitElement {
 
 				this.reader = createReader({
 					parser,
-					options: {},
+					options: {
+						wordsPerMinute: 600,
+					},
 					providers: [provideShortcuts(), provideInterfaceControls()],
 					plugins: [
 						pluginZenMode({
 							focusElement: this,
 						}),
 						pluginVimMode(),
+						pluginConfetti(),
 					],
 				});
 

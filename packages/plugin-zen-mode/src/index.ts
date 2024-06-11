@@ -1,5 +1,4 @@
-import { type LibreReader, createPluginEvent } from 'librereader';
-import { definePlugin } from 'librereader/plugins';
+import { type LibreReader, createPluginEvent, definePlugin } from 'librereader';
 
 type PluginConfig = {
 	focusElement: HTMLElement;

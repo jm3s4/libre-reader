@@ -1,5 +1,5 @@
 import type { LibreReaderParser } from './parser.ts';
-import type { LibreReaderPlugin } from './plugins/index.ts';
+import type { LibreReaderPlugin } from './plugin.ts';
 import { DEFAULT_EVENTS, LibreReader, type LibreReaderOptions, type LibreReaderProviders } from './reader.ts';
 
 type CreateReaderOptions = {

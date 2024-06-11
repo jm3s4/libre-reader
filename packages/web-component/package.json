@@ -37,6 +37,9 @@
 		"lit": "^3.1.4",
 		"librereader": "workspace:*",
 		"@librereader/parser-txt": "workspace:*",
-		"@librereader/parser-pdf": "workspace:*"
+		"@librereader/parser-pdf": "workspace:*",
+		"@librereader/plugin-vim-mode": "workspace:*",
+		"@librereader/plugin-zen-mode": "workspace:*",
+		"@librereader/plugin-confetti": "workspace:*"
 	}
 }

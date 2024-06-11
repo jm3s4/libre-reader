@@ -41,10 +41,6 @@ The main benefits of using a reading tool like LibreReader are:
 
 You can use LibreReader as a Chrome extension, as a web app that can be installed as a PWA, or as a Node.js package (NPM) for your own projects. If you are a developer, you can extend the functionality of LibreReader with a simple plugin interface and share it with the world for others to use.
 
-## Why?
-
-I wanted to create a project that offers a comprehensive set of features, is highly customizable, and provides full functionality without any monthly/yearly subscription requirements.
-
 ## Install the Chrome extension
 
 ## Develop your own app using LibreReader

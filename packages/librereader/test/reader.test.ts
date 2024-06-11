@@ -3,7 +3,7 @@ import type { LibreReaderChildNode } from '../src/node.ts';
 import { LibreReader } from '../src/reader.ts';
 import { sleep } from '../src/sleep.ts';
 
-describe('Reader', () => {
+describe('LibreReader', () => {
 	let reader: LibreReader;
 	let nodes: LibreReaderChildNode[];
 
