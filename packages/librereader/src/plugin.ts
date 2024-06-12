@@ -4,7 +4,8 @@ export type PluginTeardownFn = (reader: LibreReader) => void;
 
 export type PluginSetupFn<T> = (reader: LibreReader, config?: T) => PluginTeardownFn | void;
 
-export interface LibreReaderPlugin<T = unknown> {
+// biome-ignore lint/suspicious/noExplicitAny: <explanation>
+export interface LibreReaderPlugin<T = any> {
 	setup: PluginSetupFn<T>;
 }
 

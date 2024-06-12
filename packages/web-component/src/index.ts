@@ -1,5 +1,4 @@
 import { Parser } from '@librereader/parser-pdf';
-import pluginConfetti from '@librereader/plugin-confetti';
 import pluginVimMode from '@librereader/plugin-vim-mode';
 import pluginZenMode from '@librereader/plugin-zen-mode';
 import {
@@ -75,7 +74,6 @@ export class LibreReaderWebComponent extends LitElement {
 							focusElement: this,
 						}),
 						pluginVimMode(),
-						pluginConfetti(),
 					],
 				});
 
