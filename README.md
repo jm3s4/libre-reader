@@ -183,7 +183,7 @@ LibreReader exports core packages that enables developers to create similar RSVP
         ],
         plugins: [
             pluginZenMode({
-                focusElement: document.body,
+                mountElement: document.body,
             }),
             pluginVimMode(),
         ],
@@ -212,7 +212,7 @@ LibreReader exports core packages that enables developers to create similar RSVP
         ],
         plugins: [
             pluginZenMode({
-                focusElement: document.body,
+                mountElement: document.body,
             }),
             pluginVimMode(),
         ],

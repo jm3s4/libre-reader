@@ -3,16 +3,50 @@ import type { LibreReader } from '../index.ts';
 
 export type InterfaceControlPosition = 'left' | 'center' | 'right';
 
-export type InterfaceControl = {
+type InterfaceControlCommon = {
 	id: string;
-	type: 'button' | 'toggle';
 	position: InterfaceControlPosition;
+	metadata?: Record<string, string>;
+	if?: (reader: LibreReader) => boolean;
+};
+
+export type InterfaceControlButton = InterfaceControlCommon & {
+	type: 'button';
+	variant: 'default' | 'secondary' | 'outline' | 'ghost' | 'destructive';
+	tooltip?: string;
 	text?: string;
 	icon?: string;
-	meta?: Record<string, string>;
-	if?: (reader: LibreReader) => boolean;
-	onClick: (reader: LibreReader, event: Event) => void;
+	onClick: (event: Event, reader: LibreReader) => void;
 };
+
+export type InterfaceControlToggle = InterfaceControlCommon & {
+	type: 'toggle';
+	variant: 'default' | 'outline';
+	tooltip?: string;
+	text?: string;
+	icon?: string;
+	onClick: (event: Event, reader: LibreReader) => void;
+};
+
+export type InterfaceControl = InterfaceControlButton | InterfaceControlToggle;
+
+export function isInterfaceControlButton(control: InterfaceControl): control is InterfaceControlButton {
+	return control.type === 'button';
+}
+
+export function isInterfaceControlToggle(control: InterfaceControl): control is InterfaceControlToggle {
+	return control.type === 'toggle';
+}
+
+export function isInterfaceControl(control: InterfaceControl): control is InterfaceControl {
+	return isInterfaceControlButton(control) || isInterfaceControlToggle(control);
+}
+
+export function assertIsInterfaceControl(control: InterfaceControl): asserts control is InterfaceControl {
+	if (!isInterfaceControl(control)) {
+		throw new Error('The provided control is not an interface control');
+	}
+}
 
 export type InterfaceControlsProviderOptions = {
 	isDefaultControlsEnabled?: boolean;
@@ -24,60 +58,74 @@ const defaults = (): InterfaceControlsProviderOptions => ({
 
 const DEFAULT_INTERFACE_CONTROLS: InterfaceControl[] = [
 	// left
-	{
-		id: 'button-go-to-start',
-		type: 'button',
-		position: 'left',
-		text: '<',
-		onClick: (reader: LibreReader) => reader.goToStart(),
-	},
-	{
-		id: 'button-go-to-end',
-		type: 'button',
-		position: 'left',
-		text: '>',
-		onClick: (reader: LibreReader) => reader.goToEnd(),
-	},
 
 	// center
 	{
+		id: 'button-go-to-start',
+		type: 'button',
+		variant: 'ghost',
+		position: 'center',
+		text: 'Start',
+		tooltip: 'Go to the start of the text',
+		onClick: (_, reader: LibreReader) => reader.goToStart(),
+	},
+	{
 		id: 'button-prev',
 		type: 'button',
+		variant: 'ghost',
 		position: 'center',
-		text: 'Previous',
-		onClick: (reader: LibreReader) => reader.prev(),
+		icon: 'carbon:skip-back',
+		tooltip: 'Go to the previous word',
+		onClick: (_, reader: LibreReader) => reader.prev(),
 	},
 	{
 		if: (reader: LibreReader) => reader.isPlaying,
 		id: 'button-pause',
 		type: 'button',
+		variant: 'ghost',
 		position: 'center',
-		text: 'Pause',
-		onClick: (reader: LibreReader) => reader.pause(),
+		icon: 'carbon:pause',
+		tooltip: 'Pause',
+		onClick: (_, reader: LibreReader) => reader.pause(),
 	},
 	{
 		if: (reader: LibreReader) => !reader.isPlaying,
 		id: 'button-play',
 		type: 'button',
+		variant: 'ghost',
 		position: 'center',
-		text: 'Play',
-		onClick: (reader: LibreReader) => reader.play(),
+		icon: 'carbon:play',
+		tooltip: 'Play',
+		onClick: (_, reader: LibreReader) => reader.play(),
 	},
 	{
 		id: 'button-next',
 		type: 'button',
+		variant: 'ghost',
 		position: 'center',
-		text: 'Next',
-		onClick: (reader: LibreReader) => reader.next(),
+		icon: 'carbon:skip-forward',
+		tooltip: 'Go to the next word',
+		onClick: (_, reader: LibreReader) => reader.next(),
+	},
+	{
+		id: 'button-go-to-end',
+		type: 'button',
+		variant: 'ghost',
+		position: 'center',
+		text: 'End',
+		tooltip: 'Go to the end of the text',
+		onClick: (_, reader: LibreReader) => reader.goToEnd(),
 	},
 
 	// right
 	{
 		id: 'toggle-repeat',
 		type: 'toggle',
+		variant: 'default',
 		position: 'right',
-		text: 'Toggle Repeat',
-		onClick: (reader: LibreReader) => reader.toggleRepeat(),
+		icon: 'carbon:repeat',
+		tooltip: 'Toggle repeating the text',
+		onClick: (_, reader: LibreReader) => reader.toggleRepeat(),
 	},
 ];
 

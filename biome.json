@@ -1,7 +1,7 @@
 {
 	"$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
 	"files": {
-		"ignore": ["docs/.vitepress/cache/", "docs/.vitepress/dist/"]
+		"ignore": ["docs/.vitepress/cache/", "docs/.vitepress/dist/", "browser-extension/src/lib/components/ui"]
 	},
 	"vcs": {
 		"enabled": true,
@@ -44,5 +44,35 @@
 		"formatter": {
 			"quoteStyle": "single"
 		}
-	}
+	},
+	"overrides": [
+		{
+			"include": ["*.svelte"],
+			"linter": {
+				"rules": {
+					"style": {
+						"useConst": "off"
+					}
+				}
+			}
+		},
+		{
+			"include": ["*.svelte", "*.svelte.ts"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noNamespaceImport": "off"
+					},
+					"correctness": {
+						"noUndeclaredVariables": "off",
+						"noUnusedVariables": "off",
+						"noUnusedImports": "off"
+					}
+				}
+			},
+			"formatter": {
+				"enabled": false
+			}
+		}
+	]
 }

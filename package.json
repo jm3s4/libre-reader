@@ -3,8 +3,9 @@
 	"version": "0.0.1",
 	"private": true,
 	"type": "module",
-	"workspaces": ["docs", "playground", "packages/*"],
+	"workspaces": ["docs", "browser-extension", "playground", "packages/*"],
 	"scripts": {
+		"dev": "bun run stub && bun run --cwd browser-extension dev",
 		"build": "turbo build",
 		"stub": "bun --filter './packages/*' stub",
 		"docs": "bun run --cwd docs dev",
@@ -15,7 +16,7 @@
 		"test:e2e": "playwright test",
 		"test:e2e:ui": "playwright test --ui",
 		"lint": "biome lint --write .",
-		"format": "biome format --write .",
+		"format": "biome format --write . && prettier --write '**/*.svelte'",
 		"gen:package": "turbo gen package",
 		"taze": "taze minor",
 		"taze:major": "taze major",
@@ -41,6 +42,6 @@
 		"unbuild": "^3.0.0-rc.2",
 		"vite": "^5.2.13"
 	},
-	"packageManager": "bun@1.1.12",
+	"packageManager": "bun@1.1.13",
 	"trustedDependencies": ["@biomejs/biome", "@swc/core", "es5-ext", "esbuild", "lefthook"]
 }

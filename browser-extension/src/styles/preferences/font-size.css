@@ -1,0 +1,51 @@
+@layer default {
+	:root[data-theme-font-size='xs'] {
+		--font-size-h1: theme('colors.red.300');
+		--font-size-h2: theme('fontSize.2xl.0');
+		--font-size-h3: theme('fontSize.xl.0');
+		--font-size-h4: theme('fontSize.lg.0');
+		--font-size-h5: theme('fontSize.base.0');
+		--font-size-h6: theme('fontSize.sm.0');
+		--font-size-body: theme('fontSize.xs.0');
+	}
+
+	:root[data-theme-font-size='sm'] {
+		--font-size-h1: theme('fontSize.4xl.0');
+		--font-size-h2: theme('fontSize.3xl.0');
+		--font-size-h3: theme('fontSize.2xl.0');
+		--font-size-h4: theme('fontSize.xl.0');
+		--font-size-h5: theme('fontSize.lg.0');
+		--font-size-h6: theme('fontSize.base.0');
+		--font-size-body: theme('fontSize.sm.0');
+	}
+
+	:root[data-theme-font-size='md'] {
+		--font-size-h1: theme('fontSize.5xl.0');
+		--font-size-h2: theme('fontSize.4xl.0');
+		--font-size-h3: theme('fontSize.3xl.0');
+		--font-size-h4: theme('fontSize.2xl.0');
+		--font-size-h5: theme('fontSize.xl.0');
+		--font-size-h6: theme('fontSize.lg.0');
+		--font-size-body: theme('fontSize.base.0');
+	}
+
+	:root[data-theme-font-size='lg'] {
+		--font-size-h1: theme('fontSize.6xl.0');
+		--font-size-h2: theme('fontSize.5xl.0');
+		--font-size-h3: theme('fontSize.4xl.0');
+		--font-size-h4: theme('fontSize.3xl.0');
+		--font-size-h5: theme('fontSize.2xl.0');
+		--font-size-h6: theme('fontSize.xl.0');
+		--font-size-body: theme('fontSize.lg.0');
+	}
+
+	:root[data-theme-font-size='xl'] {
+		--font-size-h1: theme('fontSize.7xl.0');
+		--font-size-h2: theme('fontSize.6xl.0');
+		--font-size-h3: theme('fontSize.5xl.0');
+		--font-size-h4: theme('fontSize.4xl.0');
+		--font-size-h5: theme('fontSize.3xl.0');
+		--font-size-h6: theme('fontSize.2xl.0');
+		--font-size-body: theme('fontSize.xl.0');
+	}
+}

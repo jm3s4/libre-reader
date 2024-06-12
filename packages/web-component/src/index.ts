@@ -71,7 +71,7 @@ export class LibreReaderWebComponent extends LitElement {
 					providers: [provideShortcuts(), provideInterfaceControls()],
 					plugins: [
 						pluginZenMode({
-							focusElement: this,
+							mountElement: this,
 						}),
 						pluginVimMode(),
 					],

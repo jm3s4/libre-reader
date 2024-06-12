@@ -139,6 +139,12 @@ export class LibreReader extends LibreReaderEventTarget {
 	) {
 		super();
 
+		if (!parser) {
+			throw new Error(
+				'No parser provided. LibreReader requires a parser to process text nodes. Ensure you pass one of the supported parsers.',
+			);
+		}
+
 		this.parser = parser;
 		this.options = deepmerge(defaults(), options ?? {});
 
@@ -226,6 +232,7 @@ export class LibreReader extends LibreReaderEventTarget {
 
 			while (this._isPlaying) {
 				this.next();
+				console.log(this.currentNode);
 
 				if (this._isAllDisplayableNodesLoaded && this.currentNode?.idx === this.lastNode?.idx) {
 					if (this._isRepeating) {

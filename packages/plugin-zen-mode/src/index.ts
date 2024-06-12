@@ -1,21 +1,24 @@
 import { type LibreReader, createPluginEvent, definePlugin } from 'librereader';
 
 type PluginConfig = {
-	focusElement: HTMLElement;
+	mountElement: HTMLElement;
 };
 
 export default definePlugin<PluginConfig>((reader, config) => {
-	const element = config?.focusElement ?? document.body;
+	if (typeof window === 'undefined') {
+		return;
+	}
 
-	reader.providers.interfaceControls
-		?.addControl({
-			id: 'toggle-zen-mode',
-			type: 'toggle',
-			position: 'right',
-			text: 'Zen Mode',
-			onClick: () => handleZenModeChange(reader, element),
-		})
-		.before('toggle-repeat');
+	const element = config?.mountElement ?? document?.body;
+
+	reader.providers.interfaceControls?.addControl({
+		id: 'toggle-zen-mode',
+		type: 'toggle',
+		position: 'right',
+		icon: 'noto-v1:letter-z',
+		tooltip: 'Toggle Zen Mode',
+		onClick: () => handleZenModeChange(reader, element),
+	});
 
 	reader.providers.shortcuts?.addKeyboardShortcut({
 		key: 'z',
