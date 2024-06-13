@@ -4,16 +4,8 @@ import { LibreReaderEventManager } from './event.ts';
 import type { LibreReaderNode } from './node.ts';
 import type { LibreReaderParser } from './parser.ts';
 import { LibreReaderPluginManager, type Plugin } from './plugin.ts';
-import type { InterfaceControlsProvider } from './providers/interfaceControls.ts';
-import type { ShortcutsProvider } from './providers/shortcuts.ts';
+import type { LibreReaderProviderSetupFn, LibreReaderProviders } from './providers/index.ts';
 import { sleep } from './sleep.ts';
-
-export type LibreReaderProvidersFn = (reader: LibreReader) => void;
-
-export type LibreReaderProviders = {
-	shortcuts?: ShortcutsProvider;
-	interfaceControls?: InterfaceControlsProvider;
-};
 
 export type LibreReaderOptions = {
 	wordsPerMinute: number;
@@ -106,7 +98,7 @@ export class LibreReader {
 			plugins,
 		}: {
 			options?: Partial<LibreReaderOptions>;
-			providers?: LibreReaderProvidersFn[];
+			providers?: LibreReaderProviderSetupFn[];
 			plugins?: Plugin[];
 		},
 	) {
@@ -139,7 +131,7 @@ export class LibreReader {
 		this.effect = effect.bind(this);
 	}
 
-	#registerProviders(providersFn: LibreReaderProvidersFn[]) {
+	#registerProviders(providersFn: LibreReaderProviderSetupFn[]) {
 		for (const setupProvider of providersFn) {
 			setupProvider(this);
 		}

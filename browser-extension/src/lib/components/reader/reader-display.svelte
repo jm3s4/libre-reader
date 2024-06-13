@@ -1,98 +1,125 @@
 <script lang="ts">
-	import { Button, buttonVariants } from '$lib/components/ui/button';
-	import Icon from '@iconify/svelte';
+	import { cn } from '$lib/utils';
 	import type { LibreReader } from 'librereader';
 	import { getContext, onDestroy } from 'svelte';
-
-	type Props = {
-		class?: string;
-	};
-
-	const { class: className }: Props = $props();
+	import ReaderActions from './reader-actions.svelte';
 
 	const reader = getContext<LibreReader>('reader');
 
 	let value = $state(reader.currentValue);
+	let actionsLeft = $state(reader.providers.interfaceActions?.actionsLeft);
+	let actionsTop = $state(reader.providers.interfaceActions?.actionsTop);
+	let actionsRight = $state(reader.providers.interfaceActions?.actionsRight);
+	let actionsBottom = $state(reader.providers.interfaceActions?.actionsBottom);
+
+	let options = $state(reader.providers.interfaceActions?.options);
 
 	reader.effect(() => {
 		value = reader.currentValue;
 	});
 
-	function handleFirstBatchLoaded() {
+	function handleValue() {
 		value = reader.currentValue;
 	}
 
-	reader.eventManager.on('nodes:loadFirstBatch', handleFirstBatchLoaded);
+	function handleActions() {
+		({ actionsLeft, actionsTop, actionsRight, actionsBottom, options } = reader.providers.interfaceActions ?? {});
+	}
+
+	reader.eventManager.on('nodes:loadFirstBatch', handleValue);
+	reader.eventManager.on('change', handleActions);
 
 	onDestroy(() => {
-		reader.eventManager.off('nodes:loadFirstBatch', handleFirstBatchLoaded);
+		reader.eventManager.off('nodes:loadFirstBatch', handleValue);
+		reader.eventManager.off('change', handleActions);
 	});
 </script>
 
-<div
-	class="radial-background container my-12 font-normal font-serif relative flex-1 bg-primary/03 border-2 border-primary/20 p-12 flex flex-wrap items-center justify-center gap-6 rounded-lg"
->
-	{@render actions()}
+<div class="container h-full my-12">
+	<div class="display radial-background border">
+		<div
+			class="{cn('display-actions-left bg-red', {
+				'justify-start': options?.leftActionsAlignment === 'top',
+				'justify-center': options?.leftActionsAlignment === 'center',
+				'justify-end': options?.leftActionsAlignment === 'bottom',
+			})}"
+		>
+			<ReaderActions actions="{actionsLeft ?? []}" />
+		</div>
 
-	<span class="text-9xl leading-normal">
-		{value}
-	</span>
+		<div
+			class="{cn('display-actions-top bg-yellow', {
+				'justify-start': options?.topActionsAlignment === 'left',
+				'justify-center': options?.topActionsAlignment === 'center',
+				'justify-end': options?.topActionsAlignment === 'right',
+			})}"
+		>
+			<ReaderActions actions="{actionsTop ?? []}" />
+		</div>
+
+		<div
+			class="{cn('display-actions-right bg-green', {
+				'justify-start': options?.rightActionsAlignment === 'top',
+				'justify-center': options?.rightActionsAlignment === 'center',
+				'justify-end': options?.rightActionsAlignment === 'bottom',
+			})}"
+		>
+			<ReaderActions actions="{actionsRight ?? []}" />
+		</div>
+
+		<div
+			class="{cn('display-actions-bottom bg-blue', {
+				'justify-start': options?.bottomActionsAlignment === 'left',
+				'justify-center': options?.bottomActionsAlignment === 'center',
+				'justify-end': options?.bottomActionsAlignment === 'right',
+			})}"
+		>
+			<ReaderActions actions="{actionsBottom ?? []}" />
+		</div>
+
+		<div class="display-actions-content">
+			{value}
+		</div>
+	</div>
 </div>
 
-{#snippet actions()}
-	<div class="font-sans absolute top-4 right-4 flex bg-secondary rounded-lg overflow-hidden">
-		<Button
-			title="Manually save progress"
-			variant="ghost"
-			size="icon"
-		>
-			<Icon
-				icon="carbon:save"
-				class="size-5"
-			/>
-		</Button>
+<style lang="postcss">
+	.display {
+		display: grid;
+		/* prettier-ignore */
+		grid-template-areas: 
+			"top top top"
+			"left content right"
+			"bottom bottom bottom";
 
-		<Button
-			title="Add to vocabulary list"
-			variant="ghost"
-			size="icon"
-		>
-			<Icon
-				icon="carbon:book"
-				class="size-5"
-			/>
-		</Button>
+		grid-template-columns: 44px 1fr 44px;
+		grid-template-rows: 36px 1fr 36px;
+		@apply w-full h-full;
+	}
 
-		<Button
-			title="Add annotation"
-			variant="ghost"
-			size="icon"
-		>
-			<Icon
-				icon="carbon:text-annotation-toggle"
-				class="size-5"
-			/>
-		</Button>
+	.display-actions-left {
+		grid-area: left;
+		@apply h-0 min-h-full flex flex-col overflow-auto;
+	}
 
-		<Button
-			title="Bookmark snapshot"
-			variant="ghost"
-			size="icon"
-		>
-			<Icon
-				icon="carbon:bookmark"
-				class="size-5"
-			/>
-		</Button>
+	.display-actions-top {
+		grid-area: top;
+		@apply flex flex-nowrap overflow-auto;
+	}
 
-		<button
-			title="Copy current text to clipboard"
-			class="{buttonVariants({ variant: 'ghost', size: 'icon' })}"
-		>
-			<Icon
-				icon="carbon:copy"
-				class="size-5"
-			/>
-		</button>
-	</div>
-{/snippet}
+	.display-actions-right {
+		grid-area: right;
+		@apply h-0 min-h-full flex flex-col overflow-auto;
+	}
+
+	.display-actions-bottom {
+		grid-area: bottom;
+		@apply flex flex-nowrap overflow-auto;
+	}
+
+	.display-actions-content {
+		grid-area: content;
+		@apply text-9xl leading-normal;
+		@apply grid place-items-center;
+	}
+</style>

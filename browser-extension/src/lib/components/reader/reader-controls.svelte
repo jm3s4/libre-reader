@@ -7,7 +7,9 @@
 
 	const reader = getContext<LibreReader>('reader');
 
-	let { controlsLeft, controlsCenter, controlsRight } = reader.providers.interfaceControls ?? {};
+	let controlsLeft = $state(reader.providers.interfaceControls?.controlsLeft);
+	let controlsCenter = $state(reader.providers.interfaceControls?.controlsCenter);
+	let controlsRight = $state(reader.providers.interfaceControls?.controlsRight);
 
 	reader.eventManager.on('change', () => {
 		({ controlsLeft, controlsCenter, controlsRight } = reader.providers.interfaceControls ?? {});

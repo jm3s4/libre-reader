@@ -131,8 +131,12 @@ const defaults = (): InterfaceControlsProviderOptions => ({
 });
 
 export class InterfaceControlsProvider {
-	#options: InterfaceControlsProviderOptions;
+	#options = signal<InterfaceControlsProviderOptions>(defaults());
 	#controls = signal<Map<string, InterfaceControl>>(new Map());
+
+	get options() {
+		return this.#options.value;
+	}
 
 	get controls() {
 		return Array.from(this.#controls.value.values());
@@ -151,11 +155,15 @@ export class InterfaceControlsProvider {
 	}
 
 	constructor(_reader: LibreReader, options?: Partial<InterfaceControlsProviderOptions>) {
-		this.#options = deepmerge(defaults(), options ?? {});
+		this.#options.value = deepmerge(this.#options.value, options ?? {});
 
-		if (this.#options.isDefaultControlsEnabled) {
+		if (this.#options.value?.isDefaultControlsEnabled) {
 			this.#autoloadControls();
 		}
+	}
+
+	updateOptions(options: Partial<InterfaceControlsProviderOptions>) {
+		this.#options.value = deepmerge(this.#options.value, options);
 	}
 
 	getControl(id: string) {
@@ -219,6 +227,11 @@ export class InterfaceControlsProvider {
 				this.addControl({ ...control, position: options?.newPosition ?? control.position }).after(afterId);
 			},
 		};
+	}
+
+	clearControls() {
+		this.#controls.value.clear();
+		this.#reassignMap();
 	}
 
 	#autoloadControls() {

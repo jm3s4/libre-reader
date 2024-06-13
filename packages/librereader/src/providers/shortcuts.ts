@@ -77,11 +77,11 @@ const DEFAULT_KEYBOARD_SHORTCUTS: KeyboardShortcut[] = [
 
 export class ShortcutsProvider {
 	#reader: LibreReader;
-	#options: ShortcutsProviderOptions;
+	#options = signal<ShortcutsProviderOptions>(defaults());
 	#keyboardShortcuts = signal<Map<string, KeyboardShortcut>>(new Map());
 
 	get options() {
-		return this.#options;
+		return this.#options.value;
 	}
 
 	get keyboardShortcuts() {
@@ -90,17 +90,21 @@ export class ShortcutsProvider {
 
 	constructor(reader: LibreReader, options?: Partial<ShortcutsProviderOptions>) {
 		this.#reader = reader;
-		this.#options = deepmerge(defaults(), options ?? {});
+		this.#options.value = deepmerge(this.#options.value, options ?? {});
 
 		if (typeof window !== 'undefined') {
-			if (this.#options.keyboard.isDefaultShortcutsEnabled) {
+			if (this.#options.value.keyboard.isDefaultShortcutsEnabled) {
 				this.#autoloadKeyboard();
 			}
 
-			if (this.#options.mouse.isScrollGesturesEnabled) {
+			if (this.#options.value.mouse.isScrollGesturesEnabled) {
 				this.#autoloadMouse();
 			}
 		}
+	}
+
+	updateOptions(options: Partial<ShortcutsProviderOptions>) {
+		this.#options.value = deepmerge(this.#options.value, options);
 	}
 
 	isShortcutBound(key: string) {
@@ -143,7 +147,7 @@ export class ShortcutsProvider {
 	}
 
 	invertScroll() {
-		this.#options.mouse.isScrollInverted = !this.#options.mouse.isScrollInverted;
+		this.#options.value.mouse.isScrollInverted = !this.#options.value.mouse.isScrollInverted;
 	}
 
 	#autoloadKeyboard() {
@@ -178,7 +182,7 @@ export class ShortcutsProvider {
 		window.addEventListener('wheel', (event) => {
 			const delta = Math.sign(event.deltaY);
 
-			if (this.#options?.mouse.isScrollInverted) {
+			if (this.#options.value?.mouse.isScrollInverted) {
 				delta > 0 ? this.#reader.goBack() : this.#reader.goForward();
 			} else {
 				delta > 0 ? this.#reader.goForward() : this.#reader.goBack();

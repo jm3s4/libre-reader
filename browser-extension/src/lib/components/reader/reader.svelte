@@ -1,7 +1,9 @@
 <script lang="ts">
 	import pluginVimMode from '@librereader/plugin-vim-mode';
+	import pluginZenMode from '@librereader/plugin-zen-mode';
 	import {
 		createProxiedReader,
+		provideInterfaceActions,
 		provideInterfaceControls,
 		provideShortcuts,
 		type LibreReader,
@@ -28,8 +30,13 @@
 
 	onMount(() => {
 		reader = createProxiedReader(parser, {
-			providers: [provideInterfaceControls(), provideShortcuts()],
-			plugins: [pluginVimMode()],
+			providers: [provideInterfaceActions(), provideInterfaceControls(), provideShortcuts()],
+			plugins: [
+				pluginVimMode(),
+				pluginZenMode({
+					mountElement: container ?? document.body,
+				}),
+			],
 		});
 
 		setContext('reader', reader);
