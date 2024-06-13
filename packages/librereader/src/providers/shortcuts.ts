@@ -21,7 +21,7 @@ export type KeyboardShortcut = {
 
 const defaults = (): ShortcutsProviderOptions => ({
 	mouse: {
-		isScrollGesturesEnabled: false,
+		isScrollGesturesEnabled: true,
 		isScrollInverted: false,
 	},
 });

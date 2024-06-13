@@ -163,6 +163,7 @@ export default definePlugin('essentials', (reader) => {
 
 	function hanleMouseWheel(event: WheelEvent) {
 		const delta = Math.sign(event.deltaY);
+		console.log(delta);
 
 		if (shortcutsProvider?.options.mouse.isScrollInverted) {
 			delta > 0 ? reader.goBack() : reader.goForward();
@@ -172,6 +173,7 @@ export default definePlugin('essentials', (reader) => {
 	}
 
 	if (shortcutsProvider.options.mouse.isScrollGesturesEnabled) {
+		console.log(document);
 		document.addEventListener('wheel', hanleMouseWheel);
 	}
 
