@@ -48,14 +48,6 @@ export function assertIsInterfaceControl(control: InterfaceControl): asserts con
 	}
 }
 
-export type InterfaceControlsProviderOptions = {
-	isDefaultControlsEnabled?: boolean;
-};
-
-const defaults = (): InterfaceControlsProviderOptions => ({
-	isDefaultControlsEnabled: true,
-});
-
 const DEFAULT_INTERFACE_CONTROLS: InterfaceControl[] = [
 	// left
 
@@ -76,7 +68,7 @@ const DEFAULT_INTERFACE_CONTROLS: InterfaceControl[] = [
 		position: 'center',
 		icon: 'carbon:skip-back',
 		tooltip: 'Go to the previous word',
-		onClick: (_, reader: LibreReader) => reader.prev(),
+		onClick: (_, reader: LibreReader) => reader.goBack(),
 	},
 	{
 		if: (reader: LibreReader) => reader.isPlaying,
@@ -105,7 +97,7 @@ const DEFAULT_INTERFACE_CONTROLS: InterfaceControl[] = [
 		position: 'center',
 		icon: 'carbon:skip-forward',
 		tooltip: 'Go to the next word',
-		onClick: (_, reader: LibreReader) => reader.next(),
+		onClick: (_, reader: LibreReader) => reader.goForward(),
 	},
 	{
 		id: 'button-go-to-end',
@@ -128,6 +120,14 @@ const DEFAULT_INTERFACE_CONTROLS: InterfaceControl[] = [
 		onClick: (_, reader: LibreReader) => reader.toggleRepeat(),
 	},
 ];
+
+export type InterfaceControlsProviderOptions = {
+	isDefaultControlsEnabled?: boolean;
+};
+
+const defaults = (): InterfaceControlsProviderOptions => ({
+	isDefaultControlsEnabled: true,
+});
 
 export class InterfaceControlsProvider {
 	#options: InterfaceControlsProviderOptions;

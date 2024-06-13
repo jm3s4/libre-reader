@@ -1,20 +1,41 @@
-export class LibreReaderEventTarget extends EventTarget {
-	constructor() {
-		super();
+import type { LibreReader } from './reader.ts';
 
-		this.addEventListener = this.addEventListener.bind(this);
-		this.removeEventListener = this.removeEventListener.bind(this);
-		this.dispatchEvent = this.dispatchEvent.bind(this);
+// biome-ignore lint/suspicious/noExplicitAny: <explanation>
+type ListenerCallbackArg = any;
+
+type ListenerCallback = (...args: ListenerCallbackArg[]) => void;
+
+export class LibreReaderEventManager {
+	#reader: LibreReader;
+	#events = new Map<string, ListenerCallback[]>();
+
+	constructor(reader: LibreReader) {
+		this.#reader = reader;
 	}
-}
 
-/**
- * Wrapper for plugins to dispatch events
- *
- * @remarks
- * - The event name is prefixed with `plugin:${name}` to avoid name collisions and
- * provide namespace categorization. It is advisable (but not required) to use this prefix for custom plugins.
- */
-export function createPluginEvent<T = unknown>(name: string, eventInitDict?: CustomEventInit<T | undefined>) {
-	return new CustomEvent(`plugin:${name}`, eventInitDict);
+	on(eventName: string, listenerCallback: ListenerCallback) {
+		if (!this.#events.has(eventName)) {
+			this.#events.set(eventName, []);
+		}
+
+		this.#events.get(eventName)?.push(listenerCallback);
+	}
+
+	off(eventName: string, listenerCallback: ListenerCallback) {
+		const listeners = this.#events.get(eventName);
+		if (listeners) {
+			this.#events.set(
+				eventName,
+				listeners.filter((listener) => listener !== listenerCallback),
+			);
+		}
+	}
+
+	emit(eventName: string, ...args: ListenerCallbackArg[]) {
+		const listeners = this.#events.get(eventName);
+
+		for (const listener of listeners ?? []) {
+			listener(...args);
+		}
+	}
 }

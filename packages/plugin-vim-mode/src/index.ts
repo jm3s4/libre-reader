@@ -9,12 +9,12 @@ const VIM_KEYBOARD_SHORTCUTS: KeyboardShortcut[] = [
 	{
 		key: 'h',
 		name: 'Previous',
-		runFn: (reader: LibreReader) => reader.prev(),
+		runFn: (reader: LibreReader) => reader.goBack(),
 	},
 	{
 		key: 'l',
 		name: 'Next',
-		runFn: (reader: LibreReader) => reader.next(),
+		runFn: (reader: LibreReader) => reader.goForward(),
 	},
 	{
 		key: 'r',
@@ -33,12 +33,19 @@ const VIM_KEYBOARD_SHORTCUTS: KeyboardShortcut[] = [
 	},
 ];
 
-export default definePlugin((reader) => {
-	if (!reader.providers.shortcuts) {
-		throw new Error('The plugin @librereader/plugin-vim-mode requires the provider shortcuts to be enabled.');
+export default definePlugin('vim-mode', (reader) => {
+	const provider = reader.providers.shortcuts;
+	if (!provider) {
+		throw new Error('The plugin "vim-mode" requires the provider "shortcuts" to be registered.');
 	}
 
 	for (const shortcut of VIM_KEYBOARD_SHORTCUTS) {
-		reader.providers.shortcuts.addKeyboardShortcut(shortcut, { overwrite: true });
+		provider.addKeyboardShortcut(shortcut, { overwrite: true });
 	}
+
+	return () => {
+		for (const shortcut of VIM_KEYBOARD_SHORTCUTS) {
+			provider.removeKeyboardShortcut(shortcut.key);
+		}
+	};
 });

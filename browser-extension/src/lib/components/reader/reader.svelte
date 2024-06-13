@@ -1,13 +1,14 @@
 <script lang="ts">
+	import pluginVimMode from '@librereader/plugin-vim-mode';
 	import pluginZenMode from '@librereader/plugin-zen-mode';
 	import {
-		createReader,
+		createProxiedReader,
 		provideInterfaceControls,
 		provideShortcuts,
 		type LibreReader,
 		type LibreReaderParser,
 	} from 'librereader';
-	import { onMount, setContext } from 'svelte';
+	import { onDestroy, onMount, setContext } from 'svelte';
 	import ReaderControls from './reader-controls.svelte';
 	import ReaderDisplay from './reader-display.svelte';
 
@@ -17,45 +18,43 @@
 
 	const { parser }: Props = $props();
 
+	let reader = $state<LibreReader>();
 	let container = $state<HTMLElement>();
-
-	let isInitialized = $state(false);
 	let isLoadingNodes = $state(true);
 
-	let reader = $state<LibreReader>();
+	function handleNodesLoad() {
+		isLoadingNodes = false;
+	}
 
 	onMount(() => {
-		reader = createReader({
-			parser,
-			options: {},
-			providers: [provideShortcuts(), provideInterfaceControls()],
-			plugins: [],
+		reader = createProxiedReader(parser, {
+			providers: [provideInterfaceControls(), provideShortcuts()],
+			plugins: [
+				pluginVimMode(),
+				pluginZenMode({
+					mountElement: container || document.body,
+				}),
+			],
 		});
 
 		setContext('reader', reader);
 
-		isInitialized = true;
-
-		reader.addEventListener('allnodesload', () => {
-			isLoadingNodes = false;
-		});
+		reader.eventManager.on('nodes:loadAll', handleNodesLoad);
 	});
 
-	$effect(() => {
-		if (isInitialized && container) {
-			reader?.registerPlugin(pluginZenMode({ mountElement: container }));
-		}
+	onDestroy(() => {
+		reader?.eventManager.off('nodes:loadAll', handleNodesLoad);
 	});
 </script>
 
-{#if isInitialized}
-	<div
-		bind:this="{container}"
-		class="flex flex-col h-full overflow-hidden"
-	>
+<div
+	bind:this="{container}"
+	class="flex flex-col h-full overflow-hidden"
+>
+	{#if reader}
 		Nodes loading: {isLoadingNodes}
 
 		<ReaderDisplay class="container my-12" />
 		<ReaderControls />
-	</div>
-{/if}
+	{/if}
+</div>

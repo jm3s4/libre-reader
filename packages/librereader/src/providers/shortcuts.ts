@@ -50,12 +50,12 @@ const DEFAULT_KEYBOARD_SHORTCUTS: KeyboardShortcut[] = [
 	{
 		key: 'left',
 		name: 'Previous',
-		runFn: (reader: LibreReader) => reader.prev(),
+		runFn: (reader: LibreReader) => reader.goBack(),
 	},
 	{
 		key: 'right',
 		name: 'Next',
-		runFn: (reader: LibreReader) => reader.next(),
+		runFn: (reader: LibreReader) => reader.goForward(),
 	},
 	{
 		key: 'r',
@@ -174,9 +174,9 @@ export class ShortcutsProvider {
 			const delta = Math.sign(event.deltaY);
 
 			if (this.#options?.mouse.isScrollInverted) {
-				delta > 0 ? this.#reader.prev() : this.#reader.next();
+				delta > 0 ? this.#reader.goBack() : this.#reader.goForward();
 			} else {
-				delta > 0 ? this.#reader.next() : this.#reader.prev();
+				delta > 0 ? this.#reader.goForward() : this.#reader.goBack();
 			}
 		});
 	}

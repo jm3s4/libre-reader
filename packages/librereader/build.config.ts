@@ -16,4 +16,5 @@ export default defineBuildConfig({
 			outDir: './dist/plugins',
 		},
 	],
+	externals: ['deepmerge', 'hotkeys-js'],
 });

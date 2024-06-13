@@ -3,7 +3,7 @@
 	import { cn } from '$lib/utils';
 	import Icon from '@iconify/svelte';
 	import type { LibreReader } from 'librereader';
-	import { getContext } from 'svelte';
+	import { getContext, onDestroy } from 'svelte';
 
 	type Props = {
 		class?: string;
@@ -15,18 +15,22 @@
 
 	let value = $state(reader.currentValue);
 
-	reader.addEventListener('displaynodesload', () => {
+	function handleFirstBatchLoaded() {
 		value = reader.currentValue;
-	});
+	}
 
-	reader.addEventListener('statechange', (event) => {
-		const customEvent = event as CustomEvent;
-
-		console.log(customEvent);
-
-		if (customEvent.detail.property === '_checkpoint') {
+	function handleChange({ property }: { property: string }) {
+		if (property === '_checkpoint') {
 			value = reader.currentValue;
 		}
+	}
+
+	reader.eventManager.on('nodes:loadFirstBatch', handleFirstBatchLoaded);
+	reader.eventManager.on('change', handleChange);
+
+	onDestroy(() => {
+		reader.eventManager.off('nodes:loadFirstBatch', handleFirstBatchLoaded);
+		reader.eventManager.off('change', handleChange);
 	});
 </script>
 
