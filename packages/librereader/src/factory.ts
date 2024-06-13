@@ -15,16 +15,5 @@ export function createProxiedReader(parser: LibreReaderParser, { options, provid
 		plugins,
 	});
 
-	return new Proxy(reader, {
-		set: (target, property, value) => {
-			const oldValue = target[property as keyof LibreReader];
-
-			if (oldValue !== value) {
-				(target as unknown as Record<string, unknown>)[property as string] = value;
-				target.eventManager.emit('change', { property, oldValue, value });
-			}
-
-			return true;
-		},
-	});
+	return reader;
 }

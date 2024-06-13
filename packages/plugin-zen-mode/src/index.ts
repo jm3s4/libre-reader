@@ -9,7 +9,8 @@ export default definePlugin<PluginConfig>('zen-mode', (reader, config) => {
 		throw new Error('The plugin "zen-mode" requires the document to be available.');
 	}
 
-	const { shortcuts: shortcutsProvider, interfaceControls: interfaceControlsProvider } = reader.providers;
+	const shortcutsProvider = reader.providers.shortcuts;
+	const interfaceControlsProvider = reader.providers.interfaceControls;
 
 	if (!shortcutsProvider) {
 		throw new Error('The plugin "zen-mode" requires the provider "shortcuts" to be registered.');

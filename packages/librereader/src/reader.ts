@@ -1,3 +1,4 @@
+import { computed, effect, signal } from '@preact/signals-core';
 import deepmerge from 'deepmerge';
 import { LibreReaderEventManager } from './event.ts';
 import type { LibreReaderNode } from './node.ts';
@@ -32,46 +33,69 @@ export class LibreReader {
 
 	providers: LibreReaderProviders = {};
 
-	_parser: LibreReaderParser;
-	_options: LibreReaderOptions;
+	#parser: LibreReaderParser;
+	#options: LibreReaderOptions;
 
-	_nodesList: Map<number, LibreReaderNode> = new Map();
-	_checkpoint = 0;
+	#nodesList = new Map<number, LibreReaderNode>();
+	#checkpoint = signal(0);
 
-	isPlaying = false;
-	isFinished = false;
-	isRepeating = false;
+	#isPlaying = signal(false);
+	#isFinished = signal(false);
+	#isRepeating = signal(false);
 
-	isFirstNodesLoaded = false;
-	isAllNodesLoaded = false;
+	#isFirstNodesLoaded = signal(false);
+	#isAllNodesLoaded = signal(false);
+
+	#MARKED_FOR_CHANGE = computed(() => [
+		this.#checkpoint.value,
+		this.#isPlaying.value,
+		this.#isFinished.value,
+		this.#isRepeating.value,
+		this.#isFirstNodesLoaded.value,
+		this.#isAllNodesLoaded.value,
+	]);
+
+	effect: typeof effect;
 
 	get options() {
-		return this._options;
+		return this.#options;
 	}
 
 	get currentNode() {
-		return this._nodesList.get(this._checkpoint);
+		return this.#nodesList.get(this.#checkpoint.value);
 	}
 
 	get firstNode() {
-		return this._nodesList.get(0);
+		return this.#nodesList.get(0);
 	}
 
 	get lastNode() {
-		return this._nodesList.get(this._nodesList.size - 1);
+		return this.#nodesList.get(this.#nodesList.size - 1);
 	}
 
 	get currentValue() {
 		let value = '';
 
 		for (let i = 0; i < this.options.wordsPerCycle; i++) {
-			const node = this._nodesList.get(this._checkpoint + i);
+			const node = this.#nodesList.get(this.#checkpoint.value + i);
 			if (node) {
 				value += `${node.value} `;
 			}
 		}
 
 		return value;
+	}
+
+	get isPlaying() {
+		return this.#isPlaying.value;
+	}
+
+	get isFinished() {
+		return this.#isFinished.value;
+	}
+
+	get isRepeating() {
+		return this.#isRepeating.value;
 	}
 
 	constructor(
@@ -95,16 +119,24 @@ export class LibreReader {
 		this.eventManager = new LibreReaderEventManager(this);
 		this.pluginManager = new LibreReaderPluginManager(this);
 
-		this._parser = parser;
-		this._options = deepmerge(defaults(), options ?? {});
+		this.#parser = parser;
+		this.#options = deepmerge(defaults(), options ?? {});
 
 		this.#lazyLoadNodes();
 		this.#registerProviders(providers ?? []);
 		this.#registerPlugins(plugins ?? []);
 
-		this._checkpoint = this.options.spawnCheckpointAt;
+		this.#checkpoint.value = this.options.spawnCheckpointAt;
 
 		this.eventManager.emit('ready');
+
+		effect(() => {
+			if (this.#MARKED_FOR_CHANGE.value) {
+				this.eventManager.emit('change', this.#MARKED_FOR_CHANGE.value);
+			}
+		});
+
+		this.effect = effect.bind(this);
 	}
 
 	#registerProviders(providersFn: LibreReaderProvidersFn[]) {
@@ -120,49 +152,49 @@ export class LibreReader {
 	}
 
 	async #lazyLoadNodes() {
-		for await (const node of this._parser.getNodes()) {
-			this._nodesList.set(node.idx, node);
+		for await (const node of this.#parser.getNodes()) {
+			this.#nodesList.set(node.idx, node);
 
-			if (!this.isFirstNodesLoaded && this._nodesList.size % this.options.wordsPerCycle === 0) {
-				this.isFirstNodesLoaded = true;
+			if (!this.#isFirstNodesLoaded.value && this.#nodesList.size % this.options.wordsPerCycle === 0) {
+				this.#isFirstNodesLoaded.value = true;
 				this.eventManager.emit('nodes:loadFirstBatch');
 			}
 		}
 
-		this.isAllNodesLoaded = true;
+		this.#isAllNodesLoaded.value = true;
 		this.eventManager.emit('nodes:loadAll');
 	}
 
 	async play() {
-		if (this.isPlaying) {
+		if (this.#isPlaying.value) {
 			return;
 		}
 
 		this.eventManager.emit('play');
 
-		if (this.isFinished) {
-			this._checkpoint = -1;
+		if (this.#isFinished.value) {
+			this.#checkpoint.value = -1;
 		}
 
-		this.isPlaying = true;
-		this.isFinished = false;
+		this.#isPlaying.value = true;
+		this.#isFinished.value = false;
 
 		const waitTime = (60 / this.options.wordsPerMinute) * 1000 * this.options.wordsPerCycle;
 
-		while (this.isPlaying) {
+		while (this.#isPlaying.value) {
 			this.goForward({ isAutomatic: true });
 
-			if (this.isAllNodesLoaded && this.currentNode?.idx === this.lastNode?.idx) {
-				if (this.isRepeating) {
+			if (this.#isAllNodesLoaded.value && this.currentNode?.idx === this.lastNode?.idx) {
+				if (this.#isRepeating.value) {
 					await sleep(waitTime * 2);
 
-					this._checkpoint = -1;
+					this.#checkpoint.value = -1;
 					this.eventManager.emit('repeat');
 					continue;
 				}
 
-				this.isPlaying = false;
-				this.isFinished = true;
+				this.#isPlaying.value = false;
+				this.#isFinished.value = true;
 				this.eventManager.emit('finish');
 				break;
 			}
@@ -172,63 +204,63 @@ export class LibreReader {
 	}
 
 	pause() {
-		this.isPlaying = false;
+		this.#isPlaying.value = false;
 
 		this.eventManager.emit('pause');
 	}
 
 	reset() {
-		this._checkpoint = 0;
-		this.isPlaying = false;
-		this.isFinished = false;
+		this.#checkpoint.value = 0;
+		this.#isPlaying.value = false;
+		this.#isFinished.value = false;
 
 		this.eventManager.emit('reset');
 	}
 
 	goToStart() {
-		this._checkpoint = 0;
+		this.#checkpoint.value = 0;
 
 		this.eventManager.emit('goToStart');
 	}
 
 	goToEnd() {
-		this._checkpoint = this._nodesList.size - 1;
+		this.#checkpoint.value = this.#nodesList.size - 1;
 
 		this.eventManager.emit('goToEnd');
 	}
 
 	goBack({ isAutomatic }: { isAutomatic: boolean } = { isAutomatic: false }) {
-		this.isPlaying = isAutomatic;
+		this.#isPlaying.value = isAutomatic;
 
-		if (this._checkpoint - this.options.wordsPerCycle < 0) {
+		if (this.#checkpoint.value - this.options.wordsPerCycle < 0) {
 			return;
 		}
 
-		this._checkpoint -= this.options.wordsPerCycle;
+		this.#checkpoint.value -= this.options.wordsPerCycle;
 
 		this.eventManager.emit('goBack');
 	}
 
 	goForward({ isAutomatic }: { isAutomatic: boolean } = { isAutomatic: false }) {
-		this.isPlaying = isAutomatic;
+		this.#isPlaying.value = isAutomatic;
 
-		if (this._checkpoint + this.options.wordsPerCycle > this._nodesList.size - 1) {
+		if (this.#checkpoint.value + this.options.wordsPerCycle > this.#nodesList.size - 1) {
 			return;
 		}
 
-		this._checkpoint += this.options.wordsPerCycle;
+		this.#checkpoint.value += this.options.wordsPerCycle;
 
 		this.eventManager.emit('goForward');
 	}
 
 	togglePlay() {
-		this.isPlaying ? this.pause() : this.play();
+		this.#isPlaying.value ? this.pause() : this.play();
 
 		this.eventManager.emit('togglePlay');
 	}
 
 	toggleRepeat() {
-		this.isRepeating = !this.isRepeating;
+		this.#isRepeating.value = !this.#isRepeating.value;
 
 		this.eventManager.emit('toggleRepeat');
 	}

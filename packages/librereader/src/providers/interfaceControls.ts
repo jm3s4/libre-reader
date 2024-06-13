@@ -1,3 +1,4 @@
+import { signal } from '@preact/signals-core';
 import deepmerge from 'deepmerge';
 import type { LibreReader } from '../index.ts';
 
@@ -131,10 +132,10 @@ const defaults = (): InterfaceControlsProviderOptions => ({
 
 export class InterfaceControlsProvider {
 	#options: InterfaceControlsProviderOptions;
-	#controls: Map<string, InterfaceControl> = new Map();
+	#controls = signal<Map<string, InterfaceControl>>(new Map());
 
 	get controls() {
-		return Array.from(this.#controls.values());
+		return Array.from(this.#controls.value.values());
 	}
 
 	get controlsLeft() {
@@ -158,50 +159,52 @@ export class InterfaceControlsProvider {
 	}
 
 	getControl(id: string) {
-		return this.#controls.get(id);
+		return this.#controls.value.get(id);
 	}
 
 	addControl(control: InterfaceControl) {
-		if (this.#controls.has(control.id)) {
+		if (this.#controls.value.has(control.id)) {
 			throw new Error(
 				`A control with the id "${control.id}" already exists. Please use a unique id for your control.`,
 			);
 		}
 
-		this.#controls.set(control.id, control);
+		this.#controls.value.set(control.id, control);
+		this.#reassignMap();
 
 		return {
 			before: (beforeId: string) => {
-				if (!this.#controls.has(beforeId)) {
+				if (!this.#controls.value.has(beforeId)) {
 					return;
 				}
 
-				this.#controls.delete(control.id);
-				const controls = Array.from(this.#controls.entries());
+				this.#controls.value.delete(control.id);
+				const controls = Array.from(this.#controls.value.entries());
 				const idx = controls.findIndex(([controlId]) => controlId === beforeId);
 				controls.splice(idx, 0, [control.id, control]);
-				this.#controls = new Map(controls);
+				this.#controls.value = new Map(controls);
 			},
 			after: (afterId: string) => {
-				if (!this.#controls.has(afterId)) {
+				if (!this.#controls.value.has(afterId)) {
 					return;
 				}
 
-				this.#controls.delete(control.id);
-				const controls = Array.from(this.#controls.entries());
+				this.#controls.value.delete(control.id);
+				const controls = Array.from(this.#controls.value.entries());
 				const idx = controls.findIndex(([controlId]) => controlId === afterId);
 				controls.splice(idx + 1, 0, [control.id, control]);
-				this.#controls = new Map(controls);
+				this.#controls.value = new Map(controls);
 			},
 		};
 	}
 
 	removeControl(id: string) {
-		this.#controls.delete(id);
+		this.#controls.value.delete(id);
+		this.#reassignMap();
 	}
 
 	moveControl(id: string) {
-		const control = this.#controls.get(id);
+		const control = this.#controls.value.get(id);
 		if (!control) {
 			throw new Error(`Cannot find control with id "${id}".`);
 		}
@@ -222,6 +225,10 @@ export class InterfaceControlsProvider {
 		for (const control of DEFAULT_INTERFACE_CONTROLS) {
 			this.addControl(control);
 		}
+	}
+
+	#reassignMap() {
+		this.#controls.value = new Map([...this.#controls.value.entries()]);
 	}
 }
 

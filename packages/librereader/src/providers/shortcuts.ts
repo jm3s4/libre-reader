@@ -1,3 +1,4 @@
+import { signal } from '@preact/signals-core';
 import consola from 'consola';
 import deepmerge from 'deepmerge';
 import hotkeys from 'hotkeys-js';
@@ -77,14 +78,14 @@ const DEFAULT_KEYBOARD_SHORTCUTS: KeyboardShortcut[] = [
 export class ShortcutsProvider {
 	#reader: LibreReader;
 	#options: ShortcutsProviderOptions;
-	#keyboardShortcuts: Map<string, KeyboardShortcut> = new Map();
+	#keyboardShortcuts = signal<Map<string, KeyboardShortcut>>(new Map());
 
 	get options() {
 		return this.#options;
 	}
 
 	get keyboardShortcuts() {
-		return Array.from(this.#keyboardShortcuts.values());
+		return Array.from(this.#keyboardShortcuts.value.values());
 	}
 
 	constructor(reader: LibreReader, options?: Partial<ShortcutsProviderOptions>) {
@@ -103,7 +104,7 @@ export class ShortcutsProvider {
 	}
 
 	isShortcutBound(key: string) {
-		return this.#keyboardShortcuts.has(normalizeKey(key));
+		return this.#keyboardShortcuts.value.has(normalizeKey(key));
 	}
 
 	addKeyboardShortcut(shortcut: KeyboardShortcut, options?: { overwrite?: boolean }) {
@@ -126,7 +127,7 @@ export class ShortcutsProvider {
 			if (options?.overwrite) {
 				this.removeKeyboardShortcut(shortcut.key);
 			} else {
-				const { name } = this.#keyboardShortcuts.get(normalizedKey) ?? {};
+				const { name } = this.#keyboardShortcuts.value.get(normalizedKey) ?? {};
 				consola.warn(
 					`The keyboard shortcut "${shortcut.key}" is already bound to "${name}". The new shortcut for "${shortcut.name}" will be ignored by default. Use a different key or set the option "overwrite: true" to overwrite the existing shortcut.`,
 				);
@@ -138,9 +139,7 @@ export class ShortcutsProvider {
 	}
 
 	removeKeyboardShortcut(key: string) {
-		const normalizedKey = normalizeKey(key);
-		this.#keyboardShortcuts.delete(normalizedKey);
-		this.#unbindKeyboardShortcut(normalizedKey);
+		this.#unbindKeyboardShortcut(key);
 	}
 
 	invertScroll() {
@@ -162,11 +161,17 @@ export class ShortcutsProvider {
 			shortcut.runFn(this.#reader);
 		});
 
-		this.#keyboardShortcuts.set(normalizedKey, shortcut);
+		this.#keyboardShortcuts.value.set(normalizedKey, shortcut);
+		this.#refreshMap();
 	}
 
 	#unbindKeyboardShortcut(key: string) {
-		hotkeys.unbind(normalizeKey(key));
+		const normalizedKey = normalizeKey(key);
+
+		hotkeys.unbind(normalizedKey);
+
+		this.#keyboardShortcuts.value.delete(normalizedKey);
+		this.#refreshMap();
 	}
 
 	#autoloadMouse() {
@@ -179,6 +184,10 @@ export class ShortcutsProvider {
 				delta > 0 ? this.#reader.goForward() : this.#reader.goBack();
 			}
 		});
+	}
+
+	#refreshMap() {
+		this.#keyboardShortcuts.value = new Map([...this.#keyboardShortcuts.value.entries()]);
 	}
 }
 

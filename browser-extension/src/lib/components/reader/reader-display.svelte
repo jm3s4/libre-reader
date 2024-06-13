@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { Button, buttonVariants } from '$lib/components/ui/button';
-	import { cn } from '$lib/utils';
 	import Icon from '@iconify/svelte';
 	import type { LibreReader } from 'librereader';
 	import { getContext, onDestroy } from 'svelte';
@@ -15,30 +14,23 @@
 
 	let value = $state(reader.currentValue);
 
+	reader.effect(() => {
+		value = reader.currentValue;
+	});
+
 	function handleFirstBatchLoaded() {
 		value = reader.currentValue;
 	}
 
-	function handleChange({ property }: { property: string }) {
-		if (property === '_checkpoint') {
-			value = reader.currentValue;
-		}
-	}
-
 	reader.eventManager.on('nodes:loadFirstBatch', handleFirstBatchLoaded);
-	reader.eventManager.on('change', handleChange);
 
 	onDestroy(() => {
 		reader.eventManager.off('nodes:loadFirstBatch', handleFirstBatchLoaded);
-		reader.eventManager.off('change', handleChange);
 	});
 </script>
 
 <div
-	class="{cn(
-		'radial-background font-normal font-serif relative flex-1 bg-primary/03 border-2 border-primary/20 p-12 flex flex-wrap items-center justify-center gap-6 rounded-lg',
-		className,
-	)}"
+	class="radial-background container my-12 font-normal font-serif relative flex-1 bg-primary/03 border-2 border-primary/20 p-12 flex flex-wrap items-center justify-center gap-6 rounded-lg"
 >
 	{@render actions()}
 

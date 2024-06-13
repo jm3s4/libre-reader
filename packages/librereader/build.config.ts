@@ -16,5 +16,5 @@ export default defineBuildConfig({
 			outDir: './dist/plugins',
 		},
 	],
-	externals: ['deepmerge', 'hotkeys-js'],
+	externals: ['@preact/signals-core', 'deepmerge', 'hotkeys-js'],
 });

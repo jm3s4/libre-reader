@@ -3,23 +3,14 @@
 	import { Toggle } from '$lib/components/ui/toggle';
 	import Icon from '@iconify/svelte';
 	import type { InterfaceControl, InterfaceControlButton, InterfaceControlToggle, LibreReader } from 'librereader';
-	import { getContext, onDestroy } from 'svelte';
+	import { getContext } from 'svelte';
 
 	const reader = getContext<LibreReader>('reader');
 
 	let { controlsLeft, controlsCenter, controlsRight } = reader.providers.interfaceControls ?? {};
 
-	function updateControls() {
-		// We need to reassign the controls after any LibreReader state change
-		// in order to force svelte to trigger changes, so the `if` callback of
-		// the controls is re-evaluated (e,g. `Play` -> `Pause`).
+	reader.eventManager.on('change', () => {
 		({ controlsLeft, controlsCenter, controlsRight } = reader.providers.interfaceControls ?? {});
-	}
-
-	reader.eventManager.on('change', updateControls);
-
-	onDestroy(() => {
-		reader.eventManager.off('change', updateControls);
 	});
 </script>
 
@@ -47,7 +38,7 @@
 	</div>
 {/snippet}
 
-{#snippet button(control : InterfaceControlButton)}
+{#snippet button(control: InterfaceControlButton)}
 	<Button
 		variant="{control.variant}"
 		title="{control.tooltip}"
@@ -64,7 +55,7 @@
 	</Button>
 {/snippet}
 
-{#snippet toggle(control : InterfaceControlToggle)}
+{#snippet toggle(control: InterfaceControlToggle)}
 	<Toggle
 		variant="{control.variant}"
 		title="{control.tooltip}"

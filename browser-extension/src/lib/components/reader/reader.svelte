@@ -1,6 +1,5 @@
 <script lang="ts">
 	import pluginVimMode from '@librereader/plugin-vim-mode';
-	import pluginZenMode from '@librereader/plugin-zen-mode';
 	import {
 		createProxiedReader,
 		provideInterfaceControls,
@@ -11,6 +10,7 @@
 	import { onDestroy, onMount, setContext } from 'svelte';
 	import ReaderControls from './reader-controls.svelte';
 	import ReaderDisplay from './reader-display.svelte';
+	import ReaderTweaks from './reader-tweaks.svelte';
 
 	type Props = {
 		parser: LibreReaderParser;
@@ -29,12 +29,7 @@
 	onMount(() => {
 		reader = createProxiedReader(parser, {
 			providers: [provideInterfaceControls(), provideShortcuts()],
-			plugins: [
-				pluginVimMode(),
-				pluginZenMode({
-					mountElement: container || document.body,
-				}),
-			],
+			plugins: [pluginVimMode()],
 		});
 
 		setContext('reader', reader);
@@ -54,7 +49,8 @@
 	{#if reader}
 		Nodes loading: {isLoadingNodes}
 
-		<ReaderDisplay class="container my-12" />
+		<ReaderTweaks />
+		<ReaderDisplay />
 		<ReaderControls />
 	{/if}
 </div>
