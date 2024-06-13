@@ -1,4 +1,5 @@
 <script lang="ts">
+	import pluginEssentials from '@librereader/plugin-essentials';
 	import pluginVimMode from '@librereader/plugin-vim-mode';
 	import pluginZenMode from '@librereader/plugin-zen-mode';
 	import {
@@ -32,10 +33,11 @@
 		reader = createProxiedReader(parser, {
 			providers: [provideInterfaceActions(), provideInterfaceControls(), provideShortcuts()],
 			plugins: [
-				pluginVimMode(),
+				pluginEssentials(),
 				pluginZenMode({
 					mountElement: container ?? document.body,
 				}),
+				pluginVimMode(),
 			],
 		});
 

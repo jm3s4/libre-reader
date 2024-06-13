@@ -8,7 +8,7 @@
 	function addActions() {
 		reader.providers.interfaceActions?.clearActions();
 
-		for (const [idx, position] of (['left', 'top', 'right', 'bottom'] as InterfaceActionPosition[]).entries()) {
+		for (const [idx, position] of (['right', 'bottom'] as InterfaceActionPosition[]).entries()) {
 			for (let i = 0; i < 10; i++) {
 				reader.providers.interfaceActions?.addAction({
 					id: `action-copy-to-clipboard-${idx}-${i}`,

@@ -4,17 +4,12 @@ import deepmerge from 'deepmerge';
 import hotkeys from 'hotkeys-js';
 import type { LibreReader } from '../index.ts';
 
-type KeyboardOptions = {
-	isDefaultShortcutsEnabled?: boolean;
-};
-
 type MouseOptions = {
 	isScrollGesturesEnabled?: boolean;
 	isScrollInverted?: boolean;
 };
 
 export type ShortcutsProviderOptions = {
-	keyboard: KeyboardOptions;
 	mouse: MouseOptions;
 };
 
@@ -25,9 +20,6 @@ export type KeyboardShortcut = {
 };
 
 const defaults = (): ShortcutsProviderOptions => ({
-	keyboard: {
-		isDefaultShortcutsEnabled: true,
-	},
 	mouse: {
 		isScrollGesturesEnabled: false,
 		isScrollInverted: false,
@@ -41,39 +33,6 @@ const normalizeKey = (key: string) =>
 		.map((k) => k.trim())
 		.sort()
 		.join('+');
-
-const DEFAULT_KEYBOARD_SHORTCUTS: KeyboardShortcut[] = [
-	{
-		key: 'space',
-		name: 'Toggle Play',
-		runFn: (reader: LibreReader) => reader.togglePlay(),
-	},
-	{
-		key: 'left',
-		name: 'Previous',
-		runFn: (reader: LibreReader) => reader.goBack(),
-	},
-	{
-		key: 'right',
-		name: 'Next',
-		runFn: (reader: LibreReader) => reader.goForward(),
-	},
-	{
-		key: 'r',
-		name: 'Toggle Repeat',
-		runFn: (reader: LibreReader) => reader.toggleRepeat(),
-	},
-	{
-		key: 'home',
-		name: 'Go to start',
-		runFn: (reader: LibreReader) => reader.goToStart(),
-	},
-	{
-		key: 'end',
-		name: 'Go to end',
-		runFn: (reader: LibreReader) => reader.goToEnd(),
-	},
-];
 
 export class ShortcutsProvider {
 	#reader: LibreReader;
@@ -91,16 +50,6 @@ export class ShortcutsProvider {
 	constructor(reader: LibreReader, options?: Partial<ShortcutsProviderOptions>) {
 		this.#reader = reader;
 		this.#options.value = deepmerge(this.#options.value, options ?? {});
-
-		if (typeof window !== 'undefined') {
-			if (this.#options.value.keyboard.isDefaultShortcutsEnabled) {
-				this.#autoloadKeyboard();
-			}
-
-			if (this.#options.value.mouse.isScrollGesturesEnabled) {
-				this.#autoloadMouse();
-			}
-		}
 	}
 
 	updateOptions(options: Partial<ShortcutsProviderOptions>) {
@@ -150,12 +99,6 @@ export class ShortcutsProvider {
 		this.#options.value.mouse.isScrollInverted = !this.#options.value.mouse.isScrollInverted;
 	}
 
-	#autoloadKeyboard() {
-		for (const shortcut of DEFAULT_KEYBOARD_SHORTCUTS) {
-			this.#bindKeyboardShortcut(shortcut);
-		}
-	}
-
 	#bindKeyboardShortcut(shortcut: KeyboardShortcut) {
 		const normalizedKey = normalizeKey(shortcut.key);
 
@@ -176,18 +119,6 @@ export class ShortcutsProvider {
 
 		this.#keyboardShortcuts.value.delete(normalizedKey);
 		this.#refreshMap();
-	}
-
-	#autoloadMouse() {
-		window.addEventListener('wheel', (event) => {
-			const delta = Math.sign(event.deltaY);
-
-			if (this.#options.value?.mouse.isScrollInverted) {
-				delta > 0 ? this.#reader.goBack() : this.#reader.goForward();
-			} else {
-				delta > 0 ? this.#reader.goForward() : this.#reader.goBack();
-			}
-		});
 	}
 
 	#refreshMap() {

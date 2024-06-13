@@ -3,7 +3,7 @@
 	import { Toggle } from '$lib/components/ui/toggle';
 	import Icon from '@iconify/svelte';
 	import type { InterfaceControl, InterfaceControlButton, InterfaceControlToggle, LibreReader } from 'librereader';
-	import { getContext } from 'svelte';
+	import { getContext, onDestroy } from 'svelte';
 
 	const reader = getContext<LibreReader>('reader');
 
@@ -11,18 +11,30 @@
 	let controlsCenter = $state(reader.providers.interfaceControls?.controlsCenter);
 	let controlsRight = $state(reader.providers.interfaceControls?.controlsRight);
 
-	reader.eventManager.on('change', () => {
-		({ controlsLeft, controlsCenter, controlsRight } = reader.providers.interfaceControls ?? {});
+	const handleActions = () => {
+		controlsLeft = reader.providers.interfaceControls?.controlsLeft;
+		controlsCenter = reader.providers.interfaceControls?.controlsCenter;
+		controlsRight = reader.providers.interfaceControls?.controlsRight;
+	};
+
+	$inspect(controlsCenter);
+
+	reader.eventManager.on('change', handleActions);
+
+	onDestroy(() => {
+		reader.eventManager.off('change', handleActions);
 	});
 </script>
 
-<div class="h-[70px] px-3 bg-black">
-	<div class="h-full flex items-center justify-between gap-4">
-		{@render controlsGroup(controlsLeft)}
-		{@render controlsGroup(controlsCenter)}
-		{@render controlsGroup(controlsRight)}
+{#if controlsLeft?.length || controlsCenter?.length || controlsRight?.length}
+	<div class="h-[70px] px-3 bg-black">
+		<div class="h-full flex items-center justify-between gap-4">
+			{@render controlsGroup(controlsLeft)}
+			{@render controlsGroup(controlsCenter)}
+			{@render controlsGroup(controlsRight)}
+		</div>
 	</div>
-</div>
+{/if}
 
 {#snippet controlsGroup(interfaceControls: InterfaceControl[] | undefined)}
 	<div class="flex items-center gap-1">

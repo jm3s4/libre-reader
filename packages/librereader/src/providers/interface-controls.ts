@@ -1,5 +1,4 @@
 import { signal } from '@preact/signals-core';
-import deepmerge from 'deepmerge';
 import type { LibreReader } from '../index.ts';
 
 export type InterfaceControlPosition = 'left' | 'center' | 'right';
@@ -49,94 +48,8 @@ export function assertIsInterfaceControl(control: InterfaceControl): asserts con
 	}
 }
 
-const DEFAULT_INTERFACE_CONTROLS: InterfaceControl[] = [
-	// left
-
-	// center
-	{
-		id: 'button-go-to-start',
-		type: 'button',
-		variant: 'ghost',
-		position: 'center',
-		text: 'Start',
-		tooltip: 'Go to the start of the text',
-		onClick: (_, reader: LibreReader) => reader.goToStart(),
-	},
-	{
-		id: 'button-prev',
-		type: 'button',
-		variant: 'ghost',
-		position: 'center',
-		icon: 'carbon:skip-back',
-		tooltip: 'Go to the previous word',
-		onClick: (_, reader: LibreReader) => reader.goBack(),
-	},
-	{
-		if: (reader: LibreReader) => reader.isPlaying,
-		id: 'button-pause',
-		type: 'button',
-		variant: 'ghost',
-		position: 'center',
-		icon: 'carbon:pause',
-		tooltip: 'Pause',
-		onClick: (_, reader: LibreReader) => reader.pause(),
-	},
-	{
-		if: (reader: LibreReader) => !reader.isPlaying,
-		id: 'button-play',
-		type: 'button',
-		variant: 'ghost',
-		position: 'center',
-		icon: 'carbon:play',
-		tooltip: 'Play',
-		onClick: (_, reader: LibreReader) => reader.play(),
-	},
-	{
-		id: 'button-next',
-		type: 'button',
-		variant: 'ghost',
-		position: 'center',
-		icon: 'carbon:skip-forward',
-		tooltip: 'Go to the next word',
-		onClick: (_, reader: LibreReader) => reader.goForward(),
-	},
-	{
-		id: 'button-go-to-end',
-		type: 'button',
-		variant: 'ghost',
-		position: 'center',
-		text: 'End',
-		tooltip: 'Go to the end of the text',
-		onClick: (_, reader: LibreReader) => reader.goToEnd(),
-	},
-
-	// right
-	{
-		id: 'toggle-repeat',
-		type: 'toggle',
-		variant: 'default',
-		position: 'right',
-		icon: 'carbon:repeat',
-		tooltip: 'Toggle repeating the text',
-		onClick: (_, reader: LibreReader) => reader.toggleRepeat(),
-	},
-];
-
-export type InterfaceControlsProviderOptions = {
-	isDefaultControlsEnabled?: boolean;
-};
-
-const defaults = (): InterfaceControlsProviderOptions => ({
-	isDefaultControlsEnabled: true,
-});
-
 export class InterfaceControlsProvider {
-	#options = signal<InterfaceControlsProviderOptions>(defaults());
 	#controls = signal<Map<string, InterfaceControl>>(new Map());
-
-	get options() {
-		return this.#options.value;
-	}
 
 	get controls() {
 		return Array.from(this.#controls.value.values());
@@ -152,18 +65,6 @@ export class InterfaceControlsProvider {
 
 	get controlsRight() {
 		return this.controls.filter((control) => control.position === 'right');
-	}
-
-	constructor(_reader: LibreReader, options?: Partial<InterfaceControlsProviderOptions>) {
-		this.#options.value = deepmerge(this.#options.value, options ?? {});
-
-		if (this.#options.value?.isDefaultControlsEnabled) {
-			this.#autoloadControls();
-		}
-	}
-
-	updateOptions(options: Partial<InterfaceControlsProviderOptions>) {
-		this.#options.value = deepmerge(this.#options.value, options);
 	}
 
 	getControl(id: string) {
@@ -234,19 +135,13 @@ export class InterfaceControlsProvider {
 		this.#reassignMap();
 	}
 
-	#autoloadControls() {
-		for (const control of DEFAULT_INTERFACE_CONTROLS) {
-			this.addControl(control);
-		}
-	}
-
 	#reassignMap() {
 		this.#controls.value = new Map([...this.#controls.value.entries()]);
 	}
 }
 
-export function provideInterfaceControls(options?: InterfaceControlsProviderOptions) {
+export function provideInterfaceControls() {
 	return (reader: LibreReader) => {
-		reader.providers.interfaceControls = new InterfaceControlsProvider(reader, options);
+		reader.providers.interfaceControls = new InterfaceControlsProvider();
 	};
 }
