@@ -3,8 +3,8 @@
 </a>
 
 <div align="center">
-   <img alt="GitHub Actions Workflow Status" src="https://img.shields.io/github/actions/workflow/status/jm2097/librereader/ci.yaml">
-   <img alt="GitHub License" src="https://img.shields.io/github/license/jm2097/librereader">
+   <img alt="GitHub Actions Workflow Status" src="https://img.shields.io/github/actions/workflow/status/jm2097/librereader/ci.yaml?style=flat&colorA=18181B&colorB=F0DB4F">
+   <img alt="GitHub License" src="https://img.shields.io/github/license/jm2097/librereader?style=flat&colorA=18181B&colorB=F0DB4F">
 
    <table>
       <tbody>
