@@ -1,6 +1,6 @@
-import type { IInterfaceControlsProvider, ILibreReader, InterfaceControl, InterfaceControlPosition } from 'librereader';
+import type { InterfaceControl, InterfaceControlPosition, InterfaceControlsProvider, LibreReader } from 'librereader';
 
-export class InterfaceControlsProvider implements IInterfaceControlsProvider {
+export class InterfaceControlsProviderStore implements InterfaceControlsProvider {
 	#controls = $state<Map<string, InterfaceControl>>(new Map());
 
 	get controls() {
@@ -93,7 +93,7 @@ export class InterfaceControlsProvider implements IInterfaceControlsProvider {
 }
 
 export function provideInterfaceControls() {
-	return (reader: ILibreReader) => {
-		reader.providers.interfaceControls = new InterfaceControlsProvider();
+	return (reader: LibreReader) => {
+		reader.providers.interfaceControls = new InterfaceControlsProviderStore();
 	};
 }

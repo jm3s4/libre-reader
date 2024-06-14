@@ -1,10 +1,10 @@
 <script lang="ts">
+	import type { LibreReaderStore } from '$lib/stores/reader.svelte';
 	import { cn } from '$lib/utils.ts';
-	import type { ILibreReader } from 'librereader';
 	import { getContext } from 'svelte';
 	import ReaderActions from './reader-actions.svelte';
 
-	const reader = getContext<ILibreReader>('reader');
+	const reader = getContext<LibreReaderStore>('reader');
 
 	let value = $state(reader.currentValue);
 	let actionsLeft = $state(reader.providers.interfaceActions?.actionsLeft);
@@ -28,55 +28,53 @@
 	});
 </script>
 
-<div class="container h-full my-12">
-	<div class="display rounded shadow radial-background border bg-primary/01">
-		<div
-			class="{cn('display-actions-left', {
-				'justify-start': options?.leftActionsAlignment === 'top',
-				'justify-center': options?.leftActionsAlignment === 'center',
-				'justify-end': options?.leftActionsAlignment === 'bottom',
-				'bg-secondary/50': actionsLeft?.length,
-			})}"
-		>
-			<ReaderActions actions="{actionsLeft ?? []}" />
-		</div>
+<div class="display my-5 radial-background bg-primary/01">
+	<div
+		class="{cn('display-actions-left', {
+			'justify-start': options?.leftActionsAlignment === 'top',
+			'justify-center': options?.leftActionsAlignment === 'center',
+			'justify-end': options?.leftActionsAlignment === 'bottom',
+			'bg-secondary/50': actionsLeft?.length,
+		})}"
+	>
+		<ReaderActions actions="{actionsLeft ?? []}" />
+	</div>
 
-		<div
-			class="{cn('display-actions-top', {
-				'justify-start': options?.topActionsAlignment === 'left',
-				'justify-center': options?.topActionsAlignment === 'center',
-				'justify-end': options?.topActionsAlignment === 'right',
-				'bg-secondary/50': actionsTop?.length,
-			})}"
-		>
-			<ReaderActions actions="{actionsTop ?? []}" />
-		</div>
+	<div
+		class="{cn('display-actions-top', {
+			'justify-start': options?.topActionsAlignment === 'left',
+			'justify-center': options?.topActionsAlignment === 'center',
+			'justify-end': options?.topActionsAlignment === 'right',
+			'bg-secondary/50': actionsTop?.length,
+		})}"
+	>
+		<ReaderActions actions="{actionsTop ?? []}" />
+	</div>
 
-		<div
-			class="{cn('display-actions-right', {
-				'justify-start': options?.rightActionsAlignment === 'top',
-				'justify-center': options?.rightActionsAlignment === 'center',
-				'justify-end': options?.rightActionsAlignment === 'bottom',
-				'bg-secondary/50': actionsRight?.length,
-			})}"
-		>
-			<ReaderActions actions="{actionsRight ?? []}" />
-		</div>
+	<div
+		class="{cn('display-actions-right', {
+			'justify-start': options?.rightActionsAlignment === 'top',
+			'justify-center': options?.rightActionsAlignment === 'center',
+			'justify-end': options?.rightActionsAlignment === 'bottom',
+			'bg-secondary/50': actionsRight?.length,
+		})}"
+	>
+		<ReaderActions actions="{actionsRight ?? []}" />
+	</div>
 
-		<div
-			class="{cn('display-actions-bottom', {
-				'justify-start': options?.bottomActionsAlignment === 'left',
-				'justify-center': options?.bottomActionsAlignment === 'center',
-				'justify-end': options?.bottomActionsAlignment === 'right',
-				'bg-secondary/50': actionsBottom?.length,
-			})}"
-		>
-			<ReaderActions actions="{actionsBottom ?? []}" />
-		</div>
+	<div
+		class="{cn('display-actions-bottom', {
+			'justify-start': options?.bottomActionsAlignment === 'left',
+			'justify-center': options?.bottomActionsAlignment === 'center',
+			'justify-end': options?.bottomActionsAlignment === 'right',
+			'bg-secondary/50': actionsBottom?.length,
+		})}"
+	>
+		<ReaderActions actions="{actionsBottom ?? []}" />
+	</div>
 
-		<div class="display-actions-content">
-			{value}
-		</div>
+	<div class="display-actions-content">
+		{value}
 	</div>
 </div>
 
@@ -90,6 +88,7 @@
 		grid-template-columns: auto 1fr auto;
 		grid-template-rows: auto 1fr auto;
 		@apply w-full h-full;
+		@apply rounded shadow border;
 	}
 
 	.display-actions-left {
@@ -114,7 +113,7 @@
 
 	.display-actions-content {
 		grid-area: content;
-		@apply text-9xl leading-normal;
+		@apply text-9xl leading-normal whitespace-nowrap;
 		@apply grid place-items-center;
 	}
 </style>

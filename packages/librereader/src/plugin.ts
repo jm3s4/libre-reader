@@ -1,8 +1,8 @@
-import type { ILibreReader } from './reader.ts';
+import type { LibreReader } from './reader.ts';
 
 export type LibreReaderPluginTeardownFn = () => void;
 
-export type LibreReaderPluginSetupFn<T> = (reader: ILibreReader, config?: T) => LibreReaderPluginTeardownFn | void;
+export type LibreReaderPluginSetupFn<T> = (reader: LibreReader, config?: T) => LibreReaderPluginTeardownFn | void;
 
 // biome-ignore lint/suspicious/noExplicitAny: <explanation>
 export type LibreReaderPlugin<T = any> = {
@@ -11,11 +11,11 @@ export type LibreReaderPlugin<T = any> = {
 };
 
 export class LibreReaderPluginManager {
-	#reader: ILibreReader;
+	#reader: LibreReader;
 	#plugins: LibreReaderPlugin[] = [];
 	#trackedPlugins: { plugin: LibreReaderPlugin; teardownFn: LibreReaderPluginTeardownFn }[] = [];
 
-	constructor(reader: ILibreReader) {
+	constructor(reader: LibreReader) {
 		this.#reader = reader;
 	}
 

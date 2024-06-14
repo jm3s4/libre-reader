@@ -1,49 +1,64 @@
 <script lang="ts">
-	import { Button } from '$lib/components/ui/button/index.ts';
-	import type { ILibreReader, InterfaceActionPosition } from 'librereader';
+	import { Button } from '$lib/components/ui/button';
+	import { Input } from '$lib/components/ui/input';
+	import { Label } from '$lib/components/ui/label';
+	import * as Popover from '$lib/components/ui/popover';
+	import type { LibreReaderStore } from '$lib/stores/reader.svelte';
 	import { getContext } from 'svelte';
 
-	const reader = getContext<ILibreReader>('reader');
-
-	function addActions() {
-		reader.providers.interfaceActions?.clearActions();
-
-		for (const [idx, position] of (['right', 'bottom'] as InterfaceActionPosition[]).entries()) {
-			for (let i = 0; i < 10; i++) {
-				reader.providers.interfaceActions?.addAction({
-					id: `action-copy-to-clipboard-${idx}-${i}`,
-					type: 'button',
-					variant: 'ghost',
-					icon: 'carbon:copy',
-					tooltip: 'Copy to clipboard',
-					position,
-					onClick: (_, reader) => {
-						navigator.clipboard.writeText(reader.currentValue);
-					},
-				});
-			}
-		}
-	}
-
-	function removeActions() {
-		reader.providers.interfaceActions?.removeAction('action-copy-to-clipboard');
-	}
+	const reader = getContext<LibreReaderStore>('reader');
 </script>
 
-<div class="container flex items-center justify-between">
-	<div class="flex items-center"></div>
+<section class="flex justify-between items-center h-[60px] pt-5">
+	<div class="flex items-center gap-4">
+		{@render preferences()}
+	</div>
+</section>
 
-	<Button
-		variant="default"
-		on:click="{addActions}"
-	>
-		Register Zen Mode
-	</Button>
+{#snippet preferences()}
+	<Popover.Root>
+		<Popover.Trigger
+			asChild
+			let:builder
+		>
+			<Button
+				builders="{[builder]}"
+				variant="outline"
+			>
+				<div class="i-carbon:settings-adjust"></div>
+				Preferences
+			</Button>
+		</Popover.Trigger>
+		<Popover.Content
+			align="end"
+			alignOffset="{-16}"
+			sideOffset="{12}"
+		>
+			<div class="grid gap-3">
+				<div class="grid grid-cols-3 items-center gap-4">
+					<Label>WPM</Label>
+					<Input
+						bind:value="{reader.options.wordsPerMinute}"
+						type="number"
+						step="{25}"
+						min="{25}"
+						max="{2000}"
+						class="col-span-2 h-8"
+					/>
+				</div>
 
-	<Button
-		variant="destructive"
-		on:click="{removeActions}"
-	>
-		Unregister Zen Mode
-	</Button>
-</div>
+				<div class="grid grid-cols-3 items-center gap-4">
+					<Label>WPC</Label>
+					<Input
+						bind:value="{reader.options.wordsPerCycle}"
+						type="number"
+						step="{1}"
+						min="{1}"
+						max="{5}"
+						class="col-span-2 h-8"
+					/>
+				</div>
+			</div>
+		</Popover.Content>
+	</Popover.Root>
+{/snippet}

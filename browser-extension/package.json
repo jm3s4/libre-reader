@@ -13,9 +13,9 @@
 	"dependencies": {
 		"@librereader/parser-pdf": "workspace:*",
 		"@librereader/parser-txt": "workspace:*",
+		"@librereader/plugin-essentials": "workspace:*",
 		"@librereader/plugin-vim-mode": "workspace:*",
 		"@librereader/plugin-zen-mode": "workspace:*",
-		"@librereader/plugin-essentials": "workspace:*",
 		"bits-ui": "^0.21.10",
 		"canvas-confetti": "^1.9.3",
 		"clsx": "^2.1.1",

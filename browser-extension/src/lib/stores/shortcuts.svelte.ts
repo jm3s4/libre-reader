@@ -1,7 +1,7 @@
 import consola from 'consola';
 import { defu } from 'defu';
 import hotkeys from 'hotkeys-js';
-import type { ILibreReader, IShortcutsProvider, KeyboardShortcut, ShortcutsProviderOptions } from 'librereader';
+import type { KeyboardShortcut, LibreReader, ShortcutsProvider, ShortcutsProviderOptions } from 'librereader';
 
 const defaults = (): ShortcutsProviderOptions => ({
 	mouse: {
@@ -18,8 +18,8 @@ const normalizeKey = (key: string) =>
 		.sort()
 		.join('+');
 
-export class ShortcutsProvider implements IShortcutsProvider {
-	#reader: ILibreReader;
+export class ShortcutsProviderStore implements ShortcutsProvider {
+	#reader: LibreReader;
 	#options = $state<ShortcutsProviderOptions>(defaults());
 	#keyboardShortcuts = $state<Map<string, KeyboardShortcut>>(new Map());
 
@@ -31,7 +31,7 @@ export class ShortcutsProvider implements IShortcutsProvider {
 		return Array.from(this.#keyboardShortcuts.values());
 	}
 
-	constructor(reader: ILibreReader, options?: Partial<ShortcutsProviderOptions>) {
+	constructor(reader: LibreReader, options?: Partial<ShortcutsProviderOptions>) {
 		this.#reader = reader;
 		this.#options = defu(options ?? {}, this.#options);
 	}
@@ -111,7 +111,7 @@ export class ShortcutsProvider implements IShortcutsProvider {
 }
 
 export function provideShortcuts(config?: Partial<ShortcutsProviderOptions>) {
-	return (reader: ILibreReader) => {
-		reader.providers.shortcuts = new ShortcutsProvider(reader, config);
+	return (reader: LibreReader) => {
+		reader.providers.shortcuts = new ShortcutsProviderStore(reader, config);
 	};
 }

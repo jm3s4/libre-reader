@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { Button } from '$lib/components/ui/button';
 	import { Toggle } from '$lib/components/ui/toggle';
+	import type { LibreReaderStore } from '$lib/stores/reader.svelte';
 	import Icon from '@iconify/svelte';
-	import type { ILibreReader, InterfaceAction, InterfaceActionButton, InterfaceActionToggle } from 'librereader';
+	import type { InterfaceAction, InterfaceActionButton, InterfaceActionToggle } from 'librereader';
 	import { getContext } from 'svelte';
 
 	type Props = {
@@ -11,7 +12,7 @@
 
 	const { actions }: Props = $props();
 
-	const reader = getContext<ILibreReader>('reader');
+	const reader = getContext<LibreReaderStore>('reader');
 </script>
 
 {#each actions as action}

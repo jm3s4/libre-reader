@@ -9,7 +9,7 @@ export type LibreReaderOptions = {
 	spawnCheckpointAt: number;
 };
 
-export interface ILibreReader {
+export interface LibreReader {
 	eventManager: LibreReaderEventManager;
 	pluginManager: LibreReaderPluginManager;
 	providers: LibreReaderProviders;

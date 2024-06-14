@@ -1,10 +1,10 @@
 import { defu } from 'defu';
 import type {
-	IInterfaceActionsProvider,
-	ILibreReader,
 	InterfaceAction,
 	InterfaceActionPosition,
+	InterfaceActionsProvider,
 	InterfaceActionsProviderOptions,
+	LibreReader,
 } from 'librereader';
 
 const defaults = (): InterfaceActionsProviderOptions => ({
@@ -14,11 +14,11 @@ const defaults = (): InterfaceActionsProviderOptions => ({
 	bottomActionsAlignment: 'center',
 });
 
-export class InterfaceActionsProvider implements IInterfaceActionsProvider {
+export class InterfaceActionsProviderStore implements InterfaceActionsProvider {
 	#options = $state<InterfaceActionsProviderOptions>(defaults());
 	#actions = $state<Map<string, InterfaceAction>>(new Map());
 
-	constructor(_reader: ILibreReader, options?: Partial<InterfaceActionsProviderOptions>) {
+	constructor(_reader: LibreReader, options?: Partial<InterfaceActionsProviderOptions>) {
 		this.#options = defu(options ?? {}, this.#options);
 	}
 
@@ -124,7 +124,7 @@ export class InterfaceActionsProvider implements IInterfaceActionsProvider {
 }
 
 export function provideInterfaceActions(options?: Partial<InterfaceActionsProviderOptions>) {
-	return (reader: ILibreReader) => {
-		reader.providers.interfaceActions = new InterfaceActionsProvider(reader, options);
+	return (reader: LibreReader) => {
+		reader.providers.interfaceActions = new InterfaceActionsProviderStore(reader, options);
 	};
 }

@@ -1,4 +1,4 @@
-import type { ILibreReader } from '../index.ts';
+import type { LibreReader } from '../index.ts';
 
 export type InterfaceActionPosition = 'left' | 'top' | 'right' | 'bottom';
 
@@ -6,7 +6,7 @@ type InterfaceActionCommon = {
 	id: string;
 	position: InterfaceActionPosition;
 	metadata?: Record<string, string>;
-	if?: (reader: ILibreReader) => boolean;
+	if?: (reader: LibreReader) => boolean;
 };
 
 type InterfaceActionSides = InterfaceActionCommon & {
@@ -24,14 +24,14 @@ export type InterfaceActionButton = (InterfaceActionSides | InterfaceActionTopBo
 	type: 'button';
 	variant: 'default' | 'secondary' | 'outline' | 'ghost' | 'destructive';
 	tooltip?: string;
-	onClick: (event: Event, reader: ILibreReader) => void;
+	onClick: (event: Event, reader: LibreReader) => void;
 };
 
 export type InterfaceActionToggle = (InterfaceActionSides | InterfaceActionTopBottom) & {
 	type: 'toggle';
 	variant: 'default' | 'outline';
 	tooltip?: string;
-	onClick: (event: Event, reader: ILibreReader) => void;
+	onClick: (event: Event, reader: LibreReader) => void;
 };
 
 export type InterfaceAction = InterfaceActionButton | InterfaceActionToggle;
@@ -54,7 +54,7 @@ type InterfaceActionPositioning = {
 	after: (afterId: string, options?: InterfaceActionPositioningOptions) => void;
 };
 
-export interface IInterfaceActionsProvider {
+export interface InterfaceActionsProvider {
 	options: InterfaceActionsProviderOptions;
 	actions: InterfaceAction[];
 	actionsLeft: InterfaceAction[];

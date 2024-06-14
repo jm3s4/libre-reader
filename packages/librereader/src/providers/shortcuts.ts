@@ -1,9 +1,9 @@
-import type { ILibreReader } from '../index.ts';
+import type { LibreReader } from '../index.ts';
 
 export type KeyboardShortcut = {
 	key: string;
 	name: string;
-	runFn: (reader: ILibreReader) => void;
+	runFn: (reader: LibreReader) => void;
 };
 
 export type ShortcutsProviderOptions = {
@@ -13,7 +13,7 @@ export type ShortcutsProviderOptions = {
 	};
 };
 
-export interface IShortcutsProvider {
+export interface ShortcutsProvider {
 	options: ShortcutsProviderOptions;
 	keyboardShortcuts: KeyboardShortcut[];
 	updateOptions(options: Partial<ShortcutsProviderOptions>): void;

@@ -1,4 +1,4 @@
-import type { ILibreReader } from '../index.ts';
+import type { LibreReader } from '../index.ts';
 
 export type InterfaceControlPosition = 'left' | 'center' | 'right';
 
@@ -6,7 +6,7 @@ type InterfaceControlCommon = {
 	id: string;
 	position: InterfaceControlPosition;
 	metadata?: Record<string, string>;
-	if?: (reader: ILibreReader) => boolean;
+	if?: (reader: LibreReader) => boolean;
 };
 
 export type InterfaceControlButton = InterfaceControlCommon & {
@@ -15,7 +15,7 @@ export type InterfaceControlButton = InterfaceControlCommon & {
 	tooltip?: string;
 	text?: string;
 	icon?: string;
-	onClick: (event: Event, reader: ILibreReader) => void;
+	onClick: (event: Event, reader: LibreReader) => void;
 };
 
 export type InterfaceControlToggle = InterfaceControlCommon & {
@@ -24,7 +24,7 @@ export type InterfaceControlToggle = InterfaceControlCommon & {
 	tooltip?: string;
 	text?: string;
 	icon?: string;
-	onClick: (event: Event, reader: ILibreReader) => void;
+	onClick: (event: Event, reader: LibreReader) => void;
 };
 
 export type InterfaceControl = InterfaceControlButton | InterfaceControlToggle;
@@ -36,7 +36,7 @@ export type InterfaceControlPositioning = {
 	after: (afterId: string, options?: InterfaceControlPositioningOptions) => void;
 };
 
-export interface IInterfaceControlsProvider {
+export interface InterfaceControlsProvider {
 	controls: InterfaceControl[];
 	controlsLeft: InterfaceControl[];
 	controlsCenter: InterfaceControl[];

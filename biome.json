@@ -25,7 +25,8 @@
 				"all": true,
 				"noUndeclaredDependencies": "off",
 				"useImportRestrictions": "off",
-				"noConsole": "off"
+				"noConsole": "off",
+				"useExplicitLengthCheck": "off"
 			},
 			"correctness": {
 				"noNodejsModules": "off"

@@ -1,5 +1,5 @@
 import extractorSvelte from '@unocss/extractor-svelte';
-import { defineConfig, presetUno, transformerDirectives, transformerVariantGroup } from 'unocss';
+import { defineConfig, presetIcons, presetUno, transformerDirectives, transformerVariantGroup } from 'unocss';
 import { presetLibreReaderThemes } from './src/themes';
 
 export default defineConfig({
@@ -24,6 +24,18 @@ export default defineConfig({
 		},
 	},
 	extractors: [extractorSvelte()],
-	presets: [presetUno(), presetLibreReaderThemes()],
+	presets: [
+		presetUno(),
+		presetIcons({
+			scale: 'auto' as unknown as number,
+			prefix: 'i-',
+			warn: true,
+			extraProperties: {
+				display: 'inline-block',
+				'vertical-align': 'middle',
+			},
+		}),
+		presetLibreReaderThemes(),
+	],
 	transformers: [transformerDirectives(), transformerVariantGroup()],
 });

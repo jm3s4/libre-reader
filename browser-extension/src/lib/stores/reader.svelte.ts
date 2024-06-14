@@ -1,7 +1,7 @@
 import { sleep } from '$lib/sleep';
 import { defu } from 'defu';
 import {
-	type ILibreReader,
+	type LibreReader,
 	LibreReaderEventManager,
 	type LibreReaderNode,
 	type LibreReaderOptions,
@@ -18,7 +18,7 @@ const defaults = (): LibreReaderOptions => ({
 	spawnCheckpointAt: 0,
 });
 
-export class LibreReader implements ILibreReader {
+export class LibreReaderStore implements LibreReader {
 	eventManager: LibreReaderEventManager;
 	pluginManager: LibreReaderPluginManager;
 
@@ -103,15 +103,23 @@ export class LibreReader implements ILibreReader {
 		this.eventManager = new LibreReaderEventManager(this);
 		this.pluginManager = new LibreReaderPluginManager(this);
 
-		this.options = defu(options ?? {}, defaults());
-
 		this.#parser = parser;
 
-		this.#registerProviders(providers ?? []);
-		this.#registerPlugins(plugins ?? []);
-		this.#lazyLoadNodes();
+		if (options) {
+			this.options = defu(options, defaults());
+		}
 
 		this.#checkpoint = this.options.spawnCheckpointAt;
+
+		if (providers?.length) {
+			this.#registerProviders(providers ?? []);
+		}
+
+		if (plugins?.length) {
+			this.#registerPlugins(plugins ?? []);
+		}
+
+		this.#lazyLoadNodes();
 
 		this.eventManager.emit('ready');
 	}
@@ -156,9 +164,9 @@ export class LibreReader implements ILibreReader {
 		this.#isPlaying = true;
 		this.#isFinished = false;
 
-		const waitTime = (60 / this.options.wordsPerMinute) * 1000 * this.options.wordsPerCycle;
-
 		while (this.#isPlaying) {
+			const waitTime = (60 / this.options.wordsPerMinute) * 1000 * this.options.wordsPerCycle;
+
 			this.goForward({ isAutomatic: true });
 
 			if (this.#isAllNodesLoaded && this.currentNode?.idx === this.lastNode?.idx) {
@@ -195,12 +203,14 @@ export class LibreReader implements ILibreReader {
 	}
 
 	goToStart() {
+		this.#isPlaying = false;
 		this.#checkpoint = 0;
 
 		this.eventManager.emit('goToStart');
 	}
 
 	goToEnd() {
+		this.#isPlaying = false;
 		this.#checkpoint = this.#nodesList.size - 1;
 
 		this.eventManager.emit('goToEnd');

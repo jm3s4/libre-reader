@@ -1,4 +1,4 @@
-import type { ILibreReader } from './reader.ts';
+import type { LibreReader } from './reader.ts';
 
 // biome-ignore lint/suspicious/noExplicitAny: <explanation>
 type ListenerCallbackArg = any;
@@ -6,10 +6,10 @@ type ListenerCallbackArg = any;
 type ListenerCallback = (...args: ListenerCallbackArg[]) => void;
 
 export class LibreReaderEventManager {
-	#reader: ILibreReader;
+	#reader: LibreReader;
 	#events = new Map<string, ListenerCallback[]>();
 
-	constructor(reader: ILibreReader) {
+	constructor(reader: LibreReader) {
 		this.#reader = reader;
 	}
 

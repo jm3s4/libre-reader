@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { cn } from '$lib/utils.js';
-	import Icon from '@iconify/svelte';
 	import { DropdownMenu as DropdownMenuPrimitive } from 'bits-ui';
 
 	type $$Props = DropdownMenuPrimitive.SubTriggerProps & {
@@ -28,8 +27,5 @@
 	on:pointermove
 >
 	<slot />
-	<Icon
-		icon="lucide:chevron-right"
-		class="ml-auto h-4 w-4"
-	/>
+	<div class="i-lucide:chevron-right ml-auto h-4 w-4"></div>
 </DropdownMenuPrimitive.SubTrigger>
