@@ -40,10 +40,5 @@
 	},
 	"publishConfig": {
 		"access": "public"
-	},
-	"dependencies": {
-		"@preact/signals-core": "^1.6.1",
-		"defu": "^6.1.4",
-		"hotkeys-js": "^3.13.7"
 	}
 }

@@ -1,0 +1,49 @@
+{
+	"name": "librereader-old",
+	"version": "0.0.0",
+	"description": "Building blocks for LibreReader",
+	"keywords": ["librereader", "reader", "speed-reader", "text-to-speech", "pdf", "epub", "mobi", "docx"],
+	"homepage": "https://github.com/jm2097/librereader/tree/main/packages/core#readme",
+	"bugs": {
+		"url": "https://github.com/jm2097/librereader/issues"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/jm2097/librereader",
+		"directory": "packages/core"
+	},
+	"license": "MIT",
+	"author": "Juan Mesa <juanmesa2097@proton.me>",
+	"sideEffects": false,
+	"type": "module",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.mjs"
+		},
+		"./providers": {
+			"types": "./dist/providers/index.d.ts",
+			"default": "./dist/providers/index.mjs"
+		},
+		"./plugins": {
+			"types": "./dist/plugins/index.d.ts",
+			"default": "./dist/plugins/index.mjs"
+		}
+	},
+	"main": "./dist/index.mjs",
+	"module": "./dist/index.mjs",
+	"types": "./dist/index.d.ts",
+	"files": ["dist"],
+	"scripts": {
+		"build": "unbuild",
+		"stub": "unbuild --stub"
+	},
+	"publishConfig": {
+		"access": "public"
+	},
+	"dependencies": {
+		"@preact/signals-core": "^1.6.1",
+		"defu": "^6.1.4",
+		"hotkeys-js": "^3.13.7"
+	}
+}

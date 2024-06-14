@@ -1,33 +1,25 @@
 <script lang="ts">
-	import { Button } from '$lib/components/ui/button';
-	import { Toggle } from '$lib/components/ui/toggle';
+	import { Button } from '$lib/components/ui/button/index.ts';
+	import { Toggle } from '$lib/components/ui/toggle/index.ts';
 	import Icon from '@iconify/svelte';
-	import type { InterfaceControl, InterfaceControlButton, InterfaceControlToggle, LibreReader } from 'librereader';
-	import { getContext, onDestroy } from 'svelte';
+	import type { ILibreReader, InterfaceControl, InterfaceControlButton, InterfaceControlToggle } from 'librereader';
+	import { getContext } from 'svelte';
 
-	const reader = getContext<LibreReader>('reader');
+	const reader = getContext<ILibreReader>('reader');
 
 	let controlsLeft = $state(reader.providers.interfaceControls?.controlsLeft);
 	let controlsCenter = $state(reader.providers.interfaceControls?.controlsCenter);
 	let controlsRight = $state(reader.providers.interfaceControls?.controlsRight);
 
-	const handleActions = () => {
+	$effect(() => {
 		controlsLeft = reader.providers.interfaceControls?.controlsLeft;
 		controlsCenter = reader.providers.interfaceControls?.controlsCenter;
 		controlsRight = reader.providers.interfaceControls?.controlsRight;
-	};
-
-	$inspect(controlsCenter);
-
-	reader.eventManager.on('change', handleActions);
-
-	onDestroy(() => {
-		reader.eventManager.off('change', handleActions);
 	});
 </script>
 
 {#if controlsLeft?.length || controlsCenter?.length || controlsRight?.length}
-	<div class="h-[70px] px-3 bg-black">
+	<div class="h-[100px] px-3 bg-secondary">
 		<div class="h-full flex items-center justify-between gap-4">
 			{@render controlsGroup(controlsLeft)}
 			{@render controlsGroup(controlsCenter)}

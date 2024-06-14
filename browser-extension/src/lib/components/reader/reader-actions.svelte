@@ -2,7 +2,7 @@
 	import { Button } from '$lib/components/ui/button';
 	import { Toggle } from '$lib/components/ui/toggle';
 	import Icon from '@iconify/svelte';
-	import type { InterfaceAction, InterfaceActionButton, InterfaceActionToggle, LibreReader } from 'librereader';
+	import type { ILibreReader, InterfaceAction, InterfaceActionButton, InterfaceActionToggle } from 'librereader';
 	import { getContext } from 'svelte';
 
 	type Props = {
@@ -11,7 +11,7 @@
 
 	const { actions }: Props = $props();
 
-	const reader = getContext<LibreReader>('reader');
+	const reader = getContext<ILibreReader>('reader');
 </script>
 
 {#each actions as action}

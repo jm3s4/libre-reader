@@ -1,25 +1,25 @@
-import type { LibreReader } from './reader.ts';
+import type { ILibreReader } from './reader.ts';
 
-export type PluginTeardownFn = () => void;
+export type LibreReaderPluginTeardownFn = () => void;
 
-export type PluginSetupFn<T> = (reader: LibreReader, config?: T) => PluginTeardownFn | void;
+export type LibreReaderPluginSetupFn<T> = (reader: ILibreReader, config?: T) => LibreReaderPluginTeardownFn | void;
 
 // biome-ignore lint/suspicious/noExplicitAny: <explanation>
-export type Plugin<T = any> = {
+export type LibreReaderPlugin<T = any> = {
 	name: string;
-	setup: PluginSetupFn<T>;
+	setup: LibreReaderPluginSetupFn<T>;
 };
 
 export class LibreReaderPluginManager {
-	#reader: LibreReader;
-	#plugins: Plugin[] = [];
-	#trackedPlugins: { plugin: Plugin; teardownFn: PluginTeardownFn }[] = [];
+	#reader: ILibreReader;
+	#plugins: LibreReaderPlugin[] = [];
+	#trackedPlugins: { plugin: LibreReaderPlugin; teardownFn: LibreReaderPluginTeardownFn }[] = [];
 
-	constructor(reader: LibreReader) {
+	constructor(reader: ILibreReader) {
 		this.#reader = reader;
 	}
 
-	register(plugin: Plugin) {
+	register(plugin: LibreReaderPlugin) {
 		if (typeof window === 'undefined') {
 			throw new Error(
 				'LibreReader plugins can only be used in browser environments. Make sure your components are mounted before registering any plugins.',
@@ -50,7 +50,10 @@ export class LibreReaderPluginManager {
 	}
 }
 
-export function definePlugin<T>(name: string, setupFn: PluginSetupFn<T>): (config?: T) => Plugin<T> {
+export function definePlugin<T>(
+	name: string,
+	setupFn: LibreReaderPluginSetupFn<T>,
+): (config?: T) => LibreReaderPlugin<T> {
 	return (config) => ({
 		name,
 		setup: (reader) => setupFn(reader, config),

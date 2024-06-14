@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { cn } from '$lib/utils';
-	import type { LibreReader } from 'librereader';
-	import { getContext, onDestroy } from 'svelte';
+	import { cn } from '$lib/utils.ts';
+	import type { ILibreReader } from 'librereader';
+	import { getContext } from 'svelte';
 	import ReaderActions from './reader-actions.svelte';
 
-	const reader = getContext<LibreReader>('reader');
+	const reader = getContext<ILibreReader>('reader');
 
 	let value = $state(reader.currentValue);
 	let actionsLeft = $state(reader.providers.interfaceActions?.actionsLeft);
@@ -14,24 +14,17 @@
 
 	let options = $state(reader.providers.interfaceActions?.options);
 
-	reader.effect(() => {
+	$effect(() => {
 		value = reader.currentValue;
+		actionsLeft = reader.providers.interfaceActions?.actionsBottom;
+		actionsTop = reader.providers.interfaceActions?.actionsTop;
+		actionsRight = reader.providers.interfaceActions?.actionsRight;
+		actionsBottom = reader.providers.interfaceActions?.actionsBottom;
+		options = reader.providers.interfaceActions?.options;
 	});
 
-	function handleValue() {
+	reader.eventManager.on('nodes:loadFirstBatch', () => {
 		value = reader.currentValue;
-	}
-
-	function handleActions() {
-		({ actionsLeft, actionsTop, actionsRight, actionsBottom, options } = reader.providers.interfaceActions ?? {});
-	}
-
-	reader.eventManager.on('nodes:loadFirstBatch', handleValue);
-	reader.eventManager.on('change', handleActions);
-
-	onDestroy(() => {
-		reader.eventManager.off('nodes:loadFirstBatch', handleValue);
-		reader.eventManager.off('change', handleActions);
 	});
 </script>
 

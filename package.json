@@ -28,19 +28,18 @@
 		"@changesets/cli": "^2.27.5",
 		"@playwright/test": "^1.44.1",
 		"@turbo/gen": "^2.0.3",
-		"@types/bun": "^1.1.3",
+		"@types/bun": "^1.1.4",
 		"@types/jsdom": "^21.1.7",
 		"consola": "^3.2.3",
 		"jsdom": "^24.1.0",
-		"lefthook": "^1.6.15",
+		"lefthook": "^1.6.16",
 		"prettier": "^3.3.2",
 		"prettier-plugin-svelte": "^3.2.4",
 		"scule": "^1.3.0",
 		"taze": "^0.13.8",
 		"turbo": "^2.0.3",
 		"typescript": "^5.4.5",
-		"unbuild": "^3.0.0-rc.2",
-		"vite": "^5.2.13"
+		"unbuild": "^3.0.0-rc.2"
 	},
 	"packageManager": "bun@1.1.13",
 	"trustedDependencies": ["@biomejs/biome", "@swc/core", "es5-ext", "esbuild", "lefthook"]
