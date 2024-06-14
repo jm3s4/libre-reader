@@ -11,6 +11,7 @@
 		type LibreReaderParser,
 	} from 'librereader';
 	import { onDestroy, onMount, setContext } from 'svelte';
+	import { toast } from 'svelte-sonner';
 	import ReaderControls from './reader-controls.svelte';
 	import ReaderDisplay from './reader-display.svelte';
 	import ReaderTweaks from './reader-tweaks.svelte';
@@ -29,6 +30,10 @@
 		isLoadingNodes = false;
 	}
 
+	function handleCopyToClipboard() {
+		toast.info(`Text "${reader?.currentValue.trim()}" Copied to clipboard!`);
+	}
+
 	onMount(() => {
 		reader = createProxiedReader(parser, {
 			providers: [provideInterfaceActions(), provideInterfaceControls(), provideShortcuts()],
@@ -44,10 +49,12 @@
 		setContext('reader', reader);
 
 		reader.eventManager.on('nodes:loadAll', handleNodesLoad);
+		reader.eventManager.on('plugin:essentials:copyToClipboard', handleCopyToClipboard);
 	});
 
 	onDestroy(() => {
 		reader?.eventManager.off('nodes:loadAll', handleNodesLoad);
+		reader?.eventManager.on('plugin:essentials:copyToClipboard', () => handleCopyToClipboard);
 	});
 </script>
 

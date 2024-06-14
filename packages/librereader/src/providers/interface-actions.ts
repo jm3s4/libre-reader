@@ -1,5 +1,5 @@
 import { signal } from '@preact/signals-core';
-import deepmerge from 'deepmerge';
+import { defu } from 'defu';
 import type { LibreReader } from '../index.ts';
 
 export type InterfaceActionPosition = 'left' | 'top' | 'right' | 'bottom';
@@ -79,7 +79,7 @@ export class InterfaceActionsProvider {
 	#actions = signal<Map<string, InterfaceAction>>(new Map());
 
 	constructor(_reader: LibreReader, options?: Partial<InterfaceActionsProviderOptions>) {
-		this.#options.value = deepmerge(this.#options.value, options ?? {});
+		this.#options.value = defu(options ?? {}, this.#options.value);
 	}
 
 	get options() {
@@ -107,7 +107,7 @@ export class InterfaceActionsProvider {
 	}
 
 	updateOptions(options: Partial<InterfaceActionsProviderOptions>) {
-		this.#options.value = deepmerge(this.#options.value, options);
+		this.#options.value = defu(options, this.#options.value);
 	}
 
 	getAction(id: string) {

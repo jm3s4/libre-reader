@@ -13,5 +13,5 @@
 <Toaster
 	richColors
 	closeButton
-	position="top-center"
+	position="bottom-left"
 />

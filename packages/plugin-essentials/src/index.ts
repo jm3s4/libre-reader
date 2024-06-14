@@ -161,9 +161,8 @@ export default definePlugin('essentials', (reader) => {
 		interfaceControlsProvider.addControl(control);
 	}
 
-	function hanleMouseWheel(event: WheelEvent) {
+	function handleMouseWheel(event: WheelEvent) {
 		const delta = Math.sign(event.deltaY);
-		console.log(delta);
 
 		if (shortcutsProvider?.options.mouse.isScrollInverted) {
 			delta > 0 ? reader.goBack() : reader.goForward();
@@ -173,8 +172,7 @@ export default definePlugin('essentials', (reader) => {
 	}
 
 	if (shortcutsProvider.options.mouse.isScrollGesturesEnabled) {
-		console.log(document);
-		document.addEventListener('wheel', hanleMouseWheel);
+		document.addEventListener('wheel', handleMouseWheel);
 	}
 
 	return () => {
@@ -190,6 +188,6 @@ export default definePlugin('essentials', (reader) => {
 			interfaceControlsProvider.removeControl(control.id);
 		}
 
-		document.removeEventListener('wheel', hanleMouseWheel);
+		document.removeEventListener('wheel', handleMouseWheel);
 	};
 });

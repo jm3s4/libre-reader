@@ -1,5 +1,5 @@
 import { computed, effect, signal } from '@preact/signals-core';
-import deepmerge from 'deepmerge';
+import { defu } from 'defu';
 import { LibreReaderEventManager } from './event.ts';
 import type { LibreReaderNode } from './node.ts';
 import type { LibreReaderParser } from './parser.ts';
@@ -112,7 +112,7 @@ export class LibreReader {
 		this.pluginManager = new LibreReaderPluginManager(this);
 
 		this.#parser = parser;
-		this.#options = deepmerge(defaults(), options ?? {});
+		this.#options = defu(options ?? {}, defaults());
 
 		this.#lazyLoadNodes();
 		this.#registerProviders(providers ?? []);

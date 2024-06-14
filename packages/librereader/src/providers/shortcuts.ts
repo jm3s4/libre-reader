@@ -1,6 +1,6 @@
 import { signal } from '@preact/signals-core';
 import consola from 'consola';
-import deepmerge from 'deepmerge';
+import { defu } from 'defu';
 import hotkeys from 'hotkeys-js';
 import type { LibreReader } from '../index.ts';
 
@@ -49,11 +49,11 @@ export class ShortcutsProvider {
 
 	constructor(reader: LibreReader, options?: Partial<ShortcutsProviderOptions>) {
 		this.#reader = reader;
-		this.#options.value = deepmerge(this.#options.value, options ?? {});
+		this.#options.value = defu(options ?? {}, this.#options.value);
 	}
 
 	updateOptions(options: Partial<ShortcutsProviderOptions>) {
-		this.#options.value = deepmerge(this.#options.value, options);
+		this.#options.value = defu(options ?? {}, this.#options.value);
 	}
 
 	isShortcutBound(key: string) {
