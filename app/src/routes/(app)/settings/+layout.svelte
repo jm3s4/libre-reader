@@ -24,11 +24,23 @@
 		},
 	] as const;
 
-	const appStats = [
+	const appInfo = [
 		{ key: 'Version', value: `${version} (${import.meta.env.MODE})` },
 		{ key: 'Hostname', value: $page.url.hostname },
 	] as const;
 </script>
+
+<div class="container mt-6">
+	<div class="flex flex-col gap-y-8 lg:(flex-row gap-y-0 gap-x-12)">
+		<aside class="lg:w-1/5 grid gap-12">
+			{@render settings()}
+			{@render info()}
+		</aside>
+		<div class="flex-1 lg:max-w-4xl">
+			{@render children()}
+		</div>
+	</div>
+</div>
 
 {#snippet settings()}
 	<section>
@@ -53,11 +65,11 @@
 	</section>
 {/snippet}
 
-{#snippet stats()}
+{#snippet info()}
 	<section>
-		<h3 class="uppercase text-xs font-semibold mb-2">Stats for nerds</h3>
+		<h3 class="uppercase text-xs font-semibold mb-2">Information</h3>
 		<ul class="bg-accent p-4 rounded-lg space-y-3">
-			{#each appStats as { key, value }}
+			{#each appInfo as { key, value }}
 				<li class="text-sm font-mono">
 					<h4 class="font-semibold">{key}</h4>
 					<p>{value}</p>
@@ -66,15 +78,3 @@
 		</ul>
 	</section>
 {/snippet}
-
-<div class="container mt-6">
-	<div class="flex flex-col gap-y-8 lg:(flex-row gap-y-0 gap-x-12)">
-		<aside class="lg:w-1/5 grid gap-12">
-			{@render settings()}
-			{@render stats()}
-		</aside>
-		<div class="flex-1 lg:max-w-4xl">
-			{@render children()}
-		</div>
-	</div>
-</div>

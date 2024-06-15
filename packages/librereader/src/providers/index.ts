@@ -1,19 +1,19 @@
 import type { LibreReader } from '../reader.ts';
-import type { InterfaceActionsProvider } from './interface-actions.ts';
-import type { InterfaceControlsProvider } from './interface-controls.ts';
-import type { InterfaceDisplayProvider } from './interface-display.ts';
-import type { ShortcutsProvider } from './shortcuts.ts';
+import type { ProviderActions } from './provider-actions.ts';
+import type { ProviderControls } from './provider-controls.ts';
+import type { ProviderDisplay } from './provider-display.ts';
+import type { ProviderShortcuts } from './provider-shortcuts.ts';
 
-export * from './interface-actions.ts';
-export * from './interface-controls.ts';
-export * from './interface-display.ts';
-export * from './shortcuts.ts';
-
-export type LibreReaderProviderSetupFn = (reader: LibreReader) => void;
+export * from './provider-actions.ts';
+export * from './provider-controls.ts';
+export * from './provider-display.ts';
+export * from './provider-shortcuts.ts';
 
 export type LibreReaderProviders = {
-	shortcuts?: ShortcutsProvider;
-	interfaceDisplay?: InterfaceDisplayProvider;
-	interfaceControls?: InterfaceControlsProvider;
-	interfaceActions?: InterfaceActionsProvider;
+	shortcuts?: ProviderShortcuts;
+	display?: ProviderDisplay;
+	controls?: ProviderControls;
+	actions?: ProviderActions;
 };
+
+export type LibreReaderProviderSetupFn = (reader: LibreReader) => void;

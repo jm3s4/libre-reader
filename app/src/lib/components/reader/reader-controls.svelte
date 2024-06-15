@@ -3,19 +3,19 @@
 	import { Toggle } from '$lib/components/ui/toggle/index.ts';
 	import type { LibreReaderStore } from '$lib/stores/reader.svelte';
 	import Icon from '@iconify/svelte';
-	import type { InterfaceControl, InterfaceControlButton, InterfaceControlToggle } from 'librereader';
+	import type { Control, ControlButton, ControlToggle } from 'librereader';
 	import { getContext } from 'svelte';
 
 	const reader = getContext<LibreReaderStore>('reader');
 
-	let controlsLeft = $state(reader.providers.interfaceControls?.controlsLeft);
-	let controlsCenter = $state(reader.providers.interfaceControls?.controlsCenter);
-	let controlsRight = $state(reader.providers.interfaceControls?.controlsRight);
+	let controlsLeft = $state(reader.providers.controls?.controlsLeft);
+	let controlsCenter = $state(reader.providers.controls?.controlsCenter);
+	let controlsRight = $state(reader.providers.controls?.controlsRight);
 
 	$effect(() => {
-		controlsLeft = reader.providers.interfaceControls?.controlsLeft;
-		controlsCenter = reader.providers.interfaceControls?.controlsCenter;
-		controlsRight = reader.providers.interfaceControls?.controlsRight;
+		controlsLeft = reader.providers.controls?.controlsLeft;
+		controlsCenter = reader.providers.controls?.controlsCenter;
+		controlsRight = reader.providers.controls?.controlsRight;
 	});
 </script>
 
@@ -29,9 +29,9 @@
 	</div>
 {/if}
 
-{#snippet controlsGroup(interfaceControls: InterfaceControl[] | undefined)}
+{#snippet controlsGroup(controls: Control[] | undefined)}
 	<div class="flex items-center gap-1">
-		{#each interfaceControls ?? [] as control (control.id)}
+		{#each controls ?? [] as control (control.id)}
 			{@const shouldRender = !control.if || control.if(reader)}
 
 			{#if shouldRender}
@@ -45,7 +45,7 @@
 	</div>
 {/snippet}
 
-{#snippet button(control: InterfaceControlButton)}
+{#snippet button(control: ControlButton)}
 	<Button
 		variant="{control.variant}"
 		title="{control.tooltip}"
@@ -62,7 +62,7 @@
 	</Button>
 {/snippet}
 
-{#snippet toggle(control: InterfaceControlToggle)}
+{#snippet toggle(control: ControlToggle)}
 	<Toggle
 		variant="{control.variant}"
 		title="{control.tooltip}"

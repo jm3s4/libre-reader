@@ -6,28 +6,27 @@ type PluginConfig = {
 };
 
 export default definePlugin<PluginConfig>('zen-mode', (reader, config) => {
-	const shortcutsProvider = reader.providers.shortcuts;
-	const interfaceControlsProvider = reader.providers.interfaceControls;
+	const { shortcuts: providerShortcuts, controls: providerControls } = reader.providers;
 
-	if (!shortcutsProvider) {
+	if (!providerShortcuts) {
 		consola.error('The plugin "zen-mode" requires the provider "shortcuts" to be registered.');
 		return;
 	}
 
-	if (!interfaceControlsProvider) {
+	if (!providerControls) {
 		consola.error('The plugin "zen-mode" requires the provider "interfaceControls" to be registered.');
 		return;
 	}
 
 	const element = config?.mountElement ?? document?.body;
 
-	shortcutsProvider.addKeyboardShortcut({
+	providerShortcuts.addShortcut({
 		key: 'z',
 		name: 'Toggle Zen Mode',
 		runFn: () => handleZenModeChange(reader, element),
 	});
 
-	interfaceControlsProvider.addControl({
+	providerControls.addControl({
 		id: 'toggle-zen-mode',
 		type: 'toggle',
 		variant: 'default',
@@ -38,8 +37,8 @@ export default definePlugin<PluginConfig>('zen-mode', (reader, config) => {
 	});
 
 	return () => {
-		shortcutsProvider.removeKeyboardShortcut('z');
-		interfaceControlsProvider.removeControl('toggle-zen-mode');
+		providerShortcuts.removeShortcut('z');
+		providerControls.removeControl('toggle-zen-mode');
 	};
 });
 

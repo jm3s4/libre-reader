@@ -8,20 +8,20 @@
 	const reader = getContext<LibreReaderStore>('reader');
 
 	let value = $state(reader.currentValue);
-	let actionsLeft = $state(reader.providers.interfaceActions?.actionsLeft);
-	let actionsTop = $state(reader.providers.interfaceActions?.actionsTop);
-	let actionsRight = $state(reader.providers.interfaceActions?.actionsRight);
-	let actionsBottom = $state(reader.providers.interfaceActions?.actionsBottom);
+	let actionsLeft = $state(reader.providers.actions?.actionsLeft);
+	let actionsTop = $state(reader.providers.actions?.actionsTop);
+	let actionsRight = $state(reader.providers.actions?.actionsRight);
+	let actionsBottom = $state(reader.providers.actions?.actionsBottom);
 
-	let options = $state(reader.providers.interfaceActions?.options);
+	let options = $state(reader.providers.actions?.options);
 
 	$effect(() => {
 		value = reader.currentValue;
-		actionsLeft = reader.providers.interfaceActions?.actionsBottom;
-		actionsTop = reader.providers.interfaceActions?.actionsTop;
-		actionsRight = reader.providers.interfaceActions?.actionsRight;
-		actionsBottom = reader.providers.interfaceActions?.actionsBottom;
-		options = reader.providers.interfaceActions?.options;
+		actionsLeft = reader.providers.actions?.actionsBottom;
+		actionsTop = reader.providers.actions?.actionsTop;
+		actionsRight = reader.providers.actions?.actionsRight;
+		actionsBottom = reader.providers.actions?.actionsBottom;
+		options = reader.providers.actions?.options;
 	});
 
 	reader.eventManager.on('nodes:loadFirstBatch', () => {
@@ -75,8 +75,8 @@
 	</div>
 
 	<div class="display-actions-content">
-		{#if reader.providers.interfaceDisplay}
-			<span>{@html DOMPurify.sanitize(reader.providers.interfaceDisplay.process(value))}</span>
+		{#if reader.providers.display}
+			<span>{@html DOMPurify.sanitize(reader.providers.display.process(value))}</span>
 		{:else}
 			<span>{value}</span>
 		{/if}

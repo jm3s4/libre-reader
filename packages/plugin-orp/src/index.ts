@@ -10,8 +10,8 @@ const defaults = (): PluginConfig => ({
 });
 
 export default definePlugin<PluginConfig>('orp', (reader, config) => {
-	if (!reader.providers.interfaceDisplay) {
-		consola.error('The plugin "orp" requires the provider "interfaceDisplay" to be registered.');
+	if (!reader.providers.display) {
+		consola.error('The plugin "orp" requires the provider "display" to be registered.');
 		return;
 	}
 
@@ -19,7 +19,7 @@ export default definePlugin<PluginConfig>('orp', (reader, config) => {
 
 	const mode = 'single' as string;
 
-	reader.providers.interfaceDisplay.registerMutationCallback(() => {
+	reader.providers.display.registerMutationCallback(() => {
 		if (mode === 'single') {
 			return highlightORP(reader.currentValue.trim(), mergedConfig);
 		}

@@ -1,7 +1,7 @@
 import consola from 'consola';
-import { type KeyboardShortcut, type LibreReader, definePlugin } from 'librereader';
+import { type LibreReader, type Shortcut, definePlugin } from 'librereader';
 
-const VIM_KEYBOARD_SHORTCUTS: KeyboardShortcut[] = [
+const VIM_KEYBOARD_SHORTCUTS: Shortcut[] = [
 	{
 		key: 'space',
 		name: 'Toggle Play',
@@ -42,12 +42,12 @@ export default definePlugin('vim-mode', (reader) => {
 	}
 
 	for (const shortcut of VIM_KEYBOARD_SHORTCUTS) {
-		provider.addKeyboardShortcut(shortcut, { overwrite: true });
+		provider.addShortcut(shortcut, { overwrite: true });
 	}
 
 	return () => {
 		for (const shortcut of VIM_KEYBOARD_SHORTCUTS) {
-			provider.removeKeyboardShortcut(shortcut.key);
+			provider.removeShortcut(shortcut.key);
 		}
 	};
 });

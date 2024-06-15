@@ -1,9 +1,9 @@
 import consola from 'consola';
 import { defu } from 'defu';
 import hotkeys from 'hotkeys-js';
-import type { KeyboardShortcut, LibreReader, ShortcutsProvider, ShortcutsProviderOptions } from 'librereader';
+import type { LibreReader, ProviderShortcuts, ProviderShortcutsOptions, Shortcut } from 'librereader';
 
-const defaults = (): ShortcutsProviderOptions => ({
+const defaults = (): ProviderShortcutsOptions => ({
 	mouse: {
 		isScrollGesturesEnabled: true,
 		isScrollInverted: false,
@@ -18,33 +18,33 @@ const normalizeKey = (key: string) =>
 		.sort()
 		.join('+');
 
-export class ShortcutsProviderStore implements ShortcutsProvider {
+export class ProviderShortcutsStore implements ProviderShortcuts {
 	#reader: LibreReader;
-	#options = $state<ShortcutsProviderOptions>(defaults());
-	#keyboardShortcuts = $state<Map<string, KeyboardShortcut>>(new Map());
+	#options = $state<ProviderShortcutsOptions>(defaults());
+	#shortcuts = $state<Map<string, Shortcut>>(new Map());
 
 	get options() {
 		return this.#options;
 	}
 
-	get keyboardShortcuts() {
-		return Array.from(this.#keyboardShortcuts.values());
+	get shortcuts() {
+		return Array.from(this.#shortcuts.values());
 	}
 
-	constructor(reader: LibreReader, options?: Partial<ShortcutsProviderOptions>) {
+	constructor(reader: LibreReader, options?: Partial<ProviderShortcutsOptions>) {
 		this.#reader = reader;
 		this.#options = defu(options ?? {}, this.#options);
 	}
 
-	updateOptions(options: Partial<ShortcutsProviderOptions>) {
+	updateOptions(options: Partial<ProviderShortcutsOptions>) {
 		this.#options = defu(options ?? {}, this.#options);
 	}
 
 	isShortcutBound(key: string) {
-		return this.#keyboardShortcuts.has(normalizeKey(key));
+		return this.#shortcuts.has(normalizeKey(key));
 	}
 
-	addKeyboardShortcut(shortcut: KeyboardShortcut, options?: { overwrite?: boolean }) {
+	addShortcut(shortcut: Shortcut, options?: { overwrite?: boolean }) {
 		if (!shortcut.key) {
 			consola.warn('Cannot add a keyboard shortcut without a key.');
 			return;
@@ -62,9 +62,9 @@ export class ShortcutsProviderStore implements ShortcutsProvider {
 
 		if (this.isShortcutBound(shortcut.key)) {
 			if (options?.overwrite) {
-				this.removeKeyboardShortcut(shortcut.key);
+				this.removeShortcut(shortcut.key);
 			} else {
-				const { name } = this.#keyboardShortcuts.get(normalizedKey) ?? {};
+				const { name } = this.#shortcuts.get(normalizedKey) ?? {};
 				consola.warn(
 					`The keyboard shortcut "${shortcut.key}" is already bound to "${name}". The new shortcut for "${shortcut.name}" will be ignored by default. Use a different key or set the option "overwrite: true" to overwrite the existing shortcut.`,
 				);
@@ -72,18 +72,18 @@ export class ShortcutsProviderStore implements ShortcutsProvider {
 			}
 		}
 
-		this.#bindKeyboardShortcut(shortcut);
+		this.#bindShortcut(shortcut);
 	}
 
-	removeKeyboardShortcut(key: string) {
-		this.#unbindKeyboardShortcut(key);
+	removeShortcut(key: string) {
+		this.#unbindShortcut(key);
 	}
 
 	invertScroll() {
 		this.#options.mouse.isScrollInverted = !this.#options.mouse.isScrollInverted;
 	}
 
-	#bindKeyboardShortcut(shortcut: KeyboardShortcut) {
+	#bindShortcut(shortcut: Shortcut) {
 		const normalizedKey = normalizeKey(shortcut.key);
 
 		hotkeys(normalizedKey, (event) => {
@@ -92,26 +92,26 @@ export class ShortcutsProviderStore implements ShortcutsProvider {
 			shortcut.runFn(this.#reader);
 		});
 
-		this.#keyboardShortcuts.set(normalizedKey, shortcut);
+		this.#shortcuts.set(normalizedKey, shortcut);
 		this.#refreshMap();
 	}
 
-	#unbindKeyboardShortcut(key: string) {
+	#unbindShortcut(key: string) {
 		const normalizedKey = normalizeKey(key);
 
 		hotkeys.unbind(normalizedKey);
 
-		this.#keyboardShortcuts.delete(normalizedKey);
+		this.#shortcuts.delete(normalizedKey);
 		this.#refreshMap();
 	}
 
 	#refreshMap() {
-		this.#keyboardShortcuts = new Map([...this.#keyboardShortcuts.entries()]);
+		this.#shortcuts = new Map([...this.#shortcuts.entries()]);
 	}
 }
 
-export function provideShortcuts(config?: Partial<ShortcutsProviderOptions>) {
+export function provideShortcuts(config?: Partial<ProviderShortcutsOptions>) {
 	return (reader: LibreReader) => {
-		reader.providers.shortcuts = new ShortcutsProviderStore(reader, config);
+		reader.providers.shortcuts = new ProviderShortcutsStore(reader, config);
 	};
 }

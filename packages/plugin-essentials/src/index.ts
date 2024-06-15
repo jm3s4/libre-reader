@@ -1,13 +1,7 @@
 import consola from 'consola';
-import {
-	type InterfaceAction,
-	type InterfaceControl,
-	type KeyboardShortcut,
-	type LibreReader,
-	definePlugin,
-} from 'librereader';
+import { type Action, type Control, type LibreReader, type Shortcut, definePlugin } from 'librereader';
 
-const DEFAULT_KEYBOARD_SHORTCUTS: KeyboardShortcut[] = [
+const DEFAULT_KEYBOARD_SHORTCUTS: Shortcut[] = [
 	{
 		key: 'space',
 		name: 'Toggle Play',
@@ -40,7 +34,7 @@ const DEFAULT_KEYBOARD_SHORTCUTS: KeyboardShortcut[] = [
 	},
 ];
 
-const DEFAULT_MEDIA_CONTROLS: InterfaceControl[] = [
+const DEFAULT_MEDIA_CONTROLS: Control[] = [
 	// left
 
 	// center
@@ -113,7 +107,7 @@ const DEFAULT_MEDIA_CONTROLS: InterfaceControl[] = [
 	},
 ];
 
-const DEFAULT_ACTIONS: InterfaceAction[] = [
+const DEFAULT_ACTIONS: Action[] = [
 	{
 		id: 'action-copy-to-clipboard',
 		type: 'button',
@@ -134,63 +128,61 @@ export default definePlugin('essentials', (reader) => {
 		return;
 	}
 
-	const shortcutsProvider = reader.providers.shortcuts;
-	const interfaceActionsProvider = reader.providers.interfaceActions;
-	const interfaceControlsProvider = reader.providers.interfaceControls;
+	const { shortcuts: providerShortcuts, actions: providerActions, controls: providerControls } = reader.providers;
 
-	if (!shortcutsProvider) {
+	if (!providerShortcuts) {
 		consola.error('The plugin "essentials" requires the provider "shortcuts" to be registered.');
 		return;
 	}
 
-	if (!interfaceActionsProvider) {
-		consola.error('The plugin "essentials" requires the provider "interfaceActions" to be registered.');
+	if (!providerActions) {
+		consola.error('The plugin "essentials" requires the provider "actions" to be registered.');
 		return;
 	}
 
-	if (!interfaceControlsProvider) {
-		consola.error('The plugin "essentials" requires the provider "interfaceControls" to be registered.');
+	if (!providerControls) {
+		consola.error('The plugin "essentials" requires the provider "controls" to be registered.');
 		return;
 	}
 
 	for (const shortcut of DEFAULT_KEYBOARD_SHORTCUTS) {
-		shortcutsProvider.addKeyboardShortcut(shortcut);
+		providerShortcuts.addShortcut(shortcut);
 	}
 
 	for (const action of DEFAULT_ACTIONS) {
-		interfaceActionsProvider.addAction(action);
-		interfaceActionsProvider.updateOptions({ topActionsAlignment: 'right' });
+		providerActions.addAction(action);
+		providerActions.updateOptions({ topActionsAlignment: 'right' });
 	}
 
 	for (const control of DEFAULT_MEDIA_CONTROLS) {
-		interfaceControlsProvider.addControl(control);
+		providerControls.addControl(control);
 	}
 
 	function handleMouseWheel(event: WheelEvent) {
 		const delta = Math.sign(event.deltaY);
 
-		if (shortcutsProvider?.options.mouse.isScrollInverted) {
+		if (providerShortcuts?.options.mouse.isScrollInverted) {
 			delta > 0 ? reader.goBack() : reader.goForward();
 		} else {
 			delta > 0 ? reader.goForward() : reader.goBack();
 		}
 	}
 
-	if (shortcutsProvider.options.mouse.isScrollGesturesEnabled) {
+	if (providerShortcuts.options.mouse.isScrollGesturesEnabled) {
 		document.addEventListener('wheel', handleMouseWheel);
 	}
 
 	return () => {
 		for (const shortcut of DEFAULT_KEYBOARD_SHORTCUTS) {
-			shortcutsProvider.removeKeyboardShortcut(shortcut.key);
+			providerShortcuts.removeShortcut(shortcut.key);
 		}
 
 		for (const action of DEFAULT_ACTIONS) {
-			interfaceActionsProvider.removeAction(action.id);
+			providerActions.removeAction(action.id);
 		}
 
 		for (const control of DEFAULT_MEDIA_CONTROLS) {
-			interfaceControlsProvider.removeControl(control.id);
+			providerControls.removeControl(control.id);
 		}
 
 		document.removeEventListener('wheel', handleMouseWheel);

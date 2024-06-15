@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { provideInterfaceActions } from '$lib/stores/interface-actions.svelte';
-	import { provideInterfaceControls } from '$lib/stores/interface-controls.svelte';
-	import { provideInterfaceDisplay } from '$lib/stores/interface-display.svelte';
+	import { provideActions } from '$lib/stores/provider-actions.svelte';
+	import { provideControls } from '$lib/stores/provider-controls.svelte';
+	import { provideDisplay } from '$lib/stores/provider-display.svelte';
+	import { provideShortcuts } from '$lib/stores/provider-shortcuts.svelte';
 	import { LibreReaderStore } from '$lib/stores/reader.svelte';
-	import { provideShortcuts } from '$lib/stores/shortcuts.svelte';
 	import pluginEssentials from '@librereader/plugin-essentials';
 	import pluginORP from '@librereader/plugin-orp';
 	import pluginVimMode from '@librereader/plugin-vim-mode';
@@ -35,12 +35,7 @@
 
 	onMount(() => {
 		reader = new LibreReaderStore(parser, {
-			providers: [
-				provideInterfaceDisplay(),
-				provideInterfaceActions(),
-				provideInterfaceControls(),
-				provideShortcuts(),
-			],
+			providers: [provideDisplay(), provideActions(), provideControls(), provideShortcuts()],
 			plugins: [
 				pluginEssentials(),
 				pluginORP(),

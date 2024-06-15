@@ -24,6 +24,7 @@
 		"hotkeys-js": "^3.13.7",
 		"isomorphic-dompurify": "^2.12.0",
 		"librereader": "workspace:*",
+		"lucide-svelte": "^0.395.0",
 		"mode-watcher": "^0.3.0",
 		"std-env": "^3.7.0",
 		"svelte-sonner": "^0.3.24",

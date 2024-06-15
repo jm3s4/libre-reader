@@ -3,11 +3,11 @@
 	import { Toggle } from '$lib/components/ui/toggle';
 	import type { LibreReaderStore } from '$lib/stores/reader.svelte';
 	import Icon from '@iconify/svelte';
-	import type { InterfaceAction, InterfaceActionButton, InterfaceActionToggle } from 'librereader';
+	import type { Action, ActionButton, ActionToggle } from 'librereader';
 	import { getContext } from 'svelte';
 
 	type Props = {
-		actions: InterfaceAction[];
+		actions: Action[];
 	};
 
 	const { actions }: Props = $props();
@@ -27,7 +27,7 @@
 	{/if}
 {/each}
 
-{#snippet button(action: InterfaceActionButton)}
+{#snippet button(action: ActionButton)}
 	<Button
 		class="shrink-0"
 		variant="{action.variant}"
@@ -48,7 +48,7 @@
 	</Button>
 {/snippet}
 
-{#snippet toggle(action: InterfaceActionToggle)}
+{#snippet toggle(action: ActionToggle)}
 	<Toggle
 		class="shrink-0"
 		variant="{action.variant}"

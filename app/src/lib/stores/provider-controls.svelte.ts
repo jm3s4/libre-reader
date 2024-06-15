@@ -1,7 +1,7 @@
-import type { InterfaceControl, InterfaceControlPosition, InterfaceControlsProvider, LibreReader } from 'librereader';
+import type { Control, ControlPosition, LibreReader, ProviderControls } from 'librereader';
 
-export class InterfaceControlsProviderStore implements InterfaceControlsProvider {
-	#controls = $state<Map<string, InterfaceControl>>(new Map());
+export class ProviderControlsStore implements ProviderControls {
+	#controls = $state<Map<string, Control>>(new Map());
 
 	get controls() {
 		return Array.from(this.#controls.values());
@@ -23,7 +23,7 @@ export class InterfaceControlsProviderStore implements InterfaceControlsProvider
 		return this.#controls.get(id);
 	}
 
-	addControl(control: InterfaceControl) {
+	addControl(control: Control) {
 		if (this.#controls.has(control.id)) {
 			throw new Error(
 				`A control with the id "${control.id}" already exists. Please use a unique id for your control.`,
@@ -71,11 +71,11 @@ export class InterfaceControlsProviderStore implements InterfaceControlsProvider
 		}
 
 		return {
-			before: (beforeId: string, options: { newPosition?: InterfaceControlPosition } = {}) => {
+			before: (beforeId: string, options: { newPosition?: ControlPosition } = {}) => {
 				this.removeControl(id);
 				this.addControl({ ...control, position: options?.newPosition ?? control.position }).before(beforeId);
 			},
-			after: (afterId: string, options: { newPosition?: InterfaceControlPosition } = {}) => {
+			after: (afterId: string, options: { newPosition?: ControlPosition } = {}) => {
 				this.removeControl(id);
 				this.addControl({ ...control, position: options?.newPosition ?? control.position }).after(afterId);
 			},
@@ -92,8 +92,8 @@ export class InterfaceControlsProviderStore implements InterfaceControlsProvider
 	}
 }
 
-export function provideInterfaceControls() {
+export function provideControls() {
 	return (reader: LibreReader) => {
-		reader.providers.interfaceControls = new InterfaceControlsProviderStore();
+		reader.providers.controls = new ProviderControlsStore();
 	};
 }

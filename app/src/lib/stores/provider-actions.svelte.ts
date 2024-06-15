@@ -1,24 +1,18 @@
 import { defu } from 'defu';
-import type {
-	InterfaceAction,
-	InterfaceActionPosition,
-	InterfaceActionsProvider,
-	InterfaceActionsProviderOptions,
-	LibreReader,
-} from 'librereader';
+import type { Action, ActionPosition, LibreReader, ProviderActions, ProviderActionsOptions } from 'librereader';
 
-const defaults = (): InterfaceActionsProviderOptions => ({
+const defaults = (): ProviderActionsOptions => ({
 	leftActionsAlignment: 'center',
 	topActionsAlignment: 'center',
 	rightActionsAlignment: 'center',
 	bottomActionsAlignment: 'center',
 });
 
-export class InterfaceActionsProviderStore implements InterfaceActionsProvider {
-	#options = $state<InterfaceActionsProviderOptions>(defaults());
-	#actions = $state<Map<string, InterfaceAction>>(new Map());
+export class ProviderActionsStore implements ProviderActions {
+	#options = $state<ProviderActionsOptions>(defaults());
+	#actions = $state<Map<string, Action>>(new Map());
 
-	constructor(_reader: LibreReader, options?: Partial<InterfaceActionsProviderOptions>) {
+	constructor(_reader: LibreReader, options?: Partial<ProviderActionsOptions>) {
 		this.#options = defu(options ?? {}, this.#options);
 	}
 
@@ -46,7 +40,7 @@ export class InterfaceActionsProviderStore implements InterfaceActionsProvider {
 		return this.actions.filter((action) => action.position === 'bottom');
 	}
 
-	updateOptions(options: Partial<InterfaceActionsProviderOptions>) {
+	updateOptions(options: Partial<ProviderActionsOptions>) {
 		this.#options = defu(options, this.#options);
 	}
 
@@ -54,7 +48,7 @@ export class InterfaceActionsProviderStore implements InterfaceActionsProvider {
 		return this.#actions.get(id);
 	}
 
-	addAction(action: InterfaceAction) {
+	addAction(action: Action) {
 		if (this.#actions.has(action.id)) {
 			throw new Error(
 				`An action with the id "${action.id}" already exists. Please use a unique id for your action.`,
@@ -102,11 +96,11 @@ export class InterfaceActionsProviderStore implements InterfaceActionsProvider {
 		}
 
 		return {
-			before: (beforeId: string, options: { newPosition?: InterfaceActionPosition } = {}) => {
+			before: (beforeId: string, options: { newPosition?: ActionPosition } = {}) => {
 				this.removeAction(id);
 				this.addAction({ ...action, position: options?.newPosition ?? action.position }).before(beforeId);
 			},
-			after: (afterId: string, options: { newPosition?: InterfaceActionPosition } = {}) => {
+			after: (afterId: string, options: { newPosition?: ActionPosition } = {}) => {
 				this.removeAction(id);
 				this.addAction({ ...action, position: options?.newPosition ?? action.position }).after(afterId);
 			},
@@ -123,8 +117,8 @@ export class InterfaceActionsProviderStore implements InterfaceActionsProvider {
 	}
 }
 
-export function provideInterfaceActions(options?: Partial<InterfaceActionsProviderOptions>) {
+export function provideActions(options?: Partial<ProviderActionsOptions>) {
 	return (reader: LibreReader) => {
-		reader.providers.interfaceActions = new InterfaceActionsProviderStore(reader, options);
+		reader.providers.actions = new ProviderActionsStore(reader, options);
 	};
 }
