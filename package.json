@@ -3,9 +3,9 @@
 	"version": "0.0.1",
 	"private": true,
 	"type": "module",
-	"workspaces": ["docs", "browser-extension", "playground", "packages/*"],
+	"workspaces": ["docs", "app", "packages/*"],
 	"scripts": {
-		"dev": "bun run stub && bun run --cwd browser-extension dev",
+		"dev": "bun run stub && bun run --cwd app dev",
 		"build": "turbo build",
 		"stub": "bun --filter './packages/*' stub",
 		"docs": "bun run --cwd docs dev",

@@ -16,5 +16,4 @@ export default defineBuildConfig({
 			outDir: './dist/plugins',
 		},
 	],
-	externals: ['@preact/signals-core', 'defu', 'hotkeys-js'],
 });

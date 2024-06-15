@@ -26,8 +26,8 @@ export interface LibreReader {
 	reset(): void;
 	goToStart(): void;
 	goToEnd(): void;
-	goBack({ isAutomatic }: { isAutomatic: boolean }): void;
-	goForward({ isAutomatic }: { isAutomatic: boolean }): void;
+	goBack({ isAutomatic }?: { isAutomatic: boolean }): void;
+	goForward({ isAutomatic }?: { isAutomatic: boolean }): void;
 	togglePlay(): void;
 	toggleRepeat(): void;
 }

@@ -1,0 +1,51 @@
+{
+	"name": "@librereader/app",
+	"version": "0.0.1",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"build": "vite build",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+		"dev": "vite dev",
+		"preview": "vite preview"
+	},
+	"dependencies": {
+		"@librereader/parser-pdf": "workspace:*",
+		"@librereader/parser-txt": "workspace:*",
+		"@librereader/plugin-essentials": "workspace:*",
+		"@librereader/plugin-orp": "workspace:*",
+		"@librereader/plugin-vim-mode": "workspace:*",
+		"@librereader/plugin-zen-mode": "workspace:*",
+		"bits-ui": "^0.21.10",
+		"canvas-confetti": "^1.9.3",
+		"clsx": "^2.1.1",
+		"cmdk-sv": "^0.0.17",
+		"hotkeys-js": "^3.13.7",
+		"isomorphic-dompurify": "^2.12.0",
+		"librereader": "workspace:*",
+		"mode-watcher": "^0.3.0",
+		"std-env": "^3.7.0",
+		"svelte-sonner": "^0.3.24",
+		"tailwind-merge": "^2.3.0",
+		"tailwind-variants": "^0.2.1"
+	},
+	"devDependencies": {
+		"@iconify/json": "^2.2.218",
+		"@iconify/svelte": "^4.0.2",
+		"@sveltejs/adapter-auto": "^3.2.1",
+		"@sveltejs/enhanced-img": "^0.3.0",
+		"@sveltejs/kit": "^2.5.10",
+		"@sveltejs/vite-plugin-svelte": "^3.1.1",
+		"@types/canvas-confetti": "^1.6.4",
+		"@unocss/extractor-svelte": "0.61.0",
+		"@unocss/reset": "0.61.0",
+		"svelte": "^5.0.0-next.153",
+		"svelte-check": "^3.8.0",
+		"tslib": "^2.6.3",
+		"typescript": "^5.4.5",
+		"unocss": "^0.61.0",
+		"unocss-preset-theme": "^0.12.0",
+		"vite": "^5.2.13"
+	}
+}

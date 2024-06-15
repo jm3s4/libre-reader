@@ -1,3 +1,4 @@
+import consola from 'consola';
 import { type KeyboardShortcut, type LibreReader, definePlugin } from 'librereader';
 
 const VIM_KEYBOARD_SHORTCUTS: KeyboardShortcut[] = [
@@ -36,7 +37,8 @@ const VIM_KEYBOARD_SHORTCUTS: KeyboardShortcut[] = [
 export default definePlugin('vim-mode', (reader) => {
 	const provider = reader.providers.shortcuts;
 	if (!provider) {
-		throw new Error('The plugin "vim-mode" requires the provider "shortcuts" to be registered.');
+		consola.error('The plugin "vim-mode" requires the provider "shortcuts" to be registered.');
+		return;
 	}
 
 	for (const shortcut of VIM_KEYBOARD_SHORTCUTS) {

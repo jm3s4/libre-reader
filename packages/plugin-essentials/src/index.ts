@@ -1,3 +1,4 @@
+import consola from 'consola';
 import {
 	type InterfaceAction,
 	type InterfaceControl,
@@ -129,7 +130,8 @@ const DEFAULT_ACTIONS: InterfaceAction[] = [
 
 export default definePlugin('essentials', (reader) => {
 	if (typeof document === 'undefined') {
-		throw new Error('The plugin "essentials" requires the document to be available.');
+		consola.error('The plugin "essentials" requires the document to be available.');
+		return;
 	}
 
 	const shortcutsProvider = reader.providers.shortcuts;
@@ -137,15 +139,18 @@ export default definePlugin('essentials', (reader) => {
 	const interfaceControlsProvider = reader.providers.interfaceControls;
 
 	if (!shortcutsProvider) {
-		throw new Error('The plugin "essentials" requires the provider "shortcuts" to be registered.');
+		consola.error('The plugin "essentials" requires the provider "shortcuts" to be registered.');
+		return;
 	}
 
 	if (!interfaceActionsProvider) {
-		throw new Error('The plugin "essentials" requires the provider "interfaceActions" to be registered.');
+		consola.error('The plugin "essentials" requires the provider "interfaceActions" to be registered.');
+		return;
 	}
 
 	if (!interfaceControlsProvider) {
-		throw new Error('The plugin "essentials" requires the provider "interfaceControls" to be registered.');
+		consola.error('The plugin "essentials" requires the provider "interfaceControls" to be registered.');
+		return;
 	}
 
 	for (const shortcut of DEFAULT_KEYBOARD_SHORTCUTS) {

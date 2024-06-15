@@ -1,3 +1,4 @@
+import consola from 'consola';
 import { type LibreReader, definePlugin } from 'librereader';
 
 type PluginConfig = {
@@ -5,19 +6,17 @@ type PluginConfig = {
 };
 
 export default definePlugin<PluginConfig>('zen-mode', (reader, config) => {
-	if (typeof document === 'undefined') {
-		throw new Error('The plugin "zen-mode" requires the document to be available.');
-	}
-
 	const shortcutsProvider = reader.providers.shortcuts;
 	const interfaceControlsProvider = reader.providers.interfaceControls;
 
 	if (!shortcutsProvider) {
-		throw new Error('The plugin "zen-mode" requires the provider "shortcuts" to be registered.');
+		consola.error('The plugin "zen-mode" requires the provider "shortcuts" to be registered.');
+		return;
 	}
 
 	if (!interfaceControlsProvider) {
-		throw new Error('The plugin "zen-mode" requires the provider "interfaceControls" to be registered.');
+		consola.error('The plugin "zen-mode" requires the provider "interfaceControls" to be registered.');
+		return;
 	}
 
 	const element = config?.mountElement ?? document?.body;

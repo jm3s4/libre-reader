@@ -1,0 +1,29 @@
+@layer default {
+	:root[data-theme-border-radius='0'] {
+		--radius: theme('borderRadius.none');
+	}
+
+	:root[data-theme-border-radius='1'] {
+		--radius: theme('borderRadius.sm');
+	}
+
+	:root[data-theme-border-radius='2'] {
+		--radius: theme('borderRadius.md');
+	}
+
+	:root[data-theme-border-radius='3'] {
+		--radius: theme('borderRadius.lg');
+	}
+
+	:root[data-theme-border-radius='4'] {
+		--radius: theme('borderRadius.xl');
+	}
+
+	:root[data-theme-border-radius='5'] {
+		--radius: theme('borderRadius.2xl');
+	}
+
+	:root[data-theme-border-radius='6'] {
+		--radius: theme('borderRadius.3xl');
+	}
+}
