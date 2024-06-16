@@ -1,5 +1,5 @@
 import consola from 'consola';
-import { type LibreReader, definePlugin } from 'librereader';
+import { definePlugin, type LibreReader } from 'librereader';
 
 type PluginConfig = {
 	mountElement: HTMLElement;
@@ -27,7 +27,7 @@ export default definePlugin<PluginConfig>('zen-mode', (reader, config) => {
 	});
 
 	providerControls.addControl({
-		id: 'toggle-zen-mode',
+		id: 'control-zen-mode',
 		type: 'toggle',
 		variant: 'default',
 		position: 'right',

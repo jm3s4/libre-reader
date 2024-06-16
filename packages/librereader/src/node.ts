@@ -1,4 +1,4 @@
-export type LibreReaderNodeIndex = number;
+export type LibreReaderNodeId = number;
 
 export type LibreReaderNodeKind =
 	| 'text'
@@ -23,7 +23,7 @@ export type LibreReaderNodeMetadata = {
 };
 
 export type LibreReaderNode = Readonly<{
-	idx: LibreReaderNodeIndex;
+	id: LibreReaderNodeId;
 	kind: LibreReaderNodeKind;
 	page: number;
 	value: string;

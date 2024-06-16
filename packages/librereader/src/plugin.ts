@@ -39,13 +39,13 @@ export class LibreReaderPluginManager {
 	}
 
 	unregister(name: string) {
-		const idx = this.#plugins.findIndex((p) => p.name === name);
-		if (idx !== -1) {
-			const { teardownFn } = this.#trackedPlugins[idx];
+		const index = this.#plugins.findIndex((p) => p.name === name);
+		if (index !== -1) {
+			const { teardownFn } = this.#trackedPlugins[index];
 			teardownFn?.();
 
-			this.#plugins.splice(idx, 1);
-			this.#trackedPlugins.splice(idx, 1);
+			this.#plugins.splice(index, 1);
+			this.#trackedPlugins.splice(index, 1);
 		}
 	}
 }

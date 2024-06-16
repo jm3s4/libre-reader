@@ -8,19 +8,19 @@ export class Parser implements LibreReaderParser {
 	}
 
 	*getNodes(): Iterable<LibreReaderNode> {
-		let nodeIdx = 0;
+		let nodeId = 0;
 
 		const words: string[] = this.#text.match(/\S+/g) || [];
 
 		for (const [idx, word] of words.entries()) {
 			yield {
-				idx: nodeIdx,
+				id: nodeId,
 				kind: 'text',
 				page: idx + 1,
 				value: word,
 			};
 
-			nodeIdx++;
+			nodeId++;
 		}
 	}
 }

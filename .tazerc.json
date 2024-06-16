@@ -1,0 +1,8 @@
+{
+	"force": true,
+	"write": true,
+	"install": true,
+	"packageMode": {
+		"/svelte/": "next"
+	}
+}

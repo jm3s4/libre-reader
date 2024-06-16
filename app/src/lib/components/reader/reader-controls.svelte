@@ -47,6 +47,7 @@
 
 {#snippet button(control: ControlButton)}
 	<Button
+		id="{control.id}"
 		variant="{control.variant}"
 		title="{control.tooltip}"
 		on:click="{(event) => control.onClick(event, reader)}"
@@ -64,6 +65,7 @@
 
 {#snippet toggle(control: ControlToggle)}
 	<Toggle
+		id="{control.id}"
 		variant="{control.variant}"
 		title="{control.tooltip}"
 		on:click="{(event) => control.onClick(event, reader)}"

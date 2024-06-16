@@ -1,5 +1,41 @@
 import consola from 'consola';
-import { type Action, type Control, type LibreReader, type Shortcut, definePlugin } from 'librereader';
+import {
+	DEFAULT_WPC,
+	DEFAULT_WPM,
+	WPC_ID,
+	WPM_ID,
+	definePlugin,
+	type Action,
+	type Control,
+	type LibreReader,
+	type PluginParameter,
+	type Shortcut,
+} from 'librereader';
+
+const DEFAULT_PARAMETERS: PluginParameter[] = [
+	{
+		id: WPM_ID,
+		type: 'slider',
+		label: 'WPM',
+		labelInfoHTML:
+			'This slider lets you set your desired reading speed, ranging from a leisurely 25 words to an accelerated 1500 words per minute. Find the pace that suits you best for an enjoyable reading experience.',
+		min: 25,
+		max: 1500,
+		step: 25,
+		value: [DEFAULT_WPM],
+	},
+	{
+		id: WPC_ID,
+		type: 'slider',
+		label: 'WPC',
+		labelInfoHTML:
+			'With this slider, you control the chunk of words you see at once during each reading cycle. Set it from a focused single word to a broader view of up to five words.',
+		min: 1,
+		max: 5,
+		step: 1,
+		value: [DEFAULT_WPC],
+	},
+];
 
 const DEFAULT_KEYBOARD_SHORTCUTS: Shortcut[] = [
 	{
@@ -128,7 +164,17 @@ export default definePlugin('essentials', (reader) => {
 		return;
 	}
 
-	const { shortcuts: providerShortcuts, actions: providerActions, controls: providerControls } = reader.providers;
+	const {
+		pluginParameters: providerPluginParameters,
+		shortcuts: providerShortcuts,
+		actions: providerActions,
+		controls: providerControls,
+	} = reader.providers;
+
+	if (!providerPluginParameters) {
+		consola.error('The plugin "essentials" requires the provider "parameters" to be registered.');
+		return;
+	}
 
 	if (!providerShortcuts) {
 		consola.error('The plugin "essentials" requires the provider "shortcuts" to be registered.');
@@ -143,6 +189,10 @@ export default definePlugin('essentials', (reader) => {
 	if (!providerControls) {
 		consola.error('The plugin "essentials" requires the provider "controls" to be registered.');
 		return;
+	}
+
+	for (const parameter of DEFAULT_PARAMETERS) {
+		providerPluginParameters.addParameter(parameter);
 	}
 
 	for (const shortcut of DEFAULT_KEYBOARD_SHORTCUTS) {
@@ -173,6 +223,10 @@ export default definePlugin('essentials', (reader) => {
 	}
 
 	return () => {
+		for (const parameter of DEFAULT_PARAMETERS) {
+			providerPluginParameters.removeParameter(parameter.id);
+		}
+
 		for (const shortcut of DEFAULT_KEYBOARD_SHORTCUTS) {
 			providerShortcuts.removeShortcut(shortcut.key);
 		}

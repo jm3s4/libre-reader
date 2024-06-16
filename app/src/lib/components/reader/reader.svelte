@@ -2,6 +2,7 @@
 	import { provideActions } from '$lib/stores/provider-actions.svelte';
 	import { provideControls } from '$lib/stores/provider-controls.svelte';
 	import { provideDisplay } from '$lib/stores/provider-display.svelte';
+	import { providePluginParameters } from '$lib/stores/provider-plugin-parameters.svelte';
 	import { provideShortcuts } from '$lib/stores/provider-shortcuts.svelte';
 	import { LibreReaderStore } from '$lib/stores/reader.svelte';
 	import pluginEssentials from '@librereader/plugin-essentials';
@@ -14,6 +15,7 @@
 	import ReaderControls from './reader-controls.svelte';
 	import ReaderDisplay from './reader-display.svelte';
 	import ReaderHeader from './reader-header.svelte';
+	import ReaderProgress from './reader-progress.svelte';
 
 	type Props = {
 		parser: LibreReaderParser;
@@ -35,7 +37,13 @@
 
 	onMount(() => {
 		reader = new LibreReaderStore(parser, {
-			providers: [provideDisplay(), provideActions(), provideControls(), provideShortcuts()],
+			providers: [
+				provideDisplay(),
+				provideActions(),
+				provideControls(),
+				provideShortcuts(),
+				providePluginParameters(),
+			],
 			plugins: [
 				pluginEssentials(),
 				pluginORP(),
@@ -67,6 +75,7 @@
 			<ReaderHeader />
 			<ReaderDisplay />
 		</div>
+		<ReaderProgress />
 		<ReaderControls />
 	{/if}
 </div>

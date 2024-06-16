@@ -83,6 +83,6 @@ export function isAction(action: Action): action is Action {
 
 export function assertIsAction(action: Action): asserts action is Action {
 	if (!isAction(action)) {
-		throw new Error('The provided action is not an interface action');
+		throw new Error('The provided value is not a valid action');
 	}
 }

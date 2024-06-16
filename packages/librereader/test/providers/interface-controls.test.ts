@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, mock } from 'bun:test';
 import {
-	type InterfaceControl,
 	InterfaceControlsProvider,
 	provideInterfaceControls,
+	type InterfaceControl,
 } from '../../src/providers/provider-controls.ts';
 import { LibreReader } from '../../src/reader.ts';
 
@@ -12,7 +12,7 @@ const testControl1Id = 'test-control-1';
 const testControl2Id = 'test-control-2';
 const testControl3Id = 'test-control-3';
 
-describe('InterfaceControlsProvider', () => {
+describe('ProviderControls', () => {
 	let reader: LibreReader;
 	let provider: InterfaceControlsProvider;
 	let control1: InterfaceControl;

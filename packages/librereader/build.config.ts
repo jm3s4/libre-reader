@@ -12,8 +12,8 @@ export default defineBuildConfig({
 		},
 		{
 			builder: 'mkdist',
-			input: 'src/plugins',
-			outDir: './dist/plugins',
+			input: 'src/utils',
+			outDir: './dist/utils',
 		},
 	],
 });

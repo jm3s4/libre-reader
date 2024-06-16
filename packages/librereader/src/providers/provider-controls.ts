@@ -42,7 +42,7 @@ export interface ProviderControls {
 	controlsCenter: Control[];
 	controlsRight: Control[];
 	getControl(id: string): Control | undefined;
-	addControl(control: Control): { before: (beforeId: string) => void; after: (afterId: string) => void };
+	addControl(control: Control): ControlPositioning;
 	removeControl(id: string): void;
 	moveControl(id: string): ControlPositioning;
 	clearControls(): void;
@@ -62,6 +62,6 @@ export function isControl(control: Control): control is Control {
 
 export function assertIsControl(control: Control): asserts control is Control {
 	if (!isControl(control)) {
-		throw new Error('The provided control is not an interface control');
+		throw new Error('The provided value is not a valid control');
 	}
 }

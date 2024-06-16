@@ -13,7 +13,7 @@ export class Parser implements LibreReaderParser {
 	async *getNodes(): AsyncIterable<LibreReaderNode> {
 		const pdf = await getDocument({ data: this.#buffer }).promise;
 
-		let nodeIdx = 0;
+		let nodeId = 0;
 
 		for (let i = 0; i < pdf.numPages; i++) {
 			const page = await pdf.getPage(i + 1);
@@ -23,15 +23,15 @@ export class Parser implements LibreReaderParser {
 				if ('str' in item && item.str.trim()) {
 					const words: string[] = item.str.match(/\S+/g) || [];
 
-					for (const [idx, word] of words.entries()) {
+					for (const [index, word] of words.entries()) {
 						yield {
-							idx: nodeIdx,
+							id: nodeId,
 							kind: 'text',
 							value: word,
-							page: idx + 1,
+							page: index + 1,
 						};
 
-						nodeIdx++;
+						nodeId++;
 					}
 				}
 			}

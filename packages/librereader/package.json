@@ -25,9 +25,9 @@
 			"types": "./dist/providers/index.d.ts",
 			"default": "./dist/providers/index.mjs"
 		},
-		"./plugins": {
-			"types": "./dist/plugins/index.d.ts",
-			"default": "./dist/plugins/index.mjs"
+		"./utils": {
+			"types": "./dist/utils/index.d.ts",
+			"default": "./dist/utils/index.mjs"
 		}
 	},
 	"main": "./dist/index.mjs",

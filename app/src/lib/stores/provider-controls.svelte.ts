@@ -1,4 +1,4 @@
-import type { Control, ControlPosition, LibreReader, ProviderControls } from 'librereader';
+import { map, type Control, type ControlPosition, type LibreReader, type ProviderControls } from 'librereader';
 
 export class ProviderControlsStore implements ProviderControls {
 	#controls = $state<Map<string, Control>>(new Map());
@@ -34,27 +34,19 @@ export class ProviderControlsStore implements ProviderControls {
 		this.#reassignMap();
 
 		return {
-			before: (beforeId: string) => {
-				if (!this.#controls.has(beforeId)) {
-					return;
-				}
-
-				this.#controls.delete(control.id);
-				const controls = Array.from(this.#controls.entries());
-				const idx = controls.findIndex(([controlId]) => controlId === beforeId);
-				controls.splice(idx, 0, [control.id, control]);
-				this.#controls = new Map(controls);
+			before: (beforeKey: string) => {
+				this.#controls = map.insertBefore(this.#controls, {
+					beforeKey,
+					entryKey: control.id,
+					entry: control,
+				});
 			},
 			after: (afterId: string) => {
-				if (!this.#controls.has(afterId)) {
-					return;
-				}
-
-				this.#controls.delete(control.id);
-				const controls = Array.from(this.#controls.entries());
-				const idx = controls.findIndex(([controlId]) => controlId === afterId);
-				controls.splice(idx + 1, 0, [control.id, control]);
-				this.#controls = new Map(controls);
+				this.#controls = map.insertAfter(this.#controls, {
+					afterKey: afterId,
+					entryKey: control.id,
+					entry: control,
+				});
 			},
 		};
 	}

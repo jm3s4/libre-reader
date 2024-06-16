@@ -1,34 +1,32 @@
 import { sleep } from '$lib/sleep';
-import { defu } from 'defu';
 import {
-	type LibreReader,
+	DEFAULT_WPC,
+	DEFAULT_WPM,
 	LibreReaderEventManager,
+	LibreReaderPluginManager,
+	WPC_ID,
+	WPM_ID,
+	defaultAdjacentNodeChunkOptions,
+	type AdjacentNodeChunks,
+	type AdjacentNodeChunksOptions,
+	type LibreReader,
 	type LibreReaderNode,
-	type LibreReaderOptions,
 	type LibreReaderParser,
 	type LibreReaderPlugin,
-	LibreReaderPluginManager,
 	type LibreReaderProviderSetupFn,
 	type LibreReaderProviders,
 } from 'librereader';
-
-const defaults = (): LibreReaderOptions => ({
-	wordsPerMinute: 300,
-	wordsPerCycle: 1,
-	spawnCheckpointAt: 0,
-});
 
 export class LibreReaderStore implements LibreReader {
 	eventManager: LibreReaderEventManager;
 	pluginManager: LibreReaderPluginManager;
 
-	options = $state<LibreReaderOptions>(defaults());
 	providers = $state<LibreReaderProviders>({});
 
-	#parser: LibreReaderParser;
+	nodesList = $state<Map<number, LibreReaderNode>>(new Map());
+	checkpoint = $state(0);
 
-	#nodesList = $state<Map<number, LibreReaderNode>>(new Map());
-	#checkpoint = $state(0);
+	#parser: LibreReaderParser;
 
 	#isPlaying = $state(false);
 	#isFinished = $state(false);
@@ -37,23 +35,61 @@ export class LibreReaderStore implements LibreReader {
 	#isFirstNodesLoaded = $state(false);
 	#isAllNodesLoaded = $state(false);
 
+	/**
+	 * Gets the words per minute (WPM) value from the plugin "essentials". If the provider isn't
+	 * registered, returns the default value (300).
+	 *
+	 * This option can be overriden by another plugin by swapping the parameter using the same ID.
+	 * That could be useful for changing the restraints of the parameter like the minimum, maximum, and step restrictions.
+	 */
+	get wpm() {
+		const parameter = this.providers.pluginParameters?.getParameter(WPM_ID)?.value;
+		if (typeof parameter === 'number') {
+			return parameter;
+		}
+		if (typeof parameter === 'object' && Array.isArray(parameter) && typeof parameter[0] === 'number') {
+			return parameter[0];
+		}
+
+		return DEFAULT_WPM;
+	}
+
+	/**
+	 * Gets the words per minute (WPC) value from the plugin "essentials". If the provider isn't
+	 * registered, returns the default value (1).
+	 *
+	 * This option can be overriden by another plugin by swapping the
+	 * That could be useful for changing the restraints of the parameter like the minimum, maximum, and step restrictions.
+	 */
+	get wpc() {
+		const parameter = this.providers.pluginParameters?.getParameter(WPC_ID)?.value;
+		if (typeof parameter === 'number') {
+			return parameter;
+		}
+		if (typeof parameter === 'object' && Array.isArray(parameter) && typeof parameter[0] === 'number') {
+			return parameter[0];
+		}
+
+		return DEFAULT_WPC;
+	}
+
 	get currentNode() {
-		return this.#nodesList.get(this.#checkpoint);
+		return this.nodesList.get(this.checkpoint);
 	}
 
 	get firstNode() {
-		return this.#nodesList.get(0);
+		return this.nodesList.get(0);
 	}
 
 	get lastNode() {
-		return this.#nodesList.get(this.#nodesList.size - 1);
+		return this.nodesList.get(this.nodesList.size - 1);
 	}
 
 	get currentValue() {
 		let value = '';
 
-		for (let i = 0; i < this.options.wordsPerCycle; i++) {
-			const node = this.#nodesList.get(this.#checkpoint + i);
+		for (let i = 0; i < this.wpc; i++) {
+			const node = this.nodesList.get(this.checkpoint + i);
 			if (node) {
 				value += `${node.value} `;
 			}
@@ -85,11 +121,9 @@ export class LibreReaderStore implements LibreReader {
 	constructor(
 		parser: LibreReaderParser,
 		{
-			options,
 			providers,
 			plugins,
 		}: {
-			options?: Partial<LibreReaderOptions>;
 			providers?: LibreReaderProviderSetupFn[];
 			plugins?: LibreReaderPlugin[];
 		},
@@ -104,12 +138,6 @@ export class LibreReaderStore implements LibreReader {
 		this.pluginManager = new LibreReaderPluginManager(this);
 
 		this.#parser = parser;
-
-		if (options) {
-			this.options = defu(options, defaults());
-		}
-
-		this.#checkpoint = this.options.spawnCheckpointAt;
 
 		if (providers?.length) {
 			this.#registerProviders(providers ?? []);
@@ -138,9 +166,9 @@ export class LibreReaderStore implements LibreReader {
 
 	async #lazyLoadNodes() {
 		for await (const node of this.#parser.getNodes()) {
-			this.#nodesList.set(node.idx, node);
+			this.nodesList.set(node.id, node);
 
-			if (!this.#isFirstNodesLoaded && this.#nodesList.size % this.options.wordsPerCycle === 0) {
+			if (!this.#isFirstNodesLoaded && this.nodesList.size % this.wpc === 0) {
 				this.#isFirstNodesLoaded = true;
 				this.eventManager.emit('nodes:loadFirstBatch');
 			}
@@ -158,22 +186,22 @@ export class LibreReaderStore implements LibreReader {
 		this.eventManager.emit('play');
 
 		if (this.#isFinished) {
-			this.#checkpoint = -1;
+			this.checkpoint = -1;
 		}
 
 		this.#isPlaying = true;
 		this.#isFinished = false;
 
 		while (this.#isPlaying) {
-			const waitTime = (60 / this.options.wordsPerMinute) * 1000 * this.options.wordsPerCycle;
+			const waitTime = (60 / this.wpm) * 1000 * this.wpc;
 
 			this.goForward({ isAutomatic: true });
 
-			if (this.#isAllNodesLoaded && this.currentNode?.idx === this.lastNode?.idx) {
+			if (this.#isAllNodesLoaded && this.currentNode?.id === this.lastNode?.id) {
 				if (this.#isRepeating) {
 					await sleep(waitTime * 2);
 
-					this.#checkpoint = -1;
+					this.checkpoint = -1;
 					this.eventManager.emit('repeat');
 					continue;
 				}
@@ -195,7 +223,7 @@ export class LibreReaderStore implements LibreReader {
 	}
 
 	reset() {
-		this.#checkpoint = 0;
+		this.checkpoint = 0;
 		this.#isPlaying = false;
 		this.#isFinished = false;
 
@@ -204,14 +232,14 @@ export class LibreReaderStore implements LibreReader {
 
 	goToStart() {
 		this.#isPlaying = false;
-		this.#checkpoint = 0;
+		this.checkpoint = 0;
 
 		this.eventManager.emit('goToStart');
 	}
 
 	goToEnd() {
 		this.#isPlaying = false;
-		this.#checkpoint = this.#nodesList.size - 1;
+		this.checkpoint = this.nodesList.size - 1;
 
 		this.eventManager.emit('goToEnd');
 	}
@@ -219,11 +247,11 @@ export class LibreReaderStore implements LibreReader {
 	goBack({ isAutomatic }: { isAutomatic: boolean } = { isAutomatic: false }) {
 		this.#isPlaying = isAutomatic;
 
-		if (this.#checkpoint - this.options.wordsPerCycle < 0) {
+		if (this.checkpoint - this.wpc < 0) {
 			return;
 		}
 
-		this.#checkpoint -= this.options.wordsPerCycle;
+		this.checkpoint -= this.wpc;
 
 		this.eventManager.emit('goBack');
 	}
@@ -231,11 +259,11 @@ export class LibreReaderStore implements LibreReader {
 	goForward({ isAutomatic }: { isAutomatic: boolean } = { isAutomatic: false }) {
 		this.#isPlaying = isAutomatic;
 
-		if (this.#checkpoint + this.options.wordsPerCycle > this.#nodesList.size - 1) {
+		if (this.checkpoint + this.wpc > this.nodesList.size - 1) {
 			return;
 		}
 
-		this.#checkpoint += this.options.wordsPerCycle;
+		this.checkpoint += this.wpc;
 
 		this.eventManager.emit('goForward');
 	}
@@ -251,4 +279,53 @@ export class LibreReaderStore implements LibreReader {
 
 		this.eventManager.emit('toggleRepeat');
 	}
+
+	//#region Utils
+	generateNodeChunks(checkpoint: number): LibreReaderNode[] {
+		let checkpointLookup = checkpoint;
+
+		if (checkpoint < 0) {
+			checkpointLookup = 0;
+		} else if (checkpoint > this.nodesList.size - 1) {
+			checkpointLookup = this.nodesList.size - 1;
+		}
+
+		const nodes: LibreReaderNode[] = [];
+
+		for (let i = 0; i < this.wpc; i++) {
+			nodes.push(this.nodesList.get(checkpointLookup + i) as LibreReaderNode);
+		}
+
+		return nodes.filter(Boolean);
+	}
+
+	generateAdjacentNodeChunks(
+		checkpoint: number,
+		options: AdjacentNodeChunksOptions = defaultAdjacentNodeChunkOptions(),
+	): AdjacentNodeChunks {
+		let checkpointLookup = checkpoint;
+
+		if (checkpoint < 0) {
+			checkpointLookup = 0;
+		} else if (checkpoint > this.nodesList.size - 1) {
+			checkpointLookup = this.nodesList.size - 1;
+		}
+
+		const precedingNodes: LibreReaderNode[] = [];
+		const followingNodes: LibreReaderNode[] = [];
+
+		for (let i = options.precedingNodeSize; i > 0; i--) {
+			precedingNodes.push(this.nodesList.get(checkpointLookup - i) as LibreReaderNode);
+		}
+
+		for (let i = 1; i < options.followingNodeSize; i++) {
+			followingNodes.push(this.nodesList.get(checkpointLookup + i) as LibreReaderNode);
+		}
+
+		return {
+			precedingNodes: precedingNodes.filter(Boolean),
+			followingNodes: followingNodes.filter(Boolean),
+		};
+	}
+	//#endregion
 }

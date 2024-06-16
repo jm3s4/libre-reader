@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, mock, spyOn } from 'bun:test';
 import { JSDOM } from 'jsdom';
-import { type KeyboardShortcut, ShortcutsProvider, provideShortcuts } from '../../src/providers/provider-shortcuts.ts';
+import { ShortcutsProvider, provideShortcuts, type KeyboardShortcut } from '../../src/providers/provider-shortcuts.ts';
 import { LibreReader } from '../../src/reader.ts';
 
 const mockRandom = mock(() => Math.random());
 
-describe('ShortcutsProvider', () => {
+describe('ProviderShortcuts', () => {
 	let reader: LibreReader;
 	let provider: ShortcutsProvider;
 	let shortcut1: KeyboardShortcut;
