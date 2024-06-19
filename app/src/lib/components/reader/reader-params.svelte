@@ -51,7 +51,7 @@
 			size="sm"
 		>
 			<div class="i-carbon:settings-adjust"></div>
-			Parameters
+			<span class="hidden sm:inline">Parameters</span>
 		</Button>
 	</Popover.Trigger>
 	<Popover.Content

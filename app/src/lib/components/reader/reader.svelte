@@ -5,23 +5,31 @@
 	import { providePluginParameters } from '$lib/stores/provider-plugin-parameters.svelte';
 	import { provideShortcuts } from '$lib/stores/provider-shortcuts.svelte';
 	import { LibreReaderStore } from '$lib/stores/reader.svelte';
+	import { Parser } from '@librereader/parser-txt';
 	import pluginEssentials from '@librereader/plugin-essentials';
 	import pluginORP from '@librereader/plugin-orp';
 	import pluginVimMode from '@librereader/plugin-vim-mode';
 	import pluginZenMode from '@librereader/plugin-zen-mode';
+
 	import type { LibreReaderParser } from 'librereader';
-	import { onDestroy, onMount, setContext } from 'svelte';
+	import { onMount, setContext } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import ReaderControls from './reader-controls.svelte';
 	import ReaderDisplay from './reader-display.svelte';
 	import ReaderHeader from './reader-header.svelte';
 	import ReaderProgress from './reader-progress.svelte';
+	import ReaderUpload from './reader-upload.svelte';
 
-	type Props = {
-		parser: LibreReaderParser;
-	};
-
-	const { parser }: Props = $props();
+	// TODO: i18n
+	const DEFAULT_WELCOME_MESSAGE = `
+		Welcome to LibreReader! This tool is a customizable, open-source RSVP-based speed reader designed to enhance 
+		reading accessibility and enjoyment. LibreReader supports various formats including PDFs, EPUBs, MOBIs, and 
+		plain text, aiming to increase reading speed and comprehension. Key features include a minimalistic interface 
+		for focused reading, dyslexic-friendly fonts, high-contrast themes for reduced eye strain, text-to-speech for 
+		auditory learning, and advanced search for efficient information retrieval. Extendable through plugins, LibreReader 
+		is available as a Chrome extension, web app, or NPM package. Start your journey towards faster and more productive 
+		reading with LibreReader. 😸
+	`;
 
 	let reader = $state<LibreReaderStore>();
 	let container = $state<HTMLElement>();
@@ -36,7 +44,9 @@
 	}
 
 	onMount(() => {
-		reader = new LibreReaderStore(parser, {
+		const defaultParser = new Parser(DEFAULT_WELCOME_MESSAGE);
+
+		reader = new LibreReaderStore(defaultParser, {
 			providers: [
 				provideDisplay(),
 				provideActions(),
@@ -56,14 +66,15 @@
 
 		setContext('reader', reader);
 
-		reader.eventManager.on('nodes:loadAll', handleNodesLoad);
-		reader.eventManager.on('plugin:essentials:copyToClipboard', handleCopyToClipboard);
+		return () => {
+			reader?.eventManager.on('nodes:loadAll', handleNodesLoad);
+			reader?.eventManager.on('plugin:essentials:copyToClipboard', handleCopyToClipboard);
+		};
 	});
 
-	onDestroy(() => {
-		reader?.eventManager.off('nodes:loadAll', handleNodesLoad);
-		reader?.eventManager.on('plugin:essentials:copyToClipboard', () => handleCopyToClipboard);
-	});
+	function handleParserInstance(parser: LibreReaderParser) {
+		reader?.rebootParser(parser);
+	}
 </script>
 
 <div
@@ -72,9 +83,11 @@
 >
 	{#if reader}
 		<div class="container h-full flex flex-col">
-			<ReaderHeader />
+			<ReaderHeader>
+				<ReaderUpload onParserInstance="{handleParserInstance}" />
+			</ReaderHeader>
 			<ReaderDisplay />
-		</div>		
+		</div>
 		<ReaderProgress />
 		<ReaderControls />
 	{/if}

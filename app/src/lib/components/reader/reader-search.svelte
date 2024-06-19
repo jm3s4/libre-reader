@@ -10,12 +10,12 @@
 <Button
 	variant="secondary"
 	size="sm"
-	class="w-auto justify-between text-sm gap-3 min-w-[230px]"
+	class="w-auto justify-between text-sm gap-3 sm:min-w-[230px]"
 	on:click="{() => (isOpen = true)}"
 >
 	<div class="inline-flex items-center gap-2">
 		<div class="i-carbon:search"></div>
-		Search text...
+		<span class="hidden sm:inline">Search...</span>
 	</div>
 
 	<Kbd shortcut="Ctrl+k" />

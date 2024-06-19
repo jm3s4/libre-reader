@@ -17,23 +17,31 @@ import {
 	defaultAdjacentNodeChunkOptions,
 } from 'librereader';
 
+const DEFAULT_NODES_LIST = new Map<number, LibreReaderNode>();
+const DEFAULT_CHECKPOINT = 0;
+const DEFAULT_IS_PLAYING = false;
+const DEFAULT_IS_FINISHED = false;
+const DEFAULT_IS_REPEATING = false;
+const DEFAULT_IS_FIRST_NODES_LOADED = false;
+const DEFAULT_IS_ALL_NODES_LOADED = false;
+
 export class LibreReaderStore implements LibreReader {
 	eventManager: LibreReaderEventManager;
 	pluginManager: LibreReaderPluginManager;
 
 	providers = $state<LibreReaderProviders>({});
 
-	nodesList = $state<Map<number, LibreReaderNode>>(new Map());
-	checkpoint = $state(0);
+	nodesList = $state<Map<number, LibreReaderNode>>(DEFAULT_NODES_LIST);
+	checkpoint = $state(DEFAULT_CHECKPOINT);
 
 	#parser: LibreReaderParser;
 
-	#isPlaying = $state(false);
-	#isFinished = $state(false);
-	#isRepeating = $state(false);
+	#isPlaying = $state(DEFAULT_IS_PLAYING);
+	#isFinished = $state(DEFAULT_IS_FINISHED);
+	#isRepeating = $state(DEFAULT_IS_REPEATING);
 
-	#isFirstNodesLoaded = $state(false);
-	#isAllNodesLoaded = $state(false);
+	#isFirstNodesLoaded = $state(DEFAULT_IS_FIRST_NODES_LOADED);
+	#isAllNodesLoaded = $state(DEFAULT_IS_ALL_NODES_LOADED);
 
 	/**
 	 * Gets the words per minute (WPM) value from the plugin "essentials". If the provider isn't
@@ -152,6 +160,16 @@ export class LibreReaderStore implements LibreReader {
 		this.eventManager.emit('ready');
 	}
 
+	#clear() {
+		this.nodesList = DEFAULT_NODES_LIST;
+		this.checkpoint = DEFAULT_CHECKPOINT;
+		this.#isPlaying = DEFAULT_IS_PLAYING;
+		this.#isFinished = DEFAULT_IS_FINISHED;
+		this.#isRepeating = DEFAULT_IS_REPEATING;
+		this.#isFirstNodesLoaded = DEFAULT_IS_FIRST_NODES_LOADED;
+		this.#isAllNodesLoaded = DEFAULT_IS_ALL_NODES_LOADED;
+	}
+
 	#registerProviders(providersFn: LibreReaderProviderSetupFn[]) {
 		for (const linkProvider of providersFn) {
 			linkProvider(this);
@@ -176,6 +194,16 @@ export class LibreReaderStore implements LibreReader {
 
 		this.#isAllNodesLoaded = true;
 		this.eventManager.emit('nodes:loadAll');
+	}
+
+	rebootParser(parser: LibreReaderParser) {
+		this.#clear();
+
+		this.#parser = parser;
+
+		this.#lazyLoadNodes();
+
+		this.eventManager.emit('rebootParser');
 	}
 
 	async play() {
@@ -223,9 +251,9 @@ export class LibreReaderStore implements LibreReader {
 	}
 
 	reset() {
-		this.checkpoint = 0;
-		this.#isPlaying = false;
-		this.#isFinished = false;
+		this.checkpoint = DEFAULT_CHECKPOINT;
+		this.#isPlaying = DEFAULT_IS_PLAYING;
+		this.#isFinished = DEFAULT_IS_FINISHED;
 
 		this.eventManager.emit('reset');
 	}

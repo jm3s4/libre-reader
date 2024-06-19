@@ -118,7 +118,7 @@
 
 	.display-actions-content {
 		grid-area: content;
-		@apply text-9xl leading-normal whitespace-nowrap;
+		@apply text-7xl leading-normal whitespace-nowrap;
 		@apply grid place-items-center;
 	}
 </style>

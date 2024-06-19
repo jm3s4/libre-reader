@@ -139,21 +139,22 @@
 	 * @param event The mouse or touch event that triggered the drag.
 	 */
 	function handleMove(event: MouseEvent | TouchEvent) {
-		reader.pause();
+		const isHovering = progressElement?.contains(event.target as Node);
+		if (!(isDragging || isHovering)) {
+			snapshotVisible = false;
+			return;
+		}
 
 		const clientX = event instanceof TouchEvent ? event.touches[0].clientX : event.clientX;
-		snapshotVisible = Boolean(isDragging || progressElement?.contains(event.target as Node));
+		const checkpoint = calculateCheckpointFromClientX(clientX);
+
+		updateSnapshot(checkpoint);
 		updateSnapshotPosition(clientX);
+		snapshotVisible = true;
 
-		if (snapshotVisible) {
-			const checkpoint = calculateCheckpointFromClientX(clientX);
-			updateSnapshot(checkpoint);
-
-			if (isDragging) {
-				reader.checkpoint = checkpoint;
-			}
-		} else {
-			snapshotVisible = false;
+		if (isDragging) {
+			reader.pause();
+			reader.checkpoint = checkpoint;
 		}
 	}
 
@@ -162,6 +163,7 @@
 	 */
 	function handleRelease() {
 		isDragging = false;
+		snapshotVisible = false;
 	}
 </script>
 
@@ -190,6 +192,7 @@
 	>
 		<div class="text-sm flex items-center">
 			<span>Page: {1}</span>
+			<span>- Node {snapshot.nodeId}</span>
 		</div>
 
 		<p class="mt-6">

@@ -1,6 +1,6 @@
 # @librereader/plugin-essentials
 
-Essential shortcuts, media controls, and actions for LibreReader
+Essential settings, parameters, shortcuts, media controls, and actions for LibreReader
 
 ## Changelog
 
