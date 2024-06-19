@@ -22,13 +22,14 @@
 
 	// TODO: i18n
 	const DEFAULT_WELCOME_MESSAGE = `
-		Welcome to LibreReader! This tool is a customizable, open-source RSVP-based speed reader designed to enhance 
-		reading accessibility and enjoyment. LibreReader supports various formats including PDFs, EPUBs, MOBIs, and 
-		plain text, aiming to increase reading speed and comprehension. Key features include a minimalistic interface 
-		for focused reading, dyslexic-friendly fonts, high-contrast themes for reduced eye strain, text-to-speech for 
-		auditory learning, and advanced search for efficient information retrieval. Extendable through plugins, LibreReader 
-		is available as a Chrome extension, web app, or NPM package. Start your journey towards faster and more productive 
-		reading with LibreReader. 😸
+		Welcome to LibreReader! This tool is a highly customizable, open-source, and 100% free RSVP-based 
+		speed reader designed to enhance reading accessibility and enjoyment. LibreReader supports various formats, 
+		including PDFs, EPUBs, MOBIs, and plain text, aiming to increase reading speed and comprehension. Key features 
+		include a built-in local library that allows you to store reading materials locally with the option to synchronize 
+		them with cloud storage providers through plugins. It offers a minimalistic interface for focused reading, dyslexic-friendly 
+		fonts, plenty of themes, a plugin ecosystem, and advanced search for efficient information retrieval. Committed to your privacy,
+		LibreReader does not track users nor store any data, ensuring everything is kept secure on your device. Available as a Chrome 
+		extension or as a web app. Happy reading! 😸
 	`;
 
 	let reader = $state<LibreReaderStore>();
