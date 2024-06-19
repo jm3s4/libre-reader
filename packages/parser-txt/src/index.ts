@@ -12,11 +12,11 @@ export class Parser implements LibreReaderParser {
 
 		const words: string[] = this.#text.match(/\S+/g) || [];
 
-		for (const [idx, word] of words.entries()) {
+		for (const [_, word] of words.entries()) {
 			yield {
 				id: nodeId,
 				kind: 'text',
-				page: idx + 1,
+				page: 1,
 				value: word,
 			};
 

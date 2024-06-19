@@ -1,12 +1,12 @@
 import type { Theme } from 'unocss/preset-uno';
-import { type ShadcnTokens, shadcn } from './shadcn';
+import { type ShadcnTokens, shadcn } from './shadcn.ts';
 
 export const tokens = {
 	background: '#130d06',
 	foreground: '#e7e6e4',
 	card: '#000000',
 	cardForeground: '#e7e6e4',
-	popover: '#130d06',
+	popover: '#000',
 	popoverForeground: '#e7e6e4',
 	primary: {
 		c50: '#fef2e7',

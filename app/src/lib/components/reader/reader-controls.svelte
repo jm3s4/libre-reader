@@ -22,27 +22,31 @@
 {#if controlsLeft?.length || controlsCenter?.length || controlsRight?.length}
 	<div class="h-[80px] px-3 bg-secondary">
 		<div class="h-full flex items-center justify-between gap-4">
-			{@render controlsGroup(controlsLeft)}
-			{@render controlsGroup(controlsCenter)}
-			{@render controlsGroup(controlsRight)}
+			<div class="flex-1 flex items-center justify-start gap-1">
+				{@render controlsGroup(controlsLeft)}
+			</div>
+			<div class="flex-1 flex items-center justify-center gap-1">
+				{@render controlsGroup(controlsCenter)}
+			</div>
+			<div class="flex-1 flex items-center justify-end gap-1">
+				{@render controlsGroup(controlsRight)}
+			</div>
 		</div>
 	</div>
 {/if}
 
 {#snippet controlsGroup(controls: Control[] | undefined)}
-	<div class="flex items-center gap-1">
-		{#each controls ?? [] as control (control.id)}
-			{@const shouldRender = !control.if || control.if(reader)}
+	{#each controls ?? [] as control (control.id)}
+		{@const shouldRender = !control.if || control.if(reader)}
 
-			{#if shouldRender}
-				{#if control.type === 'button'}
-					{@render button(control)}
-				{:else if control.type === 'toggle'}
-					{@render toggle(control)}
-				{/if}
+		{#if shouldRender}
+			{#if control.type === 'button'}
+				{@render button(control)}
+			{:else if control.type === 'toggle'}
+				{@render toggle(control)}
 			{/if}
-		{/each}
-	</div>
+		{/if}
+	{/each}
 {/snippet}
 
 {#snippet button(control: ControlButton)}

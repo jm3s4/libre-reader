@@ -61,7 +61,7 @@
 		sideOffset="{12}"
 	>
 		<div class="grid gap-4">
-			{#each parameters ?? [] as parameter}
+			{#each parameters ?? [] as parameter (parameter.id)}
 				{@const shouldRender = !parameter.if || parameter.if(reader)}
 
 				{#if shouldRender}

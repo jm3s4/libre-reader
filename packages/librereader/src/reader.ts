@@ -9,8 +9,8 @@ export type AdjacentNodeChunks = {
 };
 
 export type AdjacentNodeChunksOptions = {
-	precedingNodeSize: number;
-	followingNodeSize: number;
+	precedingNodeSize?: number;
+	followingNodeSize?: number;
 };
 
 export const defaultAdjacentNodeChunkOptions = (): AdjacentNodeChunksOptions => ({

@@ -3,11 +3,7 @@
 	"version": "0.0.1",
 	"private": true,
 	"type": "module",
-	"workspaces": [
-		"docs",
-		"app",
-		"packages/*"
-	],
+	"workspaces": ["docs", "app", "packages/*"],
 	"scripts": {
 		"dev": "bun run stub && bun run --cwd app dev",
 		"build": "turbo build",
@@ -45,11 +41,5 @@
 		"unbuild": "^3.0.0-rc.2"
 	},
 	"packageManager": "bun@1.1.13",
-	"trustedDependencies": [
-		"@biomejs/biome",
-		"@swc/core",
-		"es5-ext",
-		"esbuild",
-		"lefthook"
-	]
+	"trustedDependencies": ["@biomejs/biome", "@swc/core", "es5-ext", "esbuild", "lefthook"]
 }

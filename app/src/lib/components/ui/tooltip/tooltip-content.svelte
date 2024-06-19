@@ -19,7 +19,7 @@
 	{transitionConfig}
 	{sideOffset}
 	class="{cn(
-		'z-50 overflow-hidden rounded border bg-popover px-3 py-1.5 text-sm text-popover-foreground shadow-md',
+		'z-50 overflow-hidden rounded border bg-popover/80 backdrop-blur-2xl px-3 py-1.5 text-sm text-popover-foreground shadow-md',
 		className,
 	)}"
 	{...$$restProps}

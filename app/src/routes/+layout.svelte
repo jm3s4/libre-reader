@@ -25,7 +25,6 @@
 {@render children()}
 
 <Toaster
-	richColors
 	closeButton
 	position="bottom-left"
 />

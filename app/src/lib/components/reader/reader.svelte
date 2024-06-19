@@ -74,7 +74,7 @@
 		<div class="container h-full flex flex-col">
 			<ReaderHeader />
 			<ReaderDisplay />
-		</div>
+		</div>		
 		<ReaderProgress />
 		<ReaderControls />
 	{/if}

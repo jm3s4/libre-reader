@@ -15,7 +15,7 @@
 	const reader = getContext<LibreReaderStore>('reader');
 </script>
 
-{#each actions as action}
+{#each actions as action (action.id)}
 	{@const shouldRender = !action.if || action.if(reader)}
 
 	{#if shouldRender}

@@ -11,7 +11,10 @@
 </script>
 
 <CommandPrimitive.Root
-	class="{cn('flex h-full w-full flex-col overflow-hidden rounded bg-popover text-popover-foreground', className)}"
+	class="{cn(
+		'flex h-full w-full flex-col overflow-hidden rounded bg-popover/80 backdrop-blur-2xl text-popover-foreground',
+		className,
+	)}"
 	bind:value
 	{...$$restProps}
 >

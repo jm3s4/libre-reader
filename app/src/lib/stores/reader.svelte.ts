@@ -1,20 +1,20 @@
 import { sleep } from '$lib/sleep';
 import {
-	DEFAULT_WPC,
-	DEFAULT_WPM,
-	LibreReaderEventManager,
-	LibreReaderPluginManager,
-	WPC_ID,
-	WPM_ID,
-	defaultAdjacentNodeChunkOptions,
 	type AdjacentNodeChunks,
 	type AdjacentNodeChunksOptions,
+	DEFAULT_WPC,
+	DEFAULT_WPM,
 	type LibreReader,
+	LibreReaderEventManager,
 	type LibreReaderNode,
 	type LibreReaderParser,
 	type LibreReaderPlugin,
+	LibreReaderPluginManager,
 	type LibreReaderProviderSetupFn,
 	type LibreReaderProviders,
+	WPC_ID,
+	WPM_ID,
+	defaultAdjacentNodeChunkOptions,
 } from 'librereader';
 
 export class LibreReaderStore implements LibreReader {
@@ -293,10 +293,11 @@ export class LibreReaderStore implements LibreReader {
 		const nodes: LibreReaderNode[] = [];
 
 		for (let i = 0; i < this.wpc; i++) {
-			nodes.push(this.nodesList.get(checkpointLookup + i) as LibreReaderNode);
+			const node = this.nodesList.get(checkpointLookup + i);
+			node && nodes.push(node);
 		}
 
-		return nodes.filter(Boolean);
+		return nodes;
 	}
 
 	generateAdjacentNodeChunks(
@@ -314,18 +315,16 @@ export class LibreReaderStore implements LibreReader {
 		const precedingNodes: LibreReaderNode[] = [];
 		const followingNodes: LibreReaderNode[] = [];
 
-		for (let i = options.precedingNodeSize; i > 0; i--) {
-			precedingNodes.push(this.nodesList.get(checkpointLookup - i) as LibreReaderNode);
+		for (let i = 1; i <= (options.precedingNodeSize ?? 0); i++) {
+			const node = this.nodesList.get(checkpointLookup - i);
+			node && precedingNodes.unshift(node);
 		}
 
-		for (let i = 1; i < options.followingNodeSize; i++) {
-			followingNodes.push(this.nodesList.get(checkpointLookup + i) as LibreReaderNode);
+		for (let i = 1; i <= (options.followingNodeSize ?? 0); i++) {
+			const node = this.nodesList.get(checkpointLookup + i);
+			node && followingNodes.push(node);
 		}
-
-		return {
-			precedingNodes: precedingNodes.filter(Boolean),
-			followingNodes: followingNodes.filter(Boolean),
-		};
+		return { precedingNodes, followingNodes };
 	}
 	//#endregion
 }
