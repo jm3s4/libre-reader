@@ -1,5 +1,4 @@
-import consola from 'consola';
-import { definePlugin, type LibreReader } from 'librereader';
+import { type LibreReader, definePlugin } from 'librereader';
 
 type PluginConfig = {
 	mountElement: HTMLElement;
@@ -7,16 +6,6 @@ type PluginConfig = {
 
 export default definePlugin<PluginConfig>('zen-mode', (reader, config) => {
 	const { shortcuts: providerShortcuts, controls: providerControls } = reader.providers;
-
-	if (!providerShortcuts) {
-		consola.error('The plugin "zen-mode" requires the provider "shortcuts" to be registered.');
-		return;
-	}
-
-	if (!providerControls) {
-		consola.error('The plugin "zen-mode" requires the provider "interfaceControls" to be registered.');
-		return;
-	}
 
 	const element = config?.mountElement ?? document?.body;
 

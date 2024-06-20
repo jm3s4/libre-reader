@@ -1,5 +1,5 @@
 import { defu } from 'defu';
-import type { Action, ActionPosition, LibreReader, ProviderActions, ProviderActionsOptions } from 'librereader';
+import type { Action, ActionPosition, ProviderActions, ProviderActionsOptions } from 'librereader';
 
 const defaults = (): ProviderActionsOptions => ({
 	leftActionsAlignment: 'center',
@@ -11,10 +11,6 @@ const defaults = (): ProviderActionsOptions => ({
 export class ProviderActionsStore implements ProviderActions {
 	#options = $state<ProviderActionsOptions>(defaults());
 	#actions = $state<Map<string, Action>>(new Map());
-
-	constructor(_reader: LibreReader, options?: Partial<ProviderActionsOptions>) {
-		this.#options = defu(options ?? {}, this.#options);
-	}
 
 	get options() {
 		return this.#options;
@@ -115,10 +111,4 @@ export class ProviderActionsStore implements ProviderActions {
 	#reassignMap() {
 		this.#actions = new Map([...this.#actions.entries()]);
 	}
-}
-
-export function provideActions(options?: Partial<ProviderActionsOptions>) {
-	return (reader: LibreReader) => {
-		reader.providers.actions = new ProviderActionsStore(reader, options);
-	};
 }

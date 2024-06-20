@@ -38,4 +38,8 @@ export class LibreReaderEventManager {
 			listener(...args);
 		}
 	}
+
+	dispose() {
+		this.#events.clear();
+	}
 }

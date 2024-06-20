@@ -48,6 +48,12 @@ export class LibreReaderPluginManager {
 			this.#trackedPlugins.splice(index, 1);
 		}
 	}
+
+	dispose() {
+		for (const { teardownFn } of this.#trackedPlugins) {
+			teardownFn?.();
+		}
+	}
 }
 
 export function definePlugin<T>(

@@ -109,9 +109,3 @@ export class ProviderShortcutsStore implements ProviderShortcuts {
 		this.#shortcuts = new Map([...this.#shortcuts.entries()]);
 	}
 }
-
-export function provideShortcuts(config?: Partial<ProviderShortcutsOptions>) {
-	return (reader: LibreReader) => {
-		reader.providers.shortcuts = new ProviderShortcutsStore(reader, config);
-	};
-}

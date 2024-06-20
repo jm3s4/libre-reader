@@ -1,4 +1,4 @@
-import type { LibreReaderNode, LibreReaderParser } from 'librereader';
+import type { LibreReaderParsedNode, LibreReaderParser } from 'librereader';
 import { GlobalWorkerOptions, getDocument } from 'pdfjs-dist';
 
 GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString();
@@ -10,10 +10,12 @@ export class Parser implements LibreReaderParser {
 		this.#buffer = buffer;
 	}
 
-	async *getNodes(): AsyncIterable<LibreReaderNode> {
+	async *getNodes(): AsyncIterable<LibreReaderParsedNode> {
 		const pdf = await getDocument({ data: this.#buffer }).promise;
 
-		let nodeId = 0;
+		console.log('Attachments', await pdf.getAttachments());
+		console.log('Metadata', await pdf.getMetadata());
+		console.log('Outline', await pdf.getOutline());
 
 		for (let i = 0; i < pdf.numPages; i++) {
 			const page = await pdf.getPage(i + 1);
@@ -23,15 +25,12 @@ export class Parser implements LibreReaderParser {
 				if ('str' in item && item.str.trim()) {
 					const words: string[] = item.str.match(/\S+/g) || [];
 
-					for (const [index, word] of words.entries()) {
+					for (const [_, word] of words.entries()) {
 						yield {
-							id: nodeId,
 							kind: 'text',
 							value: word,
-							page: index + 1,
+							page: i,
 						};
-
-						nodeId++;
 					}
 				}
 			}

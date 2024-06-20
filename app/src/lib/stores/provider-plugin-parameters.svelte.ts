@@ -1,4 +1,4 @@
-import { map, type LibreReader, type PluginParameter, type ProviderPluginParameters } from 'librereader';
+import { type PluginParameter, type ProviderPluginParameters, map } from 'librereader';
 
 export class ProviderPluginParametersStore implements ProviderPluginParameters {
 	#parameters = $state<Map<string, PluginParameter>>(new Map());
@@ -80,10 +80,4 @@ export class ProviderPluginParametersStore implements ProviderPluginParameters {
 	#reassignMap() {
 		this.#parameters = new Map([...this.#parameters.entries()]);
 	}
-}
-
-export function providePluginParameters() {
-	return (reader: LibreReader) => {
-		reader.providers.pluginParameters = new ProviderPluginParametersStore();
-	};
 }

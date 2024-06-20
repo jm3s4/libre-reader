@@ -1,17 +1,6 @@
-import consola from 'consola';
-import { definePlugin, type PluginParameterCheckbox, type PluginParameterText } from 'librereader';
+import { type PluginParameterCheckbox, type PluginParameterText, definePlugin } from 'librereader';
 
 export default definePlugin('orp', (reader) => {
-	if (!reader.providers.display) {
-		consola.error('The plugin "orp" requires the provider "display" to be registered.');
-		return;
-	}
-
-	if (!reader.providers.pluginParameters) {
-		consola.error('The plugin "orp" requires the provider "pluginParameters" to be registered.');
-		return;
-	}
-
 	reader.providers.pluginParameters.addParameter({
 		type: 'radio-group',
 		id: 'orp-highlight-mode',
@@ -36,34 +25,33 @@ export default definePlugin('orp', (reader) => {
 		id: 'orp-highlight-color',
 		label: 'ORP highlight color',
 		value: '',
-		if: (reader) => reader.providers.pluginParameters?.getParameter('orp-highlight-custom-color')?.value === true,
+		if: (reader) => reader.providers.pluginParameters.getParameter('orp-highlight-custom-color')?.value === true,
 	});
 
-	reader.providers.display.registerMutationCallback(() => {
-		const mode = reader.providers.pluginParameters?.getParameter('orp-highlight-mode')?.value;
+	reader.providers.display.registerMutationCallback((text) => {
+		const mode = reader.providers.pluginParameters.getParameter('orp-highlight-mode')?.value;
 
 		const isCustomColor =
-			reader.providers.pluginParameters?.getParameter<PluginParameterCheckbox>(
+			reader.providers.pluginParameters.getParameter<PluginParameterCheckbox>(
 				'orp-highlight-custom-color',
 			)?.value;
 
 		const customColor =
-			reader.providers.pluginParameters?.getParameter<PluginParameterText>('orp-highlight-color')?.value;
+			reader.providers.pluginParameters.getParameter<PluginParameterText>('orp-highlight-color')?.value;
 
 		if (mode === 'single') {
-			return highlightORP(reader.currentValue.trim(), { isCustomColor, customColor });
+			return highlightORP(text, { isCustomColor, customColor });
 		}
 
 		if (mode === 'all') {
-			return reader.currentValue
-				.trim()
+			return text
 				.split(' ')
 				.filter(Boolean)
 				.map((word) => highlightORP(word, { isCustomColor, customColor }))
 				.join(' ');
 		}
 
-		return reader.currentValue;
+		return text;
 	});
 });
 

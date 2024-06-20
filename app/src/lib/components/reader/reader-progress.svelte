@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { computePosition, shift, type VirtualElement } from '@floating-ui/dom';
 	import type { LibreReader, LibreReaderNode } from 'librereader';
-	import { getContext, onDestroy } from 'svelte';
+	import { getContext } from 'svelte';
 
 	const reader = getContext<LibreReader>('reader');
 
@@ -16,6 +16,7 @@
 	let snapshotPosition = $state(0);
 	let snapshot = $state({
 		nodeId: 0,
+		page: 0,
 		text: {
 			preceding: '',
 			current: '',
@@ -32,14 +33,8 @@
 		currentValue = reader.checkpoint;
 	});
 
-	const loadAllNodesHandler = () => {
+	reader.eventManager.on('nodes:loadAll', () => {
 		totalNodes = reader.nodesList.size - 1;
-	};
-
-	reader.eventManager.on('nodes:loadAll', loadAllNodesHandler);
-
-	onDestroy(() => {
-		reader.eventManager.off('nodes:loadAll', loadAllNodesHandler);
 	});
 
 	/**
@@ -79,6 +74,7 @@
 
 		snapshot = {
 			nodeId: nodes[0].id,
+			page: nodes[0].page,
 			text: {
 				preceding: chunksToString(precedingNodes),
 				current: chunksToString(nodes),
@@ -191,7 +187,7 @@
 		style="left: {snapshotPosition}px;"
 	>
 		<div class="text-sm flex items-center">
-			<span>Page: {1}</span>
+			<span>Page: {snapshot.page}</span>
 			<span>- Node {snapshot.nodeId}</span>
 		</div>
 

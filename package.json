@@ -40,6 +40,6 @@
 		"typescript": "^5.4.5",
 		"unbuild": "^3.0.0-rc.2"
 	},
-	"packageManager": "bun@1.1.13",
+	"packageManager": "bun@1.1.14",
 	"trustedDependencies": ["@biomejs/biome", "@swc/core", "es5-ext", "esbuild", "lefthook"]
 }

@@ -1,4 +1,4 @@
-import { map, type Control, type ControlPosition, type LibreReader, type ProviderControls } from 'librereader';
+import { type Control, type ControlPosition, type ProviderControls, map } from 'librereader';
 
 export class ProviderControlsStore implements ProviderControls {
 	#controls = $state<Map<string, Control>>(new Map());
@@ -82,10 +82,4 @@ export class ProviderControlsStore implements ProviderControls {
 	#reassignMap() {
 		this.#controls = new Map([...this.#controls.entries()]);
 	}
-}
-
-export function provideControls() {
-	return (reader: LibreReader) => {
-		reader.providers.controls = new ProviderControlsStore();
-	};
 }

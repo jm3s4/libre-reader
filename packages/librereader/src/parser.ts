@@ -1,7 +1,9 @@
 import type { LibreReaderNode } from './node.ts';
 
+export type LibreReaderParsedNode = Omit<LibreReaderNode, 'id'>;
+
 export interface LibreReaderParser {
-	getNodes(): Iterable<LibreReaderNode> | AsyncIterable<LibreReaderNode>;
+	getNodes(): Iterable<LibreReaderParsedNode> | AsyncIterable<LibreReaderParsedNode>;
 }
 
 export type LibreReaderParserResult = {

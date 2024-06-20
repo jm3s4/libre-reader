@@ -38,14 +38,17 @@ export interface LibreReader {
 	play(): Promise<void>;
 	pause(): void;
 	reset(): void;
-	goToStart(): void;
-	goToEnd(): void;
-	goBack({ isAutomatic }?: { isAutomatic: boolean }): void;
-	goForward({ isAutomatic }?: { isAutomatic: boolean }): void;
+	goToStart({ shouldPause }?: { shouldPause: boolean }): void;
+	goToEnd({ shouldPause }?: { shouldPause: boolean }): void;
+	goBack({ shouldPause }?: { shouldPause: boolean }): void;
+	goForward({ shouldPause }?: { shouldPause: boolean }): void;
 	togglePlay(): void;
 	toggleRepeat(): void;
 
 	// utils
 	generateNodeChunks(checkpoint: number): LibreReaderNode[];
 	generateAdjacentNodeChunks(checkpoint: number, options?: AdjacentNodeChunksOptions): AdjacentNodeChunks;
+
+	// misc
+	dispose(): void;
 }

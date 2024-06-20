@@ -1,4 +1,4 @@
-import type { DisplayMutationCallback, LibreReader, ProviderDisplay } from 'librereader';
+import type { DisplayMutationCallback, ProviderDisplay } from 'librereader';
 
 export class ProviderDisplayStore implements ProviderDisplay {
 	#mutationCallbacks: DisplayMutationCallback[] = [];
@@ -19,15 +19,9 @@ export class ProviderDisplayStore implements ProviderDisplay {
 		let mutatedText = text;
 
 		for (const mutationCallback of this.#mutationCallbacks) {
-			mutatedText = mutationCallback(text);
+			mutatedText = mutationCallback(mutatedText.trim());
 		}
 
 		return mutatedText;
 	}
-}
-
-export function provideDisplay() {
-	return (reader: LibreReader) => {
-		reader.providers.display = new ProviderDisplayStore();
-	};
 }

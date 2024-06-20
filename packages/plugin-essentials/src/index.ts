@@ -1,15 +1,15 @@
 import consola from 'consola';
 import {
-	DEFAULT_WPC,
-	DEFAULT_WPM,
-	WPC_ID,
-	WPM_ID,
-	definePlugin,
 	type Action,
 	type Control,
+	DEFAULT_WPC,
+	DEFAULT_WPM,
 	type LibreReader,
 	type PluginParameter,
 	type Shortcut,
+	WPC_ID,
+	WPM_ID,
+	definePlugin,
 } from 'librereader';
 
 const DEFAULT_PARAMETERS: PluginParameter[] = [
@@ -46,12 +46,12 @@ const DEFAULT_KEYBOARD_SHORTCUTS: Shortcut[] = [
 	{
 		key: 'left',
 		name: 'Previous',
-		runFn: (reader: LibreReader) => reader.goBack(),
+		runFn: (reader: LibreReader) => reader.goBack({ shouldPause: true }),
 	},
 	{
 		key: 'right',
 		name: 'Next',
-		runFn: (reader: LibreReader) => reader.goForward(),
+		runFn: (reader: LibreReader) => reader.goForward({ shouldPause: true }),
 	},
 	{
 		key: 'r',
@@ -61,12 +61,12 @@ const DEFAULT_KEYBOARD_SHORTCUTS: Shortcut[] = [
 	{
 		key: 'home',
 		name: 'Go to start',
-		runFn: (reader: LibreReader) => reader.goToStart(),
+		runFn: (reader: LibreReader) => reader.goToStart({ shouldPause: true }),
 	},
 	{
 		key: 'end',
 		name: 'Go to end',
-		runFn: (reader: LibreReader) => reader.goToEnd(),
+		runFn: (reader: LibreReader) => reader.goToEnd({ shouldPause: true }),
 	},
 ];
 
@@ -81,7 +81,7 @@ const DEFAULT_MEDIA_CONTROLS: Control[] = [
 		position: 'center',
 		text: 'Start',
 		tooltip: 'Go to the start of the text',
-		onClick: (_, reader: LibreReader) => reader.goToStart(),
+		onClick: (_, reader: LibreReader) => reader.goToStart({ shouldPause: true }),
 	},
 	{
 		id: 'control-go-back',
@@ -90,7 +90,7 @@ const DEFAULT_MEDIA_CONTROLS: Control[] = [
 		position: 'center',
 		icon: 'carbon:skip-back',
 		tooltip: 'Go to the previous word',
-		onClick: (_, reader: LibreReader) => reader.goBack(),
+		onClick: (_, reader: LibreReader) => reader.goBack({ shouldPause: true }),
 	},
 	{
 		if: (reader: LibreReader) => reader.isPlaying,
@@ -119,7 +119,7 @@ const DEFAULT_MEDIA_CONTROLS: Control[] = [
 		position: 'center',
 		icon: 'carbon:skip-forward',
 		tooltip: 'Go to the next word',
-		onClick: (_, reader: LibreReader) => reader.goForward(),
+		onClick: (_, reader: LibreReader) => reader.goForward({ shouldPause: true }),
 	},
 	{
 		id: 'control-go-to-end',
@@ -128,7 +128,7 @@ const DEFAULT_MEDIA_CONTROLS: Control[] = [
 		position: 'center',
 		text: 'End',
 		tooltip: 'Go to the end of the text',
-		onClick: (_, reader: LibreReader) => reader.goToEnd(),
+		onClick: (_, reader: LibreReader) => reader.goToEnd({ shouldPause: true }),
 	},
 
 	// right
@@ -170,26 +170,6 @@ export default definePlugin('essentials', (reader) => {
 		actions: providerActions,
 		controls: providerControls,
 	} = reader.providers;
-
-	if (!providerPluginParameters) {
-		consola.error('The plugin "essentials" requires the provider "parameters" to be registered.');
-		return;
-	}
-
-	if (!providerShortcuts) {
-		consola.error('The plugin "essentials" requires the provider "shortcuts" to be registered.');
-		return;
-	}
-
-	if (!providerActions) {
-		consola.error('The plugin "essentials" requires the provider "actions" to be registered.');
-		return;
-	}
-
-	if (!providerControls) {
-		consola.error('The plugin "essentials" requires the provider "controls" to be registered.');
-		return;
-	}
 
 	for (const parameter of DEFAULT_PARAMETERS) {
 		providerPluginParameters.addParameter(parameter);

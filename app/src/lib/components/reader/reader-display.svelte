@@ -74,7 +74,11 @@
 		<ReaderActions actions="{actionsBottom ?? []}" />
 	</div>
 
-	<div class="display-actions-content">
+	<div
+		class="{cn('display-actions-content', {
+			'font-serif tracking-wide': true,
+		})}"
+	>
 		{#if reader.providers.display}
 			<span>{@html DOMPurify.sanitize(reader.providers.display.process(value))}</span>
 		{:else}

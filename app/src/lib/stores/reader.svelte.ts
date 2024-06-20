@@ -10,12 +10,17 @@ import {
 	type LibreReaderParser,
 	type LibreReaderPlugin,
 	LibreReaderPluginManager,
-	type LibreReaderProviderSetupFn,
 	type LibreReaderProviders,
 	WPC_ID,
 	WPM_ID,
 	defaultAdjacentNodeChunkOptions,
 } from 'librereader';
+import { ProviderActionsStore } from './provider-actions.svelte';
+import { ProviderControlsStore } from './provider-controls.svelte';
+import { ProviderDisplayStore } from './provider-display.svelte';
+import { ProviderPlayStateStore } from './provider-play-state.svelte';
+import { ProviderPluginParametersStore } from './provider-plugin-parameters.svelte';
+import { ProviderShortcutsStore } from './provider-shortcuts.svelte';
 
 const DEFAULT_NODES_LIST = new Map<number, LibreReaderNode>();
 const DEFAULT_CHECKPOINT = 0;
@@ -29,7 +34,14 @@ export class LibreReaderStore implements LibreReader {
 	eventManager: LibreReaderEventManager;
 	pluginManager: LibreReaderPluginManager;
 
-	providers = $state<LibreReaderProviders>({});
+	providers: LibreReaderProviders = {
+		display: new ProviderDisplayStore(),
+		actions: new ProviderActionsStore(),
+		controls: new ProviderControlsStore(),
+		shortcuts: new ProviderShortcutsStore(this),
+		playState: new ProviderPlayStateStore(),
+		pluginParameters: new ProviderPluginParametersStore(),
+	};
 
 	nodesList = $state<Map<number, LibreReaderNode>>(DEFAULT_NODES_LIST);
 	checkpoint = $state(DEFAULT_CHECKPOINT);
@@ -129,10 +141,8 @@ export class LibreReaderStore implements LibreReader {
 	constructor(
 		parser: LibreReaderParser,
 		{
-			providers,
 			plugins,
 		}: {
-			providers?: LibreReaderProviderSetupFn[];
 			plugins?: LibreReaderPlugin[];
 		},
 	) {
@@ -146,10 +156,6 @@ export class LibreReaderStore implements LibreReader {
 		this.pluginManager = new LibreReaderPluginManager(this);
 
 		this.#parser = parser;
-
-		if (providers?.length) {
-			this.#registerProviders(providers ?? []);
-		}
 
 		if (plugins?.length) {
 			this.#registerPlugins(plugins ?? []);
@@ -170,12 +176,6 @@ export class LibreReaderStore implements LibreReader {
 		this.#isAllNodesLoaded = DEFAULT_IS_ALL_NODES_LOADED;
 	}
 
-	#registerProviders(providersFn: LibreReaderProviderSetupFn[]) {
-		for (const linkProvider of providersFn) {
-			linkProvider(this);
-		}
-	}
-
 	#registerPlugins(registrationList: LibreReaderPlugin[]) {
 		for (const plugin of registrationList) {
 			this.pluginManager.register(plugin);
@@ -183,8 +183,23 @@ export class LibreReaderStore implements LibreReader {
 	}
 
 	async #lazyLoadNodes() {
+		let nodeId = 0;
+		let partialWord = '';
+
 		for await (const node of this.#parser.getNodes()) {
-			this.nodesList.set(node.id, node);
+			if (node.value.endsWith('-')) {
+				partialWord = node.value;
+				continue;
+			}
+
+			if (partialWord.trim()) {
+				this.nodesList.set(nodeId, { ...node, id: nodeId, value: `${partialWord.slice(0, -1)}${node.value}` });
+				partialWord = '';
+			} else {
+				this.nodesList.set(nodeId, { ...node, id: nodeId });
+			}
+
+			nodeId++;
 
 			if (!this.#isFirstNodesLoaded && this.nodesList.size % this.wpc === 0) {
 				this.#isFirstNodesLoaded = true;
@@ -211,36 +226,44 @@ export class LibreReaderStore implements LibreReader {
 			return;
 		}
 
-		this.eventManager.emit('play');
+		let isFirst = true;
 
 		if (this.#isFinished) {
-			this.checkpoint = -1;
+			isFirst = false;
+			this.checkpoint = 0;
 		}
 
+		this.eventManager.emit('play');
 		this.#isPlaying = true;
 		this.#isFinished = false;
 
 		while (this.#isPlaying) {
-			const waitTime = (60 / this.wpm) * 1000 * this.wpc;
+			const baseWaitTime = (60 / this.wpm) * 1000 * this.wpc;
+			const waitTime = this.providers.playState ? this.providers.playState.process(baseWaitTime) : baseWaitTime;
 
-			this.goForward({ isAutomatic: true });
+			await sleep(isFirst ? 0 : waitTime);
+
+			if (!this.#isPlaying) {
+				break;
+			}
+
+			this.goForward();
+
+			isFirst = false;
 
 			if (this.#isAllNodesLoaded && this.currentNode?.id === this.lastNode?.id) {
 				if (this.#isRepeating) {
-					await sleep(waitTime * 2);
-
-					this.checkpoint = -1;
+					await sleep(waitTime * 4);
+					this.checkpoint = 0;
 					this.eventManager.emit('repeat');
-					continue;
+					continue; // Start the loop again for repeating
 				}
 
 				this.#isPlaying = false;
 				this.#isFinished = true;
 				this.eventManager.emit('finish');
-				break;
+				break; // Exit the loop as reading is finished
 			}
-
-			await sleep(waitTime);
 		}
 	}
 
@@ -258,22 +281,32 @@ export class LibreReaderStore implements LibreReader {
 		this.eventManager.emit('reset');
 	}
 
-	goToStart() {
+	goToStart({ shouldPause }: { shouldPause: boolean } = { shouldPause: false }) {
+		if (this.#isPlaying && shouldPause) {
+			this.pause();
+		}
+
 		this.#isPlaying = false;
 		this.checkpoint = 0;
 
 		this.eventManager.emit('goToStart');
 	}
 
-	goToEnd() {
+	goToEnd({ shouldPause }: { shouldPause: boolean } = { shouldPause: false }) {
+		if (this.#isPlaying && shouldPause) {
+			this.pause();
+		}
+
 		this.#isPlaying = false;
 		this.checkpoint = this.nodesList.size - 1;
 
 		this.eventManager.emit('goToEnd');
 	}
 
-	goBack({ isAutomatic }: { isAutomatic: boolean } = { isAutomatic: false }) {
-		this.#isPlaying = isAutomatic;
+	goBack({ shouldPause }: { shouldPause: boolean } = { shouldPause: false }) {
+		if (this.#isPlaying && shouldPause) {
+			this.pause();
+		}
 
 		if (this.checkpoint - this.wpc < 0) {
 			return;
@@ -284,8 +317,10 @@ export class LibreReaderStore implements LibreReader {
 		this.eventManager.emit('goBack');
 	}
 
-	goForward({ isAutomatic }: { isAutomatic: boolean } = { isAutomatic: false }) {
-		this.#isPlaying = isAutomatic;
+	goForward({ shouldPause }: { shouldPause: boolean } = { shouldPause: false }) {
+		if (this.#isPlaying && shouldPause) {
+			this.pause();
+		}
 
 		if (this.checkpoint + this.wpc > this.nodesList.size - 1) {
 			return;
@@ -353,6 +388,13 @@ export class LibreReaderStore implements LibreReader {
 			node && followingNodes.push(node);
 		}
 		return { precedingNodes, followingNodes };
+	}
+	//#endregion
+
+	//#region Misc
+	dispose() {
+		this.eventManager.dispose();
+		this.pluginManager.dispose();
 	}
 	//#endregion
 }
