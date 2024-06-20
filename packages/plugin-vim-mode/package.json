@@ -2,16 +2,7 @@
 	"name": "@librereader/plugin-vim-mode",
 	"version": "0.0.0",
 	"description": "Plugin to load Vim keybindings into LibreReader",
-	"keywords": [
-		"librereader",
-		"reader",
-		"speed-reader",
-		"text-to-speech",
-		"pdf",
-		"epub",
-		"mobi",
-		"docx"
-	],
+	"keywords": ["librereader", "reader", "speed-reader", "text-to-speech", "pdf", "epub", "mobi", "docx"],
 	"homepage": "https://github.com/jm2097/librereader/tree/main/packages/plugin-vim-mode#readme",
 	"bugs": {
 		"url": "https://github.com/jm2097/librereader/issues"
@@ -34,9 +25,7 @@
 	"main": "./dist/index.mjs",
 	"module": "./dist/index.mjs",
 	"types": "./dist/index.d.ts",
-	"files": [
-		"dist"
-	],
+	"files": ["dist"],
 	"scripts": {
 		"build": "unbuild",
 		"stub": "unbuild --stub"

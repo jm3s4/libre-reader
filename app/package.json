@@ -14,7 +14,6 @@
 		"@floating-ui/dom": "^1.6.5",
 		"@librereader/parser-pdf": "workspace:*",
 		"@librereader/parser-txt": "workspace:*",
-		"@librereader/plugin-enhancer": "workspace:*",
 		"@librereader/plugin-essentials": "workspace:*",
 		"@librereader/plugin-micropauses": "workspace:*",
 		"@librereader/plugin-orp": "workspace:*",
@@ -38,11 +37,11 @@
 		"vaul-svelte": "^0.3.1"
 	},
 	"devDependencies": {
-		"@iconify/json": "^2.2.220",
+		"@iconify/json": "^2.2.221",
 		"@iconify/svelte": "^4.0.2",
 		"@sveltejs/adapter-auto": "^3.2.2",
 		"@sveltejs/enhanced-img": "^0.3.0",
-		"@sveltejs/kit": "^2.5.16",
+		"@sveltejs/kit": "^2.5.17",
 		"@sveltejs/vite-plugin-svelte": "^4.0.0-next.3",
 		"@types/canvas-confetti": "^1.6.4",
 		"@types/dom-view-transitions": "^1.0.4",
