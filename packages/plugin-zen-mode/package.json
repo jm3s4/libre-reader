@@ -1,15 +1,15 @@
 {
-	"name": "@librereader/plugin-zen-mode",
+	"name": "@libre-reader/plugin-zen-mode",
 	"version": "0.0.0",
 	"description": "Plugin to remove distractions and make the window fullscreen",
-	"keywords": ["librereader", "reader", "speed-reader", "text-to-speech", "pdf", "epub", "mobi", "docx"],
-	"homepage": "https://github.com/jm2097/librereader/tree/main/packages/plugin-zen-mode#readme",
+	"keywords": ["libre-reader", "reader", "speed-reader", "text-to-speech", "pdf", "epub", "mobi", "docx"],
+	"homepage": "https://github.com/jm2097/libre-reader/tree/main/packages/plugin-zen-mode#readme",
 	"bugs": {
-		"url": "https://github.com/jm2097/librereader/issues"
+		"url": "https://github.com/jm2097/libre-reader/issues"
 	},
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/jm2097/librereader",
+		"url": "https://github.com/jm2097/libre-reader",
 		"directory": "packages/plugin-zen-mode"
 	},
 	"license": "MIT",
@@ -34,6 +34,6 @@
 		"access": "public"
 	},
 	"dependencies": {
-		"librereader": "workspace:*"
+		"libre-reader": "workspace:*"
 	}
 }

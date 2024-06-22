@@ -1,4 +1,4 @@
-# @librereader/parser-pdf
+# @libre-reader/parser-pdf
 
 Parser to extract text nodes from PDF
 

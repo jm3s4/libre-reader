@@ -3,7 +3,7 @@
 	import { Toggle } from '$lib/components/ui/toggle/index.ts';
 	import type { LibreReaderStore } from '$lib/stores/reader.svelte';
 	import Icon from '@iconify/svelte';
-	import type { Control, ControlButton, ControlToggle } from 'librereader';
+	import type { Control, ControlButton, ControlToggle } from 'libre-reader';
 	import { getContext } from 'svelte';
 
 	const reader = getContext<LibreReaderStore>('reader');

@@ -35,8 +35,8 @@ coverage
 *.lcov
 
 # Playwright
-/test-results/
-/tests/coverage-report
+**/test-results/
+**/test/coverage-report
 
 # nyc test coverage
 

@@ -1,4 +1,4 @@
-import type { LibreReaderParsedNode, LibreReaderParser } from 'librereader';
+import type { LibreReaderParsedNode, LibreReaderParser } from 'libre-reader';
 
 export class Parser implements LibreReaderParser {
 	#text: string;

@@ -1,4 +1,4 @@
-import { definePlugin } from 'librereader';
+import { definePlugin } from 'libre-reader';
 
 const COMMA_REGEX = /,/;
 const PERIOD_REGEX = /\./;

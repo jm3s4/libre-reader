@@ -1,4 +1,4 @@
-# @librereader/parser-markdown
+# @libre-reader/parser-markdown
 
 Parser to extract text nodes from Markdown
 

@@ -1,4 +1,4 @@
-# @librereader/plugin-library
+# @libre-reader/plugin-library
 
 Plugin to add playlists and bookmarks to LibreReader
 

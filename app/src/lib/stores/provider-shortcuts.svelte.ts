@@ -1,7 +1,7 @@
 import consola from 'consola';
 import { defu } from 'defu';
 import hotkeys from 'hotkeys-js';
-import type { LibreReader, ProviderShortcuts, ProviderShortcutsOptions, Shortcut } from 'librereader';
+import type { LibreReader, ProviderShortcuts, ProviderShortcutsOptions, Shortcut } from 'libre-reader';
 
 const defaults = (): ProviderShortcutsOptions => ({
 	mouse: {

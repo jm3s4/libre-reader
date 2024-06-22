@@ -1,15 +1,15 @@
 {
-	"name": "@librereader/parser-html",
+	"name": "@libre-reader/parser-html",
 	"version": "0.0.0",
 	"description": "Parser to extract text nodes from HTML",
-	"keywords": ["librereader", "reader", "speed-reader", "text-to-speech", "pdf", "epub", "mobi", "docx"],
-	"homepage": "https://github.com/jm2097/librereader/tree/main/packages/parser-html#readme",
+	"keywords": ["libre-reader", "reader", "speed-reader", "text-to-speech", "pdf", "epub", "mobi", "docx"],
+	"homepage": "https://github.com/jm2097/libre-reader/tree/main/packages/parser-html#readme",
 	"bugs": {
-		"url": "https://github.com/jm2097/librereader/issues"
+		"url": "https://github.com/jm2097/libre-reader/issues"
 	},
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/jm2097/librereader",
+		"url": "https://github.com/jm2097/libre-reader",
 		"directory": "packages/parser-html"
 	},
 	"license": "MIT",

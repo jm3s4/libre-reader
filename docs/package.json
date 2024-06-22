@@ -1,5 +1,5 @@
 {
-	"name": "@librereader/docs",
+	"name": "@libre-reader/docs",
 	"type": "module",
 	"private": true,
 	"scripts": {

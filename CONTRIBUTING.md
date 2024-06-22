@@ -2,7 +2,7 @@
 
 Thanks for your interest in contributing to this project! Your help is much appreciated.
 
-Before you start, consider taking a look at the [documentation](https://librereader.com). It gives you a good understanding of the project and can help you understand the context of your contributions.
+Before you start, consider taking a look at the [documentation](https://libre-reader.com). It gives you a good understanding of the project and can help you understand the context of your contributions.
 
 ## How to contribute
 
@@ -10,15 +10,15 @@ This project encourages contributions from the community. You can contribute in 
 
 ### Feedback
 
-Help make the project better by sharing your ideas. Start a conversation by opening a [feature request issue](https://github.com/jm2097/librereader/issues/new?assignees=&labels=enhancement&projects=&template=feature-request.yaml&title=%5BFeature%5D%3A+).
+Help make the project better by sharing your ideas. Start a conversation by opening a [feature request issue](https://github.com/jm2097/libre-reader/issues/new?assignees=&labels=enhancement&projects=&template=feature-request.yaml&title=%5BFeature%5D%3A+).
 
 ### Documentation
 
-Help improve the project’s documentation. Small changes like fixing a typo or a broken link can be submitted directly as a PR. For bigger changes, start a discussion by opening a [documentation issue](https://github.com/jm2097/librereader/issues/new?assignees=&labels=documentation&projects=&template=documentation.yaml&title=%5BDocs%5D%3A+).
+Help improve the project’s documentation. Small changes like fixing a typo or a broken link can be submitted directly as a PR. For bigger changes, start a discussion by opening a [documentation issue](https://github.com/jm2097/libre-reader/issues/new?assignees=&labels=documentation&projects=&template=documentation.yaml&title=%5BDocs%5D%3A+).
 
 ### Bug discovery
 
-Help improve the project’s stability by identifying and reporting bugs. Before flagging an issue, [ensure it hasn't already been addressed](https://github.com/jm2097/librereader/issues). If no one else has reported it, you can either fix it yourself or leave it for others to fix.
+Help improve the project’s stability by identifying and reporting bugs. Before flagging an issue, [ensure it hasn't already been addressed](https://github.com/jm2097/libre-reader/issues). If no one else has reported it, you can either fix it yourself or leave it for others to fix.
 
 ## Contribution workflow
 
@@ -40,7 +40,7 @@ Here’s how the contribution process works:
 
 ## Good first issues
 
-If you’re new to the codebase, consider starting with issues labeled as [good first issue](https://github.com/jm2097/librereader/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22+-label%3A%22blocked+by+upstream%22). These issues are relatively straightforward to work on. Before you start, make sure there’s no existing PR for the issue and that it hasn’t been assigned to anyone yet. Once you’ve found an issue you’d like to work on, notify the maintainers by commenting on the issue. This ensures proper coordination and prevents duplicate efforts.
+If you’re new to the codebase, consider starting with issues labeled as [good first issue](https://github.com/jm2097/libre-reader/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22+-label%3A%22blocked+by+upstream%22). These issues are relatively straightforward to work on. Before you start, make sure there’s no existing PR for the issue and that it hasn’t been assigned to anyone yet. Once you’ve found an issue you’d like to work on, notify the maintainers by commenting on the issue. This ensures proper coordination and prevents duplicate efforts.
 
 ## Changesets workflow
 

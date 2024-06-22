@@ -1,4 +1,4 @@
-# @librereader/parser-epub
+# @libre-reader/parser-epub
 
 Parser to extract text nodes from EPUB
 

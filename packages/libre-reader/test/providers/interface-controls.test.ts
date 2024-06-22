@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, mock } from 'bun:test';
 import {
+	type InterfaceControl,
 	InterfaceControlsProvider,
 	provideInterfaceControls,
-	type InterfaceControl,
 } from '../../src/providers/provider-controls.ts';
 import { LibreReader } from '../../src/reader.ts';
 

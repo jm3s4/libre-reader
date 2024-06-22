@@ -1,15 +1,15 @@
 {
-	"name": "@librereader/parser-pdf",
+	"name": "@libre-reader/parser-pdf",
 	"version": "0.0.0",
 	"description": "Parser to extract text nodes from PDF",
-	"keywords": ["librereader", "reader", "speed-reader", "text-to-speech", "pdf", "epub", "mobi", "docx"],
-	"homepage": "https://github.com/jm2097/librereader/tree/main/packages/parser-pdf#readme",
+	"keywords": ["libre-reader", "reader", "speed-reader", "text-to-speech", "pdf", "epub", "mobi", "docx"],
+	"homepage": "https://github.com/jm2097/libre-reader/tree/main/packages/parser-pdf#readme",
 	"bugs": {
-		"url": "https://github.com/jm2097/librereader/issues"
+		"url": "https://github.com/jm2097/libre-reader/issues"
 	},
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/jm2097/librereader",
+		"url": "https://github.com/jm2097/libre-reader",
 		"directory": "packages/parser-pdf"
 	},
 	"license": "MIT",
@@ -34,7 +34,7 @@
 		"access": "public"
 	},
 	"dependencies": {
-		"librereader": "workspace:*",
+		"libre-reader": "workspace:*",
 		"pdfjs-dist": "^4.3.136"
 	}
 }

@@ -1,15 +1,15 @@
 {
-	"name": "@librereader/plugin-library",
+	"name": "@libre-reader/plugin-library",
 	"version": "0.0.0",
 	"description": "Plugin to add playlists and bookmarks to LibreReader",
-	"keywords": ["librereader", "reader", "speed-reader", "text-to-speech", "pdf", "epub", "mobi", "docx"],
-	"homepage": "https://github.com/jm2097/librereader/tree/main/packages/plugin-library#readme",
+	"keywords": ["libre-reader", "reader", "speed-reader", "text-to-speech", "pdf", "epub", "mobi", "docx"],
+	"homepage": "https://github.com/jm2097/libre-reader/tree/main/packages/plugin-library#readme",
 	"bugs": {
-		"url": "https://github.com/jm2097/librereader/issues"
+		"url": "https://github.com/jm2097/libre-reader/issues"
 	},
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/jm2097/librereader",
+		"url": "https://github.com/jm2097/libre-reader",
 		"directory": "packages/plugin-library"
 	},
 	"license": "MIT",

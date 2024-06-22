@@ -8,13 +8,13 @@ hero:
   actions:
     - theme: brand
       text: What is LibreReader?
-      link: /users/what-is-librereader
+      link: /users/what-is-libre-reader
     - theme: alt
       text: Developers guide
       link: /developers/overview
     - theme: alt
       text: View on GitHub
-      link: https://github.com/jm2097/librereader
+      link: https://github.com/jm2097/libre-reader
   image:
     src: /logo-color.svg
     alt: LibreReader

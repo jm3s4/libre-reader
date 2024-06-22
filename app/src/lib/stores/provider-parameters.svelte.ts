@@ -1,17 +1,17 @@
-import { type PluginParameter, type ProviderPluginParameters, map } from 'librereader';
+import { type Parameter, type ProviderParameters, map } from 'libre-reader';
 
-export class ProviderPluginParametersStore implements ProviderPluginParameters {
-	#parameters = $state<Map<string, PluginParameter>>(new Map());
+export class ProviderParametersStore implements ProviderParameters {
+	#parameters = $state<Map<string, Parameter>>(new Map());
 
 	get parameters() {
 		return Array.from(this.#parameters.values());
 	}
 
-	getParameter<T extends PluginParameter = PluginParameter>(id: string): T | undefined {
+	getParameter<T extends Parameter = Parameter>(id: string): T | undefined {
 		return this.#parameters.get(id) as T;
 	}
 
-	addParameter(parameter: PluginParameter) {
+	addParameter(parameter: Parameter) {
 		if (this.#parameters.has(parameter.id)) {
 			throw new Error(
 				`A parameter with the id "${parameter.id}" already exists. Please use a unique id for your parameter.`,
@@ -39,13 +39,13 @@ export class ProviderPluginParametersStore implements ProviderPluginParameters {
 		};
 	}
 
-	updateParameter(id: string, parameter: Partial<Omit<PluginParameter, 'id'>>) {
+	updateParameter(id: string, parameter: Partial<Omit<Parameter, 'id'>>) {
 		const parameterToUpdate = this.#parameters.get(id);
 		if (!parameterToUpdate) {
 			return;
 		}
 
-		this.#parameters.set(id, { ...parameterToUpdate, ...parameter } as PluginParameter);
+		this.#parameters.set(id, { ...parameterToUpdate, ...parameter } as Parameter);
 		this.#reassignMap();
 	}
 

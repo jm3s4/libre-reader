@@ -1,22 +1,22 @@
-<a href="https://librereader.github.io">
-  <img src="./.github/assets/banner.png" alt="librereader banner" width="100%" height="200" style="object-fit: cover; margin-bottom: 1rem" />
+<a href="https://libre-reader.github.io">
+  <img src="./.github/assets/banner.png" alt="libre-reader banner" width="100%" height="200" style="object-fit: cover; margin-bottom: 1rem" />
 </a>
 
 <div align="center">
-   <img alt="GitHub Actions Workflow Status" src="https://img.shields.io/github/actions/workflow/status/jm2097/librereader/ci.yaml?style=flat&colorA=18181B&colorB=F0DB4F">
-   <img alt="GitHub License" src="https://img.shields.io/github/license/jm2097/librereader?style=flat&colorA=18181B&colorB=F0DB4F">
+   <img alt="GitHub Actions Workflow Status" src="https://img.shields.io/github/actions/workflow/status/jm2097/libre-reader/ci.yaml?style=flat&colorA=18181B&colorB=F0DB4F">
+   <img alt="GitHub License" src="https://img.shields.io/github/license/jm2097/libre-reader?style=flat&colorA=18181B&colorB=F0DB4F">
 
    <table>
       <tbody>
          <tr>
             <td>
-               <a href="https://librereader.com">📚 Documentation</a>
+               <a href="https://libre-reader.com">📚 Documentation</a>
             </td>
             <td>
                <a href="https://chromewebstore.google.com/">🔌 Chrome extension</a>
             </td>
             <td>
-               <a href="https://playground.librereader.com">🎮 Web playground</a>
+               <a href="https://playground.libre-reader.com">🎮 Web playground</a>
             </td>
          </tr>
       </tbody>
@@ -52,48 +52,48 @@ LibreReader exports core packages that enables developers to create similar RSVP
 1. Install the LibreReader NPM package which contains all the building blocks and core functionality.
 
     ```sh
-    npm install librereader
+    npm install libre-reader
 
     # or
-    pnpm add librereader
+    pnpm add libre-reader
 
     # or
-    yarn add librereader
+    yarn add libre-reader
 
     # or
-    bun add librereader
+    bun add libre-reader
     ```
 
 2. (_Optional_) Install LibreReader parsers as needed to support different formats.
 
     ```sh
     # If you need to support PlainText
-    npm install @librereader/parser-txt
+    npm install @libre-reader/parser-txt
 
     # If you need to support PDF
-    npm install @librereader/parser-pdf
+    npm install @libre-reader/parser-pdf
 
     # If you need to support HTML
-    npm install @librereader/parser-html
+    npm install @libre-reader/parser-html
     ```
 
 3. (_Optional_) Install LibreReader plugins as needed to enhance and extend the functionality of the core package.
 
     ```sh
-    npm install @librereader/plugin-zen-mode
+    npm install @libre-reader/plugin-zen-mode
 
-    npm install @librereader/plugin-vim-mode
+    npm install @libre-reader/plugin-vim-mode
 
-    npm install @librereader/plugin-library
+    npm install @libre-reader/plugin-library
     ```
 
     > [!TIP]
-    > [See if there are any community plugins](https://github.com/search?q=librereader&type=repositories)
+    > [See if there are any community plugins](https://github.com/search?q=libre-reader&type=repositories)
 
 4. Use the factory function to create a new reader instance.
 
     ```ts
-    import { createReader } from "librereader";
+    import { createReader } from "libre-reader";
 
     const reader = createReader([
         { id: 0, kind: 'paragraph', value: 'Hello,' },
@@ -107,7 +107,7 @@ LibreReader exports core packages that enables developers to create similar RSVP
 5. (_Optional_) Specify options as needed to change the behavior of the reader.
 
     ```ts
-    import { createReader } from "librereader";
+    import { createReader } from "libre-reader";
 
     const nodes = [
         { id: 0, kind: 'paragraph', value: 'Hello,' },
@@ -131,7 +131,7 @@ LibreReader exports core packages that enables developers to create similar RSVP
 6. (_Optional_) Use providers to extend the functionality of the reader and give context to plugins.
 
     ```ts
-    import { createReader } from "librereader";
+    import { createReader } from "libre-reader";
 
     const nodes = [
         { id: 0, kind: 'paragraph', value: 'Hello,' },
@@ -159,7 +159,7 @@ LibreReader exports core packages that enables developers to create similar RSVP
 7. (_Optional_) Use plugins to enhance and extend the functionality of the reader.
 
     ```ts
-    import { createReader } from "librereader";
+    import { createReader } from "libre-reader";
 
     const nodes = [
         { id: 0, kind: 'paragraph', value: 'Hello,' },
@@ -193,8 +193,8 @@ LibreReader exports core packages that enables developers to create similar RSVP
 8. (_Optional_) Instead of hardcoding the nodes, use a parser to extract the nodes from a text material.
 
     ```ts
-    import { createReader } from "librereader";
-    import { Parser } from "@librereader/parser-txt";
+    import { createReader } from "libre-reader";
+    import { Parser } from "@libre-reader/parser-txt";
 
     const nodes = new Parser('Hello, world! This is LibreReader!').getNodes();
 
@@ -223,8 +223,8 @@ LibreReader exports core packages that enables developers to create similar RSVP
 
     ```ts
     // Main JS/TS entry file
-    import "@librereader/web-component";    
-    import type { LibreReaderWebComponent } from '@librereader/web-component';    
+    import "@libre-reader/web-component";    
+    import type { LibreReaderWebComponent } from '@libre-reader/web-component';    
 
     const libreReader = document.querySelector<LibreReaderWebComponent>('libre-reader');
 
@@ -242,18 +242,18 @@ LibreReader exports core packages that enables developers to create similar RSVP
 
 LibreReader is completely agnostic and supports the main JS frameworks. If the framework is not supported, it can easily be integrated using the core libraries.
 
-- [**Web Components**](https://librereader.com/gettings-started/web-components)
-- [**Svelte**](https://librereader.com/gettings-started/svelte)
-- [**Vue**](https://librereader.com/gettings-started/vue)
-- [**Solid**](https://librereader.com/gettings-started/solid)
-- [**Angular**](https://librereader.com/gettings-started/angular)
-- [**React**](https://librereader.com/gettings-started/react)
+- [**Web Components**](https://libre-reader.com/gettings-started/web-components)
+- [**Svelte**](https://libre-reader.com/gettings-started/svelte)
+- [**Vue**](https://libre-reader.com/gettings-started/vue)
+- [**Solid**](https://libre-reader.com/gettings-started/solid)
+- [**Angular**](https://libre-reader.com/gettings-started/angular)
+- [**React**](https://libre-reader.com/gettings-started/react)
 
 ## Built-in plugins
 
-- [**plugin-library**](https://github.com/jm2097/librereader/tree/main/packages/plugin-library): Add playlists and bookmarks to LibreReader
-- [**plugin-zen-mode**](https://github.com/jm2097/librereader/tree/main/packages/plugin-zen-mode): Remove distractions and make the window fullscreen
-- [**plugin-vim-mode**](https://github.com/jm2097/librereader/tree/main/packages/plugin-vim-mode): Load Vim keybindings into LibreReader
+- [**plugin-library**](https://github.com/jm2097/libre-reader/tree/main/packages/plugin-library): Add playlists and bookmarks to LibreReader
+- [**plugin-zen-mode**](https://github.com/jm2097/libre-reader/tree/main/packages/plugin-zen-mode): Remove distractions and make the window fullscreen
+- [**plugin-vim-mode**](https://github.com/jm2097/libre-reader/tree/main/packages/plugin-vim-mode): Load Vim keybindings into LibreReader
 
 ## Community plugins
 

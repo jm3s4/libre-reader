@@ -1,4 +1,4 @@
-# @librereader/parser-txt
+# @libre-reader/parser-txt
 
 Parser to extract text nodes from plain text
 

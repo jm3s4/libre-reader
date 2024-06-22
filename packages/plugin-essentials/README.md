@@ -1,4 +1,4 @@
-# @librereader/plugin-essentials
+# @libre-reader/plugin-essentials
 
 Essential settings, parameters, shortcuts, media controls, and actions for LibreReader
 

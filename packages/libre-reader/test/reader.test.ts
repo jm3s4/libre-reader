@@ -16,7 +16,7 @@ describe('LibreReader', () => {
 			{ id: 'child_4', kind: 'text', value: 'a' },
 			{ id: 'child_5', kind: 'text', value: 'test' },
 			{ id: 'child_6', kind: 'text', value: 'for' },
-			{ id: 'child_7', kind: 'text', value: 'librereader' },
+			{ id: 'child_7', kind: 'text', value: 'libre-reader' },
 			{ id: 'child_8', kind: 'text', value: 'reader' },
 			{ id: 'child_9', kind: 'text', value: 'class.' },
 		];

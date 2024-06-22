@@ -1,4 +1,4 @@
-import type { PlayStateMutationCallback, ProviderPlayState } from 'librereader';
+import type { PlayStateMutationCallback, ProviderPlayState } from 'libre-reader';
 
 export class ProviderPlayStateStore implements ProviderPlayState {
 	#waitTimeMutationCallbacks: PlayStateMutationCallback[] = [];

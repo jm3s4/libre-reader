@@ -1,4 +1,4 @@
-import type { DisplayMutationCallback, ProviderDisplay } from 'librereader';
+import type { DisplayMutationCallback, ProviderDisplay } from 'libre-reader';
 
 export class ProviderDisplayStore implements ProviderDisplay {
 	#mutationCallbacks: DisplayMutationCallback[] = [];

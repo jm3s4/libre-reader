@@ -3,7 +3,7 @@ import { type DefaultTheme, defineConfig } from 'vitepress';
 const nav = [
 	{
 		text: 'Users',
-		link: '/users/what-is-librereader',
+		link: '/users/what-is-libre-reader',
 	},
 	{
 		text: 'Developers',
@@ -14,7 +14,7 @@ const nav = [
 			},
 			{
 				text: 'Contributing guide',
-				link: 'https://github.com/jm2097/librereader/blob/master/CONTRIBUTING.md',
+				link: 'https://github.com/jm2097/libre-reader/blob/master/CONTRIBUTING.md',
 			},
 			{
 				text: 'Integrations',
@@ -41,15 +41,15 @@ const nav = [
 		items: [
 			{
 				text: 'Releases',
-				link: 'https://github.com/jm2097/librereader/releases',
+				link: 'https://github.com/jm2097/libre-reader/releases',
 			},
 			{
 				text: 'Changelog',
-				link: 'https://github.com/jm2097/librereader/blob/main/CHANGELOG.md',
+				link: 'https://github.com/jm2097/libre-reader/blob/main/CHANGELOG.md',
 			},
 			{
 				text: 'License',
-				link: 'https://github.com/jm2097/librereader/blob/main/LICENSE',
+				link: 'https://github.com/jm2097/libre-reader/blob/main/LICENSE',
 			},
 		],
 	},
@@ -59,13 +59,13 @@ const nav = [
 	},
 	{
 		text: 'Web playground',
-		link: 'https://playground.librereader.com',
+		link: 'https://playground.libre-reader.com',
 	},
 ] satisfies DefaultTheme.NavItem[];
 
 const sidebar = {
 	'/users/': [
-		{ text: 'What is librereader?', link: '/users/what-is-librereader' },
+		{ text: 'What is libre-reader?', link: '/users/what-is-libre-reader' },
 		{
 			text: 'Getting started',
 			collapsed: false,
@@ -115,15 +115,15 @@ const sidebar = {
 		},
 		{
 			text: 'Ask a question',
-			link: 'https://github.com/jm2097/librereader/issues/new?assignees=&labels=enhancement&projects=&template=feature-request.yaml&title=%5BFeature%5D%3A+',
+			link: 'https://github.com/jm2097/libre-reader/issues/new?assignees=&labels=enhancement&projects=&template=feature-request.yaml&title=%5BFeature%5D%3A+',
 		},
 		{
 			text: 'Request a feature',
-			link: 'https://github.com/jm2097/librereader/issues/new?assignees=&labels=enhancement&projects=&template=feature-request.yaml&title=%5BFeature%5D%3A+',
+			link: 'https://github.com/jm2097/libre-reader/issues/new?assignees=&labels=enhancement&projects=&template=feature-request.yaml&title=%5BFeature%5D%3A+',
 		},
 		{
 			text: 'Report a bug',
-			link: 'https://github.com/jm2097/librereader/issues/new?assignees=&labels=enhancement&projects=&template=feature-request.yaml&title=%5BFeature%5D%3A+',
+			link: 'https://github.com/jm2097/libre-reader/issues/new?assignees=&labels=enhancement&projects=&template=feature-request.yaml&title=%5BFeature%5D%3A+',
 		},
 	],
 	'/developers/': [
@@ -179,10 +179,10 @@ export default defineConfig({
 			provider: 'local',
 		},
 		editLink: {
-			pattern: 'https://github.com/jm2097/librereader/edit/master/docs/:path',
+			pattern: 'https://github.com/jm2097/libre-reader/edit/master/docs/:path',
 			text: 'Edit this page on GitHub',
 		},
-		socialLinks: [{ icon: 'github', link: 'https://github.com/jm2097/librereader' }],
+		socialLinks: [{ icon: 'github', link: 'https://github.com/jm2097/libre-reader' }],
 	},
 	// TODO: remove once the docs are complete
 	ignoreDeadLinks: true,

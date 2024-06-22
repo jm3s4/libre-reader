@@ -4,6 +4,9 @@
 		"build": {
 			"dependsOn": ["^build"],
 			"outputs": [".svelte-kit/**", "build/**"]
+		},
+		"test:e2e": {
+			"outputs": ["test-results/**", "test/coverage-report"]
 		}
 	}
 }

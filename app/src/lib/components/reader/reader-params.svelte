@@ -11,32 +11,32 @@
 	import type { LibreReaderStore } from '$lib/stores/reader.svelte';
 	import DOMPurify from 'isomorphic-dompurify';
 	import {
-		isPluginParameterCheckbox,
-		isPluginParameterColor,
-		isPluginParameterNumber,
-		isPluginParameterRadioGroup,
-		isPluginParameterSelect,
-		isPluginParameterSlider,
-		isPluginParameterSwitch,
-		isPluginParameterText,
-		type PluginParameter,
-		type PluginParameterCheckbox,
-		type PluginParameterColor,
-		type PluginParameterNumber,
-		type PluginParameterRadioGroup,
-		type PluginParameterSelect,
-		type PluginParameterSlider,
-		type PluginParameterSwitch,
-		type PluginParameterText,
-	} from 'librereader';
+		type Parameter,
+		type ParameterCheckbox,
+		type ParameterColor,
+		type ParameterNumber,
+		type ParameterRadioGroup,
+		type ParameterSelect,
+		type ParameterSlider,
+		type ParameterSwitch,
+		type ParameterText,
+		isParameterCheckbox,
+		isParameterColor,
+		isParameterNumber,
+		isParameterRadioGroup,
+		isParameterSelect,
+		isParameterSlider,
+		isParameterSwitch,
+		isParameterText,
+	} from 'libre-reader';
 	import { getContext } from 'svelte';
 
 	const reader = getContext<LibreReaderStore>('reader');
 
-	let parameters = $state(reader.providers.pluginParameters?.parameters);
+	let parameters = $state(reader.providers.parameters?.parameters);
 
 	$effect(() => {
-		parameters = reader.providers.pluginParameters?.parameters;
+		parameters = reader.providers.parameters?.parameters;
 	});
 </script>
 
@@ -65,21 +65,21 @@
 				{@const shouldRender = !parameter.if || parameter.if(reader)}
 
 				{#if shouldRender}
-					{#if isPluginParameterText(parameter)}
+					{#if isParameterText(parameter)}
 						{@render inputText(parameter)}
-					{:else if isPluginParameterNumber(parameter)}
+					{:else if isParameterNumber(parameter)}
 						{@render inputNumber(parameter)}
-					{:else if isPluginParameterSelect(parameter)}
+					{:else if isParameterSelect(parameter)}
 						{@render select(parameter)}
-					{:else if isPluginParameterRadioGroup(parameter)}
+					{:else if isParameterRadioGroup(parameter)}
 						{@render radioGroup(parameter)}
-					{:else if isPluginParameterSlider(parameter)}
+					{:else if isParameterSlider(parameter)}
 						{@render slider(parameter)}
-					{:else if isPluginParameterCheckbox(parameter)}
+					{:else if isParameterCheckbox(parameter)}
 						{@render checkbox(parameter)}
-					{:else if isPluginParameterSwitch(parameter)}
+					{:else if isParameterSwitch(parameter)}
 						{@render theSwitch(parameter)}
-					{:else if isPluginParameterColor(parameter)}
+					{:else if isParameterColor(parameter)}
 						{@render color(parameter)}
 					{/if}
 				{/if}
@@ -88,7 +88,7 @@
 	</Popover.Content>
 </Popover.Root>
 
-{#snippet label(parameter: PluginParameter)}
+{#snippet label(parameter: Parameter)}
 	<Label
 		for="{parameter.id}"
 		class="col-span-2 text-xs"
@@ -108,7 +108,7 @@
 	</Label>
 {/snippet}
 
-{#snippet inputText(parameter: PluginParameterText)}
+{#snippet inputText(parameter: ParameterText)}
 	<div class="grid grid-cols-5 items-center gap-4">
 		{@render label(parameter)}
 		<Input
@@ -121,7 +121,7 @@
 	</div>
 {/snippet}
 
-{#snippet inputNumber(parameter: PluginParameterNumber)}
+{#snippet inputNumber(parameter: ParameterNumber)}
 	<div class="grid grid-cols-5 items-center gap-4">
 		{@render label(parameter)}
 		<Input
@@ -136,7 +136,7 @@
 	</div>
 {/snippet}
 
-{#snippet slider(parameter: PluginParameterSlider)}
+{#snippet slider(parameter: ParameterSlider)}
 	<div class="grid grid-cols-5 items-center gap-4">
 		{@render label(parameter)}
 		<Slider
@@ -150,7 +150,7 @@
 	</div>
 {/snippet}
 
-{#snippet select(parameter: PluginParameterSelect)}
+{#snippet select(parameter: ParameterSelect)}
 	<div class="grid grid-cols-5 items-center gap-4">
 		{@render label(parameter)}
 		<Select.Root>
@@ -174,7 +174,7 @@
 	</div>
 {/snippet}
 
-{#snippet radioGroup(parameter: PluginParameterRadioGroup)}
+{#snippet radioGroup(parameter: ParameterRadioGroup)}
 	<div class="grid grid-cols-5 items-center gap-4">
 		{@render label(parameter)}
 		<RadioGroup.Root
@@ -199,7 +199,7 @@
 	</div>
 {/snippet}
 
-{#snippet checkbox(parameter: PluginParameterCheckbox)}
+{#snippet checkbox(parameter: ParameterCheckbox)}
 	<div class="grid grid-cols-5 items-center gap-4">
 		{@render label(parameter)}
 		<Checkbox
@@ -210,7 +210,7 @@
 	</div>
 {/snippet}
 
-{#snippet theSwitch(parameter: PluginParameterSwitch)}
+{#snippet theSwitch(parameter: ParameterSwitch)}
 	<div class="grid grid-cols-5 items-center gap-4">
 		{@render label(parameter)}
 		<Switch
@@ -220,7 +220,7 @@
 	</div>
 {/snippet}
 
-{#snippet color(parameter: PluginParameterColor)}
+{#snippet color(parameter: ParameterColor)}
 	<div class="grid grid-cols-5 items-center gap-4">
 		{@render label(parameter)}
 		<Input

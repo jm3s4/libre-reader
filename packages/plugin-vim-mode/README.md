@@ -1,4 +1,4 @@
-# @librereader/plugin-vim-mode
+# @libre-reader/plugin-vim-mode
 
 Plugin to load Vim keybindings into LibreReader
 

@@ -1,4 +1,4 @@
-import { type LibreReader, definePlugin } from 'librereader';
+import { type LibreReader, definePlugin } from 'libre-reader';
 
 type PluginConfig = {
 	mountElement: HTMLElement;

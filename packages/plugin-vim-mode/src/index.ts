@@ -1,4 +1,4 @@
-import { type LibreReader, type Shortcut, definePlugin } from 'librereader';
+import { type LibreReader, type Shortcut, definePlugin } from 'libre-reader';
 
 const VIM_KEYBOARD_SHORTCUTS: Shortcut[] = [
 	{

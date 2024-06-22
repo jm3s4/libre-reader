@@ -1,4 +1,4 @@
-import type { LibreReaderParsedNode, LibreReaderParser } from 'librereader';
+import type { LibreReaderParsedNode, LibreReaderParser } from 'libre-reader';
 import { GlobalWorkerOptions, getDocument } from 'pdfjs-dist';
 
 GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString();

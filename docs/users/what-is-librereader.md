@@ -39,8 +39,8 @@ LibreReader is an open-source tool designed to enhance reading speed and compreh
 
 ## Get Involved
 
-As an open-source project, LibreReader welcomes contributions from the community. You can contribute in various ways, such as reporting bugs, suggesting new features, improving documentation, or submitting pull requests with code changes. Learn more in the [Contributor's guide](https://github.com/jm2097/librereader/blob/main/CONTRIBUTING.md) and [Developer's guide](/developers/project).
+As an open-source project, LibreReader welcomes contributions from the community. You can contribute in various ways, such as reporting bugs, suggesting new features, improving documentation, or submitting pull requests with code changes. Learn more in the [Contributor's guide](https://github.com/jm2097/libre-reader/blob/main/CONTRIBUTING.md) and [Developer's guide](/developers/project).
 
 ## License
 
-LibreReader is licensed under the [MIT License](https://github.com/jm2097/librereader/blob/main/LICENSE), granting you the freedom to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, provided that you include the original copyright notice and this permission notice in all copies or substantial portions of the Software.
+LibreReader is licensed under the [MIT License](https://github.com/jm2097/libre-reader/blob/main/LICENSE), granting you the freedom to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, provided that you include the original copyright notice and this permission notice in all copies or substantial portions of the Software.

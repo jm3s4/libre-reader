@@ -6,9 +6,9 @@
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
 	import { Upload } from '$lib/components/upload';
 	import { downloadFile } from '$lib/tools/download';
-	import { Parser as ParserPdf } from '@librereader/parser-pdf';
-	import { Parser as ParserTxt } from '@librereader/parser-txt';
-	import type { LibreReaderParser } from 'librereader';
+	import { Parser as ParserPdf } from '@libre-reader/parser-pdf';
+	import { Parser as ParserTxt } from '@libre-reader/parser-txt';
+	import type { LibreReaderParser } from 'libre-reader';
 	import mime from 'mime-types';
 	import { toast } from 'svelte-sonner';
 

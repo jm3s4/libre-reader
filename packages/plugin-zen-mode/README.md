@@ -1,4 +1,4 @@
-# @librereader/plugin-zen-mode
+# @libre-reader/plugin-zen-mode
 
 Plugin to remove distractions and make the window fullscreen
 

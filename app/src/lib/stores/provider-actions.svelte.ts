@@ -1,5 +1,5 @@
 import { defu } from 'defu';
-import type { Action, ActionPosition, ProviderActions, ProviderActionsOptions } from 'librereader';
+import type { Action, ActionPosition, ProviderActions, ProviderActionsOptions } from 'libre-reader';
 
 const defaults = (): ProviderActionsOptions => ({
 	leftActionsAlignment: 'center',

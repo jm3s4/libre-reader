@@ -1,4 +1,4 @@
-# @librereader/plugin-micropauses
+# @libre-reader/plugin-micropauses
 
 Dynamically adjusts reading flow with micro-pauses, allowing extra time for processing complex words and special characters
 

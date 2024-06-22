@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { isLibreReaderChildNode } from 'librereader';
+import { isLibreReaderChildNode } from 'libre-reader';
 import { Parser } from '../src/index.ts';
 
 describe('ParserTxt', () => {

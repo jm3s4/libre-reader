@@ -14,12 +14,12 @@ import {
 	WPC_ID,
 	WPM_ID,
 	defaultAdjacentNodeChunkOptions,
-} from 'librereader';
+} from 'libre-reader';
 import { ProviderActionsStore } from './provider-actions.svelte';
 import { ProviderControlsStore } from './provider-controls.svelte';
 import { ProviderDisplayStore } from './provider-display.svelte';
+import { ProviderParametersStore } from './provider-parameters.svelte';
 import { ProviderPlayStateStore } from './provider-play-state.svelte';
-import { ProviderPluginParametersStore } from './provider-plugin-parameters.svelte';
 import { ProviderShortcutsStore } from './provider-shortcuts.svelte';
 
 const DEFAULT_NODES_LIST = new Map<number, LibreReaderNode>();
@@ -40,7 +40,7 @@ export class LibreReaderStore implements LibreReader {
 		controls: new ProviderControlsStore(),
 		shortcuts: new ProviderShortcutsStore(this),
 		playState: new ProviderPlayStateStore(),
-		pluginParameters: new ProviderPluginParametersStore(),
+		parameters: new ProviderParametersStore(),
 	};
 
 	nodesList = $state<Map<number, LibreReaderNode>>(DEFAULT_NODES_LIST);
@@ -63,7 +63,7 @@ export class LibreReaderStore implements LibreReader {
 	 * That could be useful for changing the restraints of the parameter like the minimum, maximum, and step restrictions.
 	 */
 	get wpm() {
-		const parameter = this.providers.pluginParameters?.getParameter(WPM_ID)?.value;
+		const parameter = this.providers.parameters?.getParameter(WPM_ID)?.value;
 		if (typeof parameter === 'number') {
 			return parameter;
 		}
@@ -82,7 +82,7 @@ export class LibreReaderStore implements LibreReader {
 	 * That could be useful for changing the restraints of the parameter like the minimum, maximum, and step restrictions.
 	 */
 	get wpc() {
-		const parameter = this.providers.pluginParameters?.getParameter(WPC_ID)?.value;
+		const parameter = this.providers.parameters?.getParameter(WPC_ID)?.value;
 		if (typeof parameter === 'number') {
 			return parameter;
 		}

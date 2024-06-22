@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { LibreReaderStore } from '$lib/stores/reader.svelte';
-	import { Parser } from '@librereader/parser-txt';
+	import { Parser } from '@libre-reader/parser-txt';
 	import { onMount, setContext } from 'svelte';
 	import { toast } from 'svelte-sonner';
 
@@ -10,11 +10,11 @@
 	import ReaderProgress from './reader-progress.svelte';
 	import ReaderUpload from './reader-upload.svelte';
 
-	import pluginEssentials from '@librereader/plugin-essentials';
-	import pluginMicropauses from '@librereader/plugin-micropauses';
-	import pluginOrp from '@librereader/plugin-orp';
-	import pluginVimMode from '@librereader/plugin-vim-mode';
-	import pluginZenMode from '@librereader/plugin-zen-mode';
+	import pluginEssentials from '@libre-reader/plugin-essentials';
+	import pluginMicropauses from '@libre-reader/plugin-micropauses';
+	import pluginOrp from '@libre-reader/plugin-orp';
+	import pluginVimMode from '@libre-reader/plugin-vim-mode';
+	import pluginZenMode from '@libre-reader/plugin-zen-mode';
 
 	// TODO: i18n
 	// const DEFAULT_WELCOME_MESSAGE = `

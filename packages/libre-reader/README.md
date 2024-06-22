@@ -1,6 +1,6 @@
-# librereader
+# libre-reader
 
-Building blocks for librereader
+Building blocks for libre-reader
 
 ## Changelog
 

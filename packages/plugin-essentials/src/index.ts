@@ -5,14 +5,14 @@ import {
 	DEFAULT_WPC,
 	DEFAULT_WPM,
 	type LibreReader,
-	type PluginParameter,
+	type Parameter,
 	type Shortcut,
 	WPC_ID,
 	WPM_ID,
 	definePlugin,
-} from 'librereader';
+} from 'libre-reader';
 
-const DEFAULT_PARAMETERS: PluginParameter[] = [
+const DEFAULT_PARAMETERS: Parameter[] = [
 	{
 		id: WPM_ID,
 		type: 'slider',
@@ -165,14 +165,14 @@ export default definePlugin('essentials', (reader) => {
 	}
 
 	const {
-		pluginParameters: providerPluginParameters,
+		parameters: providerParameters,
 		shortcuts: providerShortcuts,
 		actions: providerActions,
 		controls: providerControls,
 	} = reader.providers;
 
 	for (const parameter of DEFAULT_PARAMETERS) {
-		providerPluginParameters.addParameter(parameter);
+		providerParameters.addParameter(parameter);
 	}
 
 	for (const shortcut of DEFAULT_KEYBOARD_SHORTCUTS) {
@@ -204,7 +204,7 @@ export default definePlugin('essentials', (reader) => {
 
 	return () => {
 		for (const parameter of DEFAULT_PARAMETERS) {
-			providerPluginParameters.removeParameter(parameter.id);
+			providerParameters.removeParameter(parameter.id);
 		}
 
 		for (const shortcut of DEFAULT_KEYBOARD_SHORTCUTS) {

@@ -12,7 +12,7 @@ const builtInThemes = {
 type PresetOptions = Omit<PresetThemeOptions<Theme>, 'theme'>;
 
 export function presetLibreReaderThemes(options: PresetOptions = {}): Preset<Theme> {
-	const { prefix = '--un-preset-librereader', selectors } = options;
+	const { prefix = '--un-preset-libre-reader', selectors } = options;
 
 	return presetTheme<Theme>({
 		prefix,

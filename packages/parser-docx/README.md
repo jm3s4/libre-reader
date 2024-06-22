@@ -1,4 +1,4 @@
-# @librereader/parser-docx
+# @libre-reader/parser-docx
 
 Parser to extract text nodes from DOCX
 

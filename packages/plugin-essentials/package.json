@@ -1,15 +1,15 @@
 {
-	"name": "@librereader/plugin-essentials",
+	"name": "@libre-reader/plugin-essentials",
 	"version": "0.0.0",
 	"description": "Essential settings, parameters, shortcuts, media controls, and actions for LibreReader",
-	"keywords": ["librereader", "reader", "speed-reader", "text-to-speech", "pdf", "epub", "mobi", "docx"],
-	"homepage": "https://github.com/jm2097/librereader/tree/main/packages/plugin-essential-actions#readme",
+	"keywords": ["libre-reader", "reader", "speed-reader", "text-to-speech", "pdf", "epub", "mobi", "docx"],
+	"homepage": "https://github.com/jm2097/libre-reader/tree/main/packages/plugin-essential-actions#readme",
 	"bugs": {
-		"url": "https://github.com/jm2097/librereader/issues"
+		"url": "https://github.com/jm2097/libre-reader/issues"
 	},
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/jm2097/librereader",
+		"url": "https://github.com/jm2097/libre-reader",
 		"directory": "packages/plugin-essential-actions"
 	},
 	"license": "MIT",

@@ -1,4 +1,4 @@
-import { type Control, type ControlPosition, type ProviderControls, map } from 'librereader';
+import { type Control, type ControlPosition, type ProviderControls, map } from 'libre-reader';
 
 export class ProviderControlsStore implements ProviderControls {
 	#controls = $state<Map<string, Control>>(new Map());

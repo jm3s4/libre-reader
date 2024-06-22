@@ -1,4 +1,4 @@
-# @librereader/parser-html
+# @libre-reader/parser-html
 
 Parser to extract text nodes from HTML
 

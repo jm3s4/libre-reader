@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { computePosition, shift, type VirtualElement } from '@floating-ui/dom';
-	import type { LibreReader, LibreReaderNode } from 'librereader';
+	import { type VirtualElement, computePosition, shift } from '@floating-ui/dom';
+	import type { LibreReader, LibreReaderNode } from 'libre-reader';
 	import { getContext } from 'svelte';
 
 	const reader = getContext<LibreReader>('reader');
