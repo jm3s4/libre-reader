@@ -7,7 +7,7 @@
  * @param map - The Map to insert into.
  * @return A new updated Map with the new entry inserted.
  */
-function insertBefore<K extends string, V>(
+export function insertBefore<K extends string, V>(
 	map: Map<K, V>,
 	{ beforeKey, entryKey, entry }: { beforeKey: K; entryKey: K; entry: V },
 ): Map<K, V> {
@@ -33,7 +33,7 @@ function insertBefore<K extends string, V>(
  * @param params.entry - The entry to insert.
  * @return A new updated Map with the new entry inserted.
  */
-function insertAfter<K, V>(
+export function insertAfter<K, V>(
 	map: Map<K, V>,
 	{ afterKey, entryKey, entry }: { afterKey: K; entryKey: K; entry: V },
 ): Map<K, V> {
@@ -48,8 +48,3 @@ function insertAfter<K, V>(
 	entries.splice(insertIndex, afterKey === entryKey ? 1 : 0, [entryKey, entry]);
 	return new Map(entries);
 }
-
-export const map = {
-	insertBefore,
-	insertAfter,
-};

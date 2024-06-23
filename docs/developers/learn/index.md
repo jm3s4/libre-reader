@@ -44,7 +44,7 @@ type LibreReaderNode = {
 }
 ```
 
-The `Parser` interface defines the method `getNodes()` which makes sure each parser returns an array of `LibreReaderNode`.
+The `Parser` interface defines the method `getNode()` which makes sure each parser returns an array of `LibreReaderNode`.
 
 ### Parsers
 

@@ -1,7 +1,7 @@
 import { type ParameterCheckbox, type ParameterText, definePlugin } from 'libre-reader';
 
-export default definePlugin('orp', (reader) => {
-	reader.providers.parameters.addParameter({
+export default definePlugin('orp', ({ ctx: { providers } }) => {
+	providers.parameters.addParameter({
 		type: 'radio-group',
 		id: 'orp-highlight-mode',
 		options: [
@@ -13,23 +13,23 @@ export default definePlugin('orp', (reader) => {
 		value: 'single',
 	});
 
-	reader.providers.parameters.addParameter({
+	providers.parameters.addParameter({
 		type: 'checkbox',
 		id: 'orp-highlight-custom-color',
 		label: 'ORP custom color',
 		value: false,
 	});
 
-	reader.providers.parameters.addParameter({
+	providers.parameters.addParameter({
 		type: 'color',
 		id: 'orp-highlight-color',
 		label: 'ORP highlight color',
 		value: '',
-		if: (reader) => reader.providers.parameters.getParameter('orp-highlight-custom-color')?.value === true,
+		if: (reader) => providers.parameters.getParameter('orp-highlight-custom-color')?.value === true,
 	});
 
-	reader.providers.display.registerMutationCallback((text) => {
-		const mode = reader.providers.parameters.getParameter('orp-highlight-mode')?.value;
+	providers.display.registerMutationCallback((text) => {
+		const mode = providers.parameters.getParameter('orp-highlight-mode')?.value;
 
 		const isCustomColor =
 			reader.providers.parameters.getParameter<ParameterCheckbox>('orp-highlight-custom-color')?.value;

@@ -3,7 +3,7 @@ import {
 	type InterfaceControl,
 	InterfaceControlsProvider,
 	provideInterfaceControls,
-} from '../../src/providers/provider-controls.ts';
+} from '../../src/delete/provider-controls.ts';
 import { LibreReader } from '../../src/reader.ts';
 
 const mockRandom = mock(() => Math.random());

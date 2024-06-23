@@ -186,7 +186,7 @@ export class LibreReaderStore implements LibreReader {
 		let nodeId = 0;
 		let partialWord = '';
 
-		for await (const node of this.#parser.getNodes()) {
+		for await (const node of this.#parser.getNode()) {
 			if (node.value.endsWith('-')) {
 				partialWord = node.value;
 				continue;

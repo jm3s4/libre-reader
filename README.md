@@ -196,7 +196,7 @@ LibreReader exports core packages that enables developers to create similar RSVP
     import { createReader } from "libre-reader";
     import { Parser } from "@libre-reader/parser-txt";
 
-    const nodes = new Parser('Hello, world! This is LibreReader!').getNodes();
+    const nodes = new Parser('Hello, world! This is LibreReader!').getNode();
 
     createReader({
         nodes,

@@ -10,7 +10,7 @@ export class Parser implements LibreReaderParser {
 		this.#buffer = buffer;
 	}
 
-	async *getNodes(): AsyncIterable<LibreReaderParsedNode> {
+	async *getNode(): AsyncIterable<LibreReaderParsedNode> {
 		const pdf = await getDocument({ data: this.#buffer }).promise;
 
 		console.log('Attachments', await pdf.getAttachments());

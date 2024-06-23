@@ -1,67 +1,114 @@
 import type { LibreReader } from './reader.ts';
 
+/**
+ * A function to clean up resources and unload event listeners when a plugin is deactivated.
+ * Called when `LibreReaderPluginManager.unload` or `LibreReaderPluginManager.dispose` is invoked.
+ */
 export type LibreReaderPluginTeardownFn = () => void;
 
-export type LibreReaderPluginSetupFn<T> = (reader: LibreReader, config?: T) => LibreReaderPluginTeardownFn | void;
+/**
+ * A function that initializes a LibreReader plugin.
+ *
+ * @param reader - The LibreReader instance, providing access to the reader's context.
+ * @param config - Optional configuration object specific to the plugin.
+ * @returns An optional teardown function to clean up resources when the plugin is deactivated.
+ */
+export type LibreReaderPluginSetupFn<T = unknown> = (
+	reader: LibreReader,
+	config?: T,
+) => LibreReaderPluginTeardownFn | void;
 
-// biome-ignore lint/suspicious/noExplicitAny: <explanation>
-export type LibreReaderPlugin<T = any> = {
+/**
+ * Represents a LibreReader plugin that extends the core functionality of LibreReader.
+ *
+ * @typeParam T Optional type for the plugin's configuration object.
+ */
+export type LibreReaderPlugin<T = unknown> = {
 	name: string;
 	setup: LibreReaderPluginSetupFn<T>;
 };
 
+/**
+ * A utility function to create a LibreReader plugin factory.
+ *
+ * @typeParam T Optional type for the plugin's configuration object.
+ * @param name The name of the plugin.
+ * @param setupFn The setup function for the plugin.
+ * @returns A function that accepts an optional configuration object and returns a LibreReaderPlugin.
+ */
+export function definePlugin<T>(
+	name: string,
+	setupFn: LibreReaderPluginSetupFn<T>,
+): (config?: T) => LibreReaderPlugin<T> {
+	return (config) => ({ name, setup: (reader) => setupFn(reader, config) });
+}
+
+/**
+ * Manages the registration, unregistration, and lifecycle of LibreReader plugins.
+ * Ensures plugins are only used in browser environments where the `window` object exists.
+ */
 export class LibreReaderPluginManager {
 	#reader: LibreReader;
-	#plugins: LibreReaderPlugin[] = [];
-	#trackedPlugins: { plugin: LibreReaderPlugin; teardownFn: LibreReaderPluginTeardownFn }[] = [];
+	#plugins: Map<string, LibreReaderPlugin> = new Map();
+	#teardownFns: Map<string, LibreReaderPluginTeardownFn> = new Map();
 
 	constructor(reader: LibreReader) {
 		this.#reader = reader;
 	}
 
-	register(plugin: LibreReaderPlugin) {
+	/**
+	 * Retrieves a loaded plugin by its name.
+	 * @param name The name of the plugin to retrieve.
+	 * @returns The plugin if found, or `undefined` if not loaded.
+	 */
+	get(name: string): LibreReaderPlugin | undefined {
+		return this.#plugins.get(name);
+	}
+
+	/**
+	 * Loads a LibreReader plugin.
+	 * @param plugin The plugin to load.
+	 * @throws Error if attempting to load in a non-browser environment or if a plugin with the same name is already loaded.
+	 */
+	load(plugin: LibreReaderPlugin) {
 		if (typeof window === 'undefined') {
 			throw new Error(
 				'LibreReader plugins can only be used in browser environments. Make sure your components are mounted before registering any plugins.',
 			);
 		}
 
-		if (this.#plugins.some((p) => p.name === plugin.name)) {
-			throw new Error(`Plugin ${plugin.name} is already registered.`);
+		if (this.#plugins.has(plugin.name)) {
+			throw new Error(`Plugin ${plugin.name} is already loaded.`);
 		}
 
 		const teardownFn = plugin.setup(this.#reader);
 		if (teardownFn) {
-			this.#trackedPlugins.push({ plugin, teardownFn });
+			this.#teardownFns.set(plugin.name, teardownFn);
 		}
 
-		this.#plugins.push(plugin);
+		this.#plugins.set(plugin.name, plugin);
 	}
 
-	unregister(name: string) {
-		const index = this.#plugins.findIndex((p) => p.name === name);
-		if (index !== -1) {
-			const { teardownFn } = this.#trackedPlugins[index];
-			teardownFn?.();
-
-			this.#plugins.splice(index, 1);
-			this.#trackedPlugins.splice(index, 1);
+	/**
+	 * Unloads a LibreReader plugin by its name.
+	 * @param name The name of the plugin to unload.
+	 */
+	unload(name: string) {
+		const teardownFn = this.#teardownFns.get(name);
+		if (teardownFn) {
+			teardownFn();
+			this.#teardownFns.delete(name);
 		}
+
+		this.#plugins.delete(name);
 	}
 
+	/**
+	 * Disposes all loaded plugins, invoking their teardown functions if available.
+	 */
 	dispose() {
-		for (const { teardownFn } of this.#trackedPlugins) {
-			teardownFn?.();
+		for (const pluginName of this.#plugins.keys()) {
+			this.unload(pluginName);
 		}
 	}
-}
-
-export function definePlugin<T>(
-	name: string,
-	setupFn: LibreReaderPluginSetupFn<T>,
-): (config?: T) => LibreReaderPlugin<T> {
-	return (config) => ({
-		name,
-		setup: (reader) => setupFn(reader, config),
-	});
 }

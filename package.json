@@ -10,7 +10,8 @@
 		"stub": "bun --filter './packages/*' stub",
 		"docs": "bun run --cwd docs dev",
 		"play": "bun run stub && bun run --cwd playground dev",
-		"test": "bun test .",
+		"test": "vitest .",
+		"test:ui": "vitest --ui .",
 		"test:watch": "bun test --watch .",
 		"test:coverage": "bun test --coverage .",
 		"test:e2e": "turbo run test:e2e",
@@ -36,7 +37,9 @@
 		"taze": "^0.13.8",
 		"turbo": "^2.0.4",
 		"typescript": "^5.4.5",
-		"unbuild": "^3.0.0-rc.2"
+		"unbuild": "^3.0.0-rc.2",
+		"vitest": "^1.6.0",
+		"@vitest/ui": "^1.6.0"
 	},
 	"packageManager": "bun@1.1.15",
 	"trustedDependencies": ["@biomejs/biome", "@swc/core", "es5-ext", "esbuild", "lefthook"]

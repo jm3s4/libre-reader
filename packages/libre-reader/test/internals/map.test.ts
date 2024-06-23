@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'bun:test';
-import { map as mapUtils } from '../../src/utils/map.ts';
+import { describe, expect, it } from 'vitest';
+import { insertAfter, insertBefore } from '../../src';
 
 describe('map', () => {
 	describe('insertBefore', () => {
@@ -9,7 +9,7 @@ describe('map', () => {
 				['b', 2],
 				['c', 3],
 			]);
-			const result = mapUtils.insertBefore(map, { beforeKey: 'b', entryKey: 'x', entry: 99 });
+			const result = insertBefore(map, { beforeKey: 'b', entryKey: 'x', entry: 99 });
 			expect(Array.from(result.entries())).toEqual([
 				['a', 1],
 				['x', 99],
@@ -24,7 +24,7 @@ describe('map', () => {
 				['b', 2],
 				['c', 3],
 			]);
-			const result = mapUtils.insertBefore(map, { beforeKey: 'b', entryKey: 'b', entry: 99 });
+			const result = insertBefore(map, { beforeKey: 'b', entryKey: 'b', entry: 99 });
 			expect(Array.from(result.entries())).toEqual([
 				['a', 1],
 				['b', 99],
@@ -37,7 +37,7 @@ describe('map', () => {
 				['a', 1],
 				['b', 2],
 			]);
-			const result = mapUtils.insertBefore(map, { beforeKey: 'z', entryKey: 'x', entry: 99 });
+			const result = insertBefore(map, { beforeKey: 'z', entryKey: 'x', entry: 99 });
 			expect(Array.from(result.entries())).toEqual([
 				['a', 1],
 				['b', 2],
@@ -51,7 +51,7 @@ describe('map', () => {
 				['b', 2],
 				['c', 3],
 			]);
-			const result = mapUtils.insertBefore(map, { beforeKey: 'a', entryKey: 'x', entry: 99 });
+			const result = insertBefore(map, { beforeKey: 'a', entryKey: 'x', entry: 99 });
 			expect(Array.from(result.entries())).toEqual([
 				['x', 99],
 				['a', 1],
@@ -66,7 +66,7 @@ describe('map', () => {
 				['b', 2],
 				['c', 3],
 			]);
-			const result = mapUtils.insertBefore(map, { beforeKey: 'c', entryKey: 'x', entry: 99 });
+			const result = insertBefore(map, { beforeKey: 'c', entryKey: 'x', entry: 99 });
 			expect(Array.from(result.entries())).toEqual([
 				['a', 1],
 				['b', 2],
@@ -77,7 +77,7 @@ describe('map', () => {
 
 		it('should handle inserting into an empty map', () => {
 			const map = new Map();
-			const result = mapUtils.insertBefore(map, { beforeKey: 'a', entryKey: 'x', entry: 99 });
+			const result = insertBefore(map, { beforeKey: 'a', entryKey: 'x', entry: 99 });
 			expect(Array.from(result.entries())).toEqual([['x', 99]]);
 		});
 	});
@@ -89,7 +89,7 @@ describe('map', () => {
 				['b', 2],
 				['c', 3],
 			]);
-			const result = mapUtils.insertAfter(map, { afterKey: 'b', entryKey: 'x', entry: 99 });
+			const result = insertAfter(map, { afterKey: 'b', entryKey: 'x', entry: 99 });
 			expect(Array.from(result.entries())).toEqual([
 				['a', 1],
 				['b', 2],
@@ -104,7 +104,7 @@ describe('map', () => {
 				['b', 2],
 				['c', 3],
 			]);
-			const result = mapUtils.insertAfter(map, { afterKey: 'b', entryKey: 'b', entry: 99 });
+			const result = insertAfter(map, { afterKey: 'b', entryKey: 'b', entry: 99 });
 			expect(Array.from(result.entries())).toEqual([
 				['a', 1],
 				['b', 99],
@@ -117,7 +117,7 @@ describe('map', () => {
 				['a', 1],
 				['b', 2],
 			]);
-			const result = mapUtils.insertAfter(map, { afterKey: 'z', entryKey: 'x', entry: 99 });
+			const result = insertAfter(map, { afterKey: 'z', entryKey: 'x', entry: 99 });
 			expect(Array.from(result.entries())).toEqual([
 				['a', 1],
 				['b', 2],
@@ -131,7 +131,7 @@ describe('map', () => {
 				['b', 2],
 				['c', 3],
 			]);
-			const result = mapUtils.insertAfter(map, { afterKey: 'a', entryKey: 'x', entry: 99 });
+			const result = insertAfter(map, { afterKey: 'a', entryKey: 'x', entry: 99 });
 			expect(Array.from(result.entries())).toEqual([
 				['a', 1],
 				['x', 99],
@@ -146,7 +146,7 @@ describe('map', () => {
 				['b', 2],
 				['c', 3],
 			]);
-			const result = mapUtils.insertAfter(map, { afterKey: 'c', entryKey: 'x', entry: 99 });
+			const result = insertAfter(map, { afterKey: 'c', entryKey: 'x', entry: 99 });
 			expect(Array.from(result.entries())).toEqual([
 				['a', 1],
 				['b', 2],
@@ -157,7 +157,7 @@ describe('map', () => {
 
 		it('should handle inserting into an empty map', () => {
 			const map = new Map();
-			const result = mapUtils.insertBefore(map, { beforeKey: 'a', entryKey: 'x', entry: 99 });
+			const result = insertBefore(map, { beforeKey: 'a', entryKey: 'x', entry: 99 });
 			expect(Array.from(result.entries())).toEqual([['x', 99]]);
 		});
 	});

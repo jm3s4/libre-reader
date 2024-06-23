@@ -16,4 +16,5 @@ export default defineBuildConfig({
 			outDir: './dist/utils',
 		},
 	],
+	externals: ['hotkeys-js'],
 });

@@ -5,12 +5,12 @@ import { Parser } from '../src/index.ts';
 describe('ParserTxt', () => {
 	it('should return an empty array when the text is empty', () => {
 		const parser = new Parser('');
-		expect(parser.getNodes()).toEqual([]);
+		expect(parser.getNode()).toEqual([]);
 	});
 
 	it('should return an array of TextNodes when the text is not empty', () => {
 		const parser = new Parser('Hello World');
-		const textNodes = parser.getNodes();
+		const textNodes = parser.getNode();
 
 		for (const node of textNodes) {
 			expect(typeof node.id).toBe('string');
@@ -22,7 +22,7 @@ describe('ParserTxt', () => {
 
 	it('should ignore extra spaces between words', () => {
 		const parser = new Parser('Hello   World');
-		const textNodes = parser.getNodes();
+		const textNodes = parser.getNode();
 
 		for (const node of textNodes) {
 			expect(typeof node.id).toBe('string');
@@ -34,7 +34,7 @@ describe('ParserTxt', () => {
 
 	it('should separate punctuation from words', () => {
 		const parser = new Parser('Hello, World!');
-		const textNodes = parser.getNodes();
+		const textNodes = parser.getNode();
 
 		for (const node of textNodes) {
 			expect(typeof node.id).toBe('string');
@@ -46,7 +46,7 @@ describe('ParserTxt', () => {
 
 	it('should handle newline characters correctly', () => {
 		const parser = new Parser('Hello\nWorld');
-		const textNodes = parser.getNodes();
+		const textNodes = parser.getNode();
 
 		for (const node of textNodes) {
 			expect(typeof node.id).toBe('string');
@@ -58,7 +58,7 @@ describe('ParserTxt', () => {
 
 	it('should return unique ids for each TextNode', () => {
 		const parser = new Parser('Hello World');
-		const textNodes = parser.getNodes();
+		const textNodes = parser.getNode();
 
 		const ids = textNodes.map((node) => node.id);
 		const uniqueIds = [...new Set(ids)];
@@ -73,7 +73,7 @@ describe('ParserTxt', () => {
 		const book = 'Loremipsumedolorsit '.repeat(expectedWordCount);
 
 		const parser = new Parser(book);
-		const textNodes = parser.getNodes();
+		const textNodes = parser.getNode();
 
 		expect(textNodes.length).toBe(expectedWordCount);
 

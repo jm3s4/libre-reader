@@ -7,7 +7,7 @@ export class Parser implements LibreReaderParser {
 		this.#text = text;
 	}
 
-	*getNodes(): Iterable<LibreReaderParsedNode> {
+	*getNode(): Iterable<LibreReaderParsedNode> {
 		const words: string[] = this.#text.match(/\S+/g) || [];
 
 		for (const [_, word] of words.entries()) {
