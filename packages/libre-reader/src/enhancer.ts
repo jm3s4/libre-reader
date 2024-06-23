@@ -1,9 +1,9 @@
-import type { ControlsEnhancer } from './enhancers/withControls.ts';
-import type { DisplayActionsEnhancer } from './enhancers/withDisplayActions.ts';
-import type { DisplayMutationsEnhancer } from './enhancers/withDisplayMutations.ts';
-import type { KeyboardShortcutsEnhancer } from './enhancers/withKeyboardShortcuts.ts';
-import type { ParametersEnhancer } from './enhancers/withParameters.ts';
-import type { TimerMutationsEnhancer } from './enhancers/withTimerMutations.ts';
+import type { ControlsEnhancer } from './enhancers/controls.ts';
+import type { DisplayActionsEnhancer } from './enhancers/display-actions.ts';
+import type { DisplayMutationsEnhancer } from './enhancers/display-mutations.ts';
+import type { KeyboardShortcutsEnhancer } from './enhancers/keyboard-shortcuts.ts';
+import type { ParametersEnhancer } from './enhancers/parameters.ts';
+import type { TimerMutationsEnhancer } from './enhancers/timer-mutations.ts';
 import type { LibreReader } from './index.ts';
 
 export type LibreReaderEnhancerAPI = {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { insertAfter, insertBefore } from '../../src';
+import { insertAfter, insertBefore } from '../../src/internals/map';
 
 describe('map', () => {
 	describe('insertBefore', () => {

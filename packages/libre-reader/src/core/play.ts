@@ -1,7 +1,7 @@
 import type { LibreReaderNode } from '../node.ts';
 import type { LibreReader } from '../reader.ts';
 import { type LibreReaderTimer, defaultLibreReaderTimer } from '../timer.ts';
-import { defineGoNextFunction } from './goNext.ts';
+import { defineGoNextFunction } from './go-next.ts';
 
 export type PlayHooks = {
 	/**
@@ -35,12 +35,9 @@ export const definePlayFunction = (reader: LibreReader) => {
 	 * @return Indicates whether the reader has finished playing
 	 */
 	async function playNext(timer: LibreReaderTimer): Promise<LibreReaderNode | undefined> {
-		const { ctx } = reader;
+		const { ctx, wpm, wpc, lastNode } = reader;
 
-		await timer({
-			wpm: ctx.wpm,
-			wpc: ctx.wpc,
-		});
+		await timer({ wpm, wpc });
 
 		if (!ctx.state.isPlaying) {
 			return;
@@ -48,7 +45,7 @@ export const definePlayFunction = (reader: LibreReader) => {
 
 		const next = goNext();
 
-		if (next?.id === ctx.lastNode?.id) {
+		if (next?.id === lastNode?.id) {
 			ctx.update((state) => ({
 				...state,
 				isFinished: true,

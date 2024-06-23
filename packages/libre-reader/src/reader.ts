@@ -1,8 +1,9 @@
+import { DEFAULT_WPC, DEFAULT_WPM, WPC_ID, WPM_ID } from './constants';
 import { LibreReaderContext } from './context';
-import { defineGoBackFunction } from './core/goBack';
-import { defineGoNextFunction } from './core/goNext';
-import { defineGoToEndFunction } from './core/goToEnd';
-import { defineGoToStartFunction } from './core/goToStart';
+import { defineGoBackFunction } from './core/go-back';
+import { defineGoNextFunction } from './core/go-next';
+import { defineGoToEndFunction } from './core/go-to-end';
+import { defineGoToStartFunction } from './core/go-to-start';
 import { definePauseFunction } from './core/pause';
 import { definePlayFunction } from './core/play';
 import type { LibreReaderEnhancer, LibreReaderEnhancerAPI } from './enhancer';
@@ -54,6 +55,69 @@ export class LibreReader {
 		return this.#context;
 	}
 
+	/**
+	 * Gets the current words per minute (WPM) setting.
+	 * This value is retrieved from the 'essentials' plugin, or the default value (`DEFAULT_WPM`) if not found.
+	 * Can be overridden by other plugins.
+	 */
+	get wpm() {
+		const parameter = this.api.parameters?.getParameter(WPM_ID)?.value;
+		if (typeof parameter === 'number') {
+			return parameter;
+		}
+		if (typeof parameter === 'object' && Array.isArray(parameter) && typeof parameter[0] === 'number') {
+			return parameter[0];
+		}
+
+		return DEFAULT_WPM;
+	}
+
+	/**
+	 * Gets the current words per cycle (WPC) setting.
+	 * This value is retrieved from the 'essentials' plugin, or the default value (`DEFAULT_WPC`) if not found.
+	 * Can be overridden by other plugins.
+	 */
+	get wpc() {
+		const parameter = this.api.parameters?.getParameter(WPC_ID)?.value;
+		if (typeof parameter === 'number') {
+			return parameter;
+		}
+		if (typeof parameter === 'object' && Array.isArray(parameter) && typeof parameter[0] === 'number') {
+			return parameter[0];
+		}
+
+		return DEFAULT_WPC;
+	}
+
+	/** Gets the `LibreReaderNode` at the current checkpoint. */
+	get currentNode() {
+		return this.ctx.state.nodesList.get(this.ctx.state.checkpoint);
+	}
+
+	/** Gets the first `LibreReaderNode` in the document. */
+	get firstNode() {
+		return this.ctx.state.nodesList.get(0);
+	}
+
+	/** Gets the last `LibreReaderNode` in the document. */
+	get lastNode() {
+		return this.ctx.state.nodesList.get(this.ctx.state.nodesList.size - 1);
+	}
+
+	/**
+	 * Gets the current value to display, consisting of the concatenated values of the next `wpc` nodes.
+	 */
+	get currentValue() {
+		let value = '';
+		for (let i = 0; i < this.wpc; i++) {
+			const node = this.ctx.state.nodesList.get(this.ctx.state.checkpoint + i);
+			if (node) {
+				value += `${node.value} `;
+			}
+		}
+		return value.trim();
+	}
+
 	play: ReturnType<typeof definePlayFunction>;
 	pause: ReturnType<typeof definePauseFunction>;
 	goToStart: ReturnType<typeof defineGoToStartFunction>;
@@ -94,7 +158,7 @@ export class LibreReader {
 		for (const node of nodes ?? []) {
 			this.ctx.state.nodesList.set(node.id, node);
 
-			if (!this.ctx.state.hasLoadedFirstNodes && this.ctx.state.nodesList.size % this.#context.wpc === 0) {
+			if (!this.ctx.state.hasLoadedFirstNodes && this.ctx.state.nodesList.size % this.wpc === 0) {
 				this.ctx.update((state) => ({ ...state, hasLoadedFirstNodes: true }));
 			}
 		}
@@ -137,7 +201,7 @@ export class LibreReader {
 
 			nodeId++;
 
-			if (!this.ctx.state.hasLoadedFirstNodes && this.ctx.state.nodesList.size % this.#context.wpc === 0) {
+			if (!this.ctx.state.hasLoadedFirstNodes && this.ctx.state.nodesList.size % this.wpc === 0) {
 				this.ctx.update((state) => ({ ...state, hasLoadedFirstNodes: true }));
 			}
 		}

@@ -6,7 +6,7 @@ export const defineGoNextFunction = (reader: LibreReader) => {
 	 * Moves the reader checkpoint forward by the configured number of words per cycle.
 	 */
 	return (): LibreReaderNode | undefined => {
-		const { ctx } = reader;
+		const { ctx, wpc } = reader;
 
 		if (ctx.state.nodesList.size === 0) {
 			return;
@@ -14,7 +14,7 @@ export const defineGoNextFunction = (reader: LibreReader) => {
 
 		ctx.update((state) => ({
 			...state,
-			checkpoint: Math.min(ctx.state.checkpoint + ctx.wpc, ctx.state.nodesList.size - 1),
+			checkpoint: Math.min(ctx.state.checkpoint + wpc, ctx.state.nodesList.size - 1),
 		}));
 
 		return ctx.state.nodesList.get(ctx.state.checkpoint);

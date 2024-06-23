@@ -2,7 +2,7 @@ import hotkeys from 'hotkeys-js';
 import type { LibreReaderEnhancer } from '../enhancer.ts';
 import type { LibreReader } from '../index.ts';
 
-export type Shortcut = {
+export type KeyboardShortcut = {
 	key: string;
 	name: string;
 	runFn: (reader: LibreReader) => void;
@@ -18,17 +18,17 @@ const normalizeKey = (key: string) =>
 
 export class KeyboardShortcutsEnhancer {
 	#reader: LibreReader;
-	#shortcuts = new Map<string, Shortcut>();
+	#keyboardShortcuts = new Map<string, KeyboardShortcut>();
 
-	get shortcuts() {
-		return Array.from(this.#shortcuts.values());
+	get keyboardShortcuts() {
+		return Array.from(this.#keyboardShortcuts.values());
 	}
 
 	constructor(reader: LibreReader) {
 		this.#reader = reader;
 	}
 
-	addShortcut(shortcut: Shortcut, options?: { overwrite?: boolean }) {
+	bindShortcut(shortcut: KeyboardShortcut, options?: { overwrite?: boolean }) {
 		if (!shortcut.key) {
 			console.warn('Cannot add a keyboard shortcut without a key.');
 			return;
@@ -46,9 +46,9 @@ export class KeyboardShortcutsEnhancer {
 
 		if (this.isShortcutBound(shortcut.key)) {
 			if (options?.overwrite) {
-				this.removeShortcut(shortcut.key);
+				this.unbindShortcut(shortcut.key);
 			} else {
-				const { name } = this.#shortcuts.get(normalizedKey) ?? {};
+				const { name } = this.#keyboardShortcuts.get(normalizedKey) ?? {};
 				console.warn(
 					`The keyboard shortcut "${shortcut.key}" is already bound to "${name}". The new shortcut for "${shortcut.name}" will be ignored by default. Use a different key or set the option "overwrite: true" to overwrite the existing shortcut.`,
 				);
@@ -62,17 +62,17 @@ export class KeyboardShortcutsEnhancer {
 			shortcut.runFn(this.#reader);
 		});
 
-		this.#shortcuts.set(normalizedKey, shortcut);
+		this.#keyboardShortcuts.set(normalizedKey, shortcut);
 	}
 
-	removeShortcut(key: string) {
+	unbindShortcut(key: string) {
 		const normalizedKey = normalizeKey(key);
 		hotkeys.unbind(normalizedKey);
-		this.#shortcuts.delete(normalizedKey);
+		this.#keyboardShortcuts.delete(normalizedKey);
 	}
 
 	isShortcutBound(key: string) {
-		return this.#shortcuts.has(normalizeKey(key));
+		return this.#keyboardShortcuts.has(normalizeKey(key));
 	}
 }
 

@@ -2,16 +2,18 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
 	DEFAULT_WPC,
 	DEFAULT_WPM,
+	type LibreReader,
 	type LibreReaderNode,
-	type Parameter,
 	WPC_ID,
 	WPM_ID,
 	createReader,
 } from '../../src';
+import { type Parameter, withParameters } from '../../src/enhancers/parameters';
 import { mockLibreReaderTimer } from '../mocks/timer';
 
 describe('play', () => {
 	let nodes: LibreReaderNode[];
+	let reader: LibreReader;
 
 	beforeEach(() => {
 		nodes = [
@@ -25,11 +27,11 @@ describe('play', () => {
 			{ id: 7, kind: 'text', value: 'lazy' },
 			{ id: 8, kind: 'text', value: 'dog.' },
 		];
+
+		reader = createReader({ nodes, enhancers: [withParameters()] });
 	});
 
 	it('should set `isPlaying` to `true` at the start', async () => {
-		const reader = createReader({ nodes });
-
 		await reader.play({
 			timer: mockLibreReaderTimer,
 			onPlayIteration: (node) => {
@@ -39,8 +41,6 @@ describe('play', () => {
 	});
 
 	it('should set `isPlaying` to `false` at the start and set `isFinished` to true at end', async () => {
-		const reader = createReader({ nodes });
-
 		reader.ctx.update((state) => ({ ...state, isPlaying: true }));
 
 		await reader.play({
@@ -58,8 +58,6 @@ describe('play', () => {
 	});
 
 	it('should exit if the reader is already playing', () => {
-		const reader = createReader({ nodes });
-
 		reader.ctx.update((state) => ({ ...state, isPlaying: true }));
 
 		const playPromise = reader.play({
@@ -71,14 +69,12 @@ describe('play', () => {
 	});
 
 	it('should traverse all nodes in the correct order', async () => {
-		const reader = createReader({ nodes });
-
 		const traversedNodes: LibreReaderNode[] = [];
 
 		await reader.play({
 			timer: mockLibreReaderTimer,
 			onPlayStart: () => {
-				reader.ctx.firstNode && traversedNodes.push(reader.ctx.firstNode);
+				reader.firstNode && traversedNodes.push(reader.firstNode);
 			},
 			onPlayIteration: (node) => {
 				traversedNodes.push(node);
@@ -114,8 +110,6 @@ describe('play', () => {
 	});
 
 	it('should stop playing if `isPlaying` becomes false abruptly during the loop', async () => {
-		const reader = createReader({ nodes });
-
 		await reader.play({
 			timer: mockLibreReaderTimer,
 			onPlayIteration: (node) => {
@@ -127,13 +121,11 @@ describe('play', () => {
 
 		expect(reader.ctx.state.isPlaying).toBe(false);
 		expect(reader.ctx.state.checkpoint).toBe(4);
-		expect(reader.ctx.currentNode).toBe(nodes[4]);
-		expect(reader.ctx.lastNode).not.toBe(reader.ctx.currentNode);
+		expect(reader.currentNode).toBe(nodes[4]);
+		expect(reader.lastNode).not.toBe(reader.currentNode);
 	});
 
 	it('should start playing from a non-zero checkpoint', async () => {
-		const reader = createReader({ nodes });
-
 		const traversedNodes: LibreReaderNode[] = [];
 
 		await reader.play({
@@ -157,8 +149,6 @@ describe('play', () => {
 	});
 
 	it('should pause, resume, and continue playing from the checkpoint', async () => {
-		const reader = createReader({ nodes });
-
 		const traversedNodes: LibreReaderNode[] = [];
 
 		await reader.play({
@@ -208,8 +198,7 @@ describe('play', () => {
 		});
 
 		it('should adjust play speed based on WPM parameter', async () => {
-			const reader = createReader({ nodes });
-			reader.ctx.providers.parameters.addParameter(wpmParameter);
+			reader.api.parameters?.addParameter(wpmParameter);
 
 			const timerSpy = vi.fn(mockLibreReaderTimer);
 
@@ -218,15 +207,14 @@ describe('play', () => {
 			expect(timerSpy).toHaveBeenCalledWith(expect.objectContaining({ wpm: DEFAULT_WPM }));
 
 			// Test with 600 WPM
-			reader.ctx.providers.parameters.updateParameter(WPM_ID, { value: 600 });
+			reader.api.parameters?.updateParameter(WPM_ID, { value: 600 });
 			timerSpy.mockClear();
 			await reader.play({ timer: timerSpy });
 			expect(timerSpy).toHaveBeenCalledWith(expect.objectContaining({ wpm: 600 }));
 		});
 
 		it('should adjust cycle behavior based on WPC parameter', async () => {
-			const reader = createReader({ nodes });
-			reader.ctx.providers.parameters.addParameter(wpcParameter);
+			reader.api.parameters?.addParameter(wpcParameter);
 
 			const timerSpy = vi.fn(mockLibreReaderTimer);
 			const onPlayIterationSpy = vi.fn();
@@ -237,7 +225,7 @@ describe('play', () => {
 			expect(onPlayIterationSpy).toHaveBeenCalledTimes(nodes.length - 1);
 
 			// Test with 2 WPC
-			reader.ctx.providers.parameters.updateParameter(WPC_ID, { value: 2 });
+			reader.api.parameters?.updateParameter(WPC_ID, { value: 2 });
 			timerSpy.mockClear();
 			onPlayIterationSpy.mockClear();
 			await reader.play({ timer: timerSpy, onPlayIteration: onPlayIterationSpy });
@@ -246,15 +234,14 @@ describe('play', () => {
 		});
 
 		it('should handle WPC larger than the number of nodes', async () => {
-			const reader = createReader({ nodes });
-			reader.ctx.providers.parameters.addParameter(wpcParameter);
+			reader.api.parameters?.addParameter(wpcParameter);
 
 			const timerSpy = vi.fn(mockLibreReaderTimer);
 			const onPlayIterationSpy = vi.fn();
 			const onPlayEndSpy = vi.fn();
 
 			// Set WPC larger than the number of nodes
-			reader.ctx.providers.parameters.updateParameter(WPC_ID, { value: nodes.length + 1 });
+			reader.api.parameters?.updateParameter(WPC_ID, { value: nodes.length + 1 });
 
 			await reader.play({
 				timer: timerSpy,
@@ -268,17 +255,16 @@ describe('play', () => {
 		});
 
 		it('should adjust both WPM and WPC simultaneously', async () => {
-			const reader = createReader({ nodes });
-			reader.ctx.providers.parameters.addParameter(wpmParameter);
-			reader.ctx.providers.parameters.addParameter(wpcParameter);
+			reader.api.parameters?.addParameter(wpmParameter);
+			reader.api.parameters?.addParameter(wpcParameter);
 
 			const timerSpy = vi.fn(mockLibreReaderTimer);
 
 			// Test with custom WPM and WPC
 			const customWPM = 450;
 			const customWPC = 3;
-			reader.ctx.providers.parameters.updateParameter(WPM_ID, { value: customWPM });
-			reader.ctx.providers.parameters.updateParameter(WPC_ID, { value: customWPC });
+			reader.api.parameters?.updateParameter(WPM_ID, { value: customWPM });
+			reader.api.parameters?.updateParameter(WPC_ID, { value: customWPC });
 
 			await reader.play({ timer: timerSpy });
 

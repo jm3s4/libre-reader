@@ -1,16 +1,5 @@
 import consola from 'consola';
-import {
-	type Action,
-	type Control,
-	DEFAULT_WPC,
-	DEFAULT_WPM,
-	type LibreReader,
-	type Parameter,
-	type Shortcut,
-	WPC_ID,
-	WPM_ID,
-	definePlugin,
-} from 'libre-reader';
+import { DEFAULT_WPC, DEFAULT_WPM, type LibreReader, WPC_ID, WPM_ID, definePlugin } from 'libre-reader';
 
 const DEFAULT_PARAMETERS: Parameter[] = [
 	{
@@ -164,28 +153,21 @@ export default definePlugin('essentials', (reader) => {
 		return;
 	}
 
-	const {
-		parameters: providerParameters,
-		shortcuts: providerShortcuts,
-		actions: providerActions,
-		controls: providerControls,
-	} = reader.providers;
-
 	for (const parameter of DEFAULT_PARAMETERS) {
-		providerParameters.addParameter(parameter);
+		reader.api.parameters?.addParameter(parameter);
 	}
 
 	for (const shortcut of DEFAULT_KEYBOARD_SHORTCUTS) {
-		providerShortcuts.addShortcut(shortcut);
+		reader.api.keyboardShortcuts?.bindShortcut(shortcut);
 	}
 
 	for (const action of DEFAULT_ACTIONS) {
-		providerActions.addAction(action);
-		providerActions.updateOptions({ topActionsAlignment: 'right' });
+		reader.api.displayActions?.addAction(action);
+		reader.api.displayActions?.updateOptions({ topActionsAlignment: 'right' });
 	}
 
 	for (const control of DEFAULT_MEDIA_CONTROLS) {
-		providerControls.addControl(control);
+		reader.api.controls?.addControl(control);
 	}
 
 	function handleMouseWheel(event: WheelEvent) {
