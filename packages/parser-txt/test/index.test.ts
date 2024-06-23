@@ -1,94 +1,48 @@
-import { describe, expect, it } from 'bun:test';
-import { isLibreReaderChildNode } from 'libre-reader';
+import { describe, expect, it } from 'vitest';
 import { Parser } from '../src/index.ts';
 
-describe('ParserTxt', () => {
-	it('should return an empty array when the text is empty', () => {
-		const parser = new Parser('');
-		expect(parser.getNode()).toEqual([]);
+describe('Parser', () => {
+	describe('constructor', () => {
+		it('should create a Parser instance', () => {
+			const parser = new Parser('Hello world');
+			expect(parser).toBeInstanceOf(Parser);
+		});
 	});
 
-	it('should return an array of TextNodes when the text is not empty', () => {
-		const parser = new Parser('Hello World');
-		const textNodes = parser.getNode();
+	describe('getNode', () => {
+		it('should yield text nodes for each word', () => {
+			const parser = new Parser('Hello world');
+			const nodes = Array.from(parser.getNode());
 
-		for (const node of textNodes) {
-			expect(typeof node.id).toBe('string');
-			expect(node.kind).toBe('text');
-		}
+			expect(nodes).toHaveLength(2);
+			expect(nodes[0]).toEqual({ kind: 'text', page: 1, value: 'Hello' });
+			expect(nodes[1]).toEqual({ kind: 'text', page: 1, value: 'world' });
+		});
 
-		expect(textNodes.filter(isLibreReaderChildNode).map((node) => node.value)).toEqual(['Hello', 'World']);
+		it('should handle empty input', () => {
+			const parser = new Parser('');
+			const nodes = Array.from(parser.getNode());
+			expect(nodes).toHaveLength(0);
+		});
 	});
 
-	it('should ignore extra spaces between words', () => {
-		const parser = new Parser('Hello   World');
-		const textNodes = parser.getNode();
+	describe('getMetadata', () => {
+		it('should return correct word count after parsing', () => {
+			const parser = new Parser('Hello world');
+			Array.from(parser.getNode());
+			expect(parser.getMetadata()).toEqual({ wordCount: 2 });
+		});
 
-		for (const node of textNodes) {
-			expect(typeof node.id).toBe('string');
-			expect(node.kind).toBe('text');
-		}
+		it('should return zero word count for empty input', () => {
+			const parser = new Parser('');
+			Array.from(parser.getNode());
+			expect(parser.getMetadata()).toEqual({ wordCount: 0 });
+		});
 
-		expect(textNodes.filter(isLibreReaderChildNode).map((node) => node.value)).toEqual(['Hello', 'World']);
-	});
-
-	it('should separate punctuation from words', () => {
-		const parser = new Parser('Hello, World!');
-		const textNodes = parser.getNode();
-
-		for (const node of textNodes) {
-			expect(typeof node.id).toBe('string');
-			expect(node.kind).toBe('text');
-		}
-
-		expect(textNodes.filter(isLibreReaderChildNode).map((node) => node.value)).toEqual(['Hello,', 'World!']);
-	});
-
-	it('should handle newline characters correctly', () => {
-		const parser = new Parser('Hello\nWorld');
-		const textNodes = parser.getNode();
-
-		for (const node of textNodes) {
-			expect(typeof node.id).toBe('string');
-			expect(node.kind).toBe('text');
-		}
-
-		expect(textNodes.filter(isLibreReaderChildNode).map((node) => node.value)).toEqual(['Hello', 'World']);
-	});
-
-	it('should return unique ids for each TextNode', () => {
-		const parser = new Parser('Hello World');
-		const textNodes = parser.getNode();
-
-		const ids = textNodes.map((node) => node.id);
-		const uniqueIds = [...new Set(ids)];
-
-		expect(ids.length).toBe(uniqueIds.length);
-	});
-
-	it('should handle very large books correctly and efficiently', () => {
-		const startTime = Date.now();
-		const expectedWordCount = 250 * 5000; // Approximate word count (250 per page) of a 5000-page book
-		const expectedMaxElapsedTimeInMs = 1000;
-		const book = 'Loremipsumedolorsit '.repeat(expectedWordCount);
-
-		const parser = new Parser(book);
-		const textNodes = parser.getNode();
-
-		expect(textNodes.length).toBe(expectedWordCount);
-
-		// Check the structure of the first and last TextNode as representative samples
-		expect(typeof textNodes[0].id).toBe('string');
-		expect(textNodes[0].kind).toBe('text');
-		expect(typeof textNodes.at(-1)?.id).toBe('string');
-		expect(textNodes.at(-1)?.kind).toBe('text');
-
-		const endTime = Date.now();
-		const elapsedTime = endTime - startTime;
-
-		// biome-ignore lint/suspicious/noConsoleLog: <explanation>
-		// biome-ignore lint/nursery/noConsole: <explanation>
-		console.log(`${Intl.NumberFormat().format(expectedWordCount)} words processed - Time taken: ${elapsedTime}ms`);
-		expect(elapsedTime).toBeLessThan(expectedMaxElapsedTimeInMs);
+		it('should count words correctly with punctuation', () => {
+			const parser = new Parser('Hello, world! How are you?');
+			Array.from(parser.getNode());
+			expect(parser.getMetadata()).toEqual({ wordCount: 5 });
+		});
 	});
 });

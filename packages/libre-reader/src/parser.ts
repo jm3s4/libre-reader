@@ -20,7 +20,7 @@ export type LibreReaderParserResultMetadata = {
 	/** A brief description of the book or document. */
 	description?: string;
 	/** Information about the publisher. */
-	publisher: {
+	publisher?: {
 		/** The name of the publisher. */
 		name?: string;
 		/** The publication date. */
@@ -31,7 +31,7 @@ export type LibreReaderParserResultMetadata = {
 	/** The total number of pages in the book. */
 	pageCount?: number;
 	/** The total number of words in the book. */
-	wordsCount?: number;
+	wordCount?: number;
 	/** The primary language of the book or document. */
 	language?: string;
 	/** Categories or genres associated with the book. */
@@ -51,9 +51,9 @@ export interface LibreReaderParser {
 	 */
 	getNode(): Iterable<LibreReaderParsedNode> | AsyncIterable<LibreReaderParsedNode>;
 
-	// /**
-	//  * Extracts metadata (if available) from the document being parsed.
-	//  * @returns An object containing metadata (`LibreReaderParserResultMetadata`) or `undefined` if no metadata is found.
-	//  */
-	// getMetadata(): LibreReaderParserResultMetadata | undefined;
+	/**
+	 * Extracts metadata (if available) from the document being parsed.
+	 * @returns An object containing metadata (`LibreReaderParserResultMetadata`) or `undefined` if no metadata is found.
+	 */
+	getMetadata(): LibreReaderParserResultMetadata | undefined | Promise<LibreReaderParserResultMetadata | undefined>;
 }
