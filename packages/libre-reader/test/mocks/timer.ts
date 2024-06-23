@@ -1,4 +1,4 @@
-import type { LibreReaderTimer } from '../../src/timer';
+import type { LibreReaderTimer } from '../../src/timer.ts';
 
 /**
  * Creates a mock implementation of the LibreReaderTimer with a base wait

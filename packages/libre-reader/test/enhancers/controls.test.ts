@@ -99,10 +99,17 @@ describe('ControlsEnhancer', () => {
 		expect(() => enhancer.addControl(control1).after(testControl1Id)).toThrowError(/already exists/gi);
 	});
 
+	it('should update a parameter', () => {
+		enhancer.addControl(control1);
+		enhancer.updateControl(testControl1Id, { text: 'Updated Control Text' });
+		expect(enhancer.getControl(testControl1Id)?.text).toBe('Updated Control Text');
+	});
+
 	it('should remove a control', () => {
 		enhancer.addControl(control1);
-		enhancer.removeControl(testControl1Id);
+		expect(enhancer.getControl(testControl1Id)).toBeDefined();
 
+		enhancer.removeControl(testControl1Id);
 		expect(enhancer.getControl(testControl1Id)).toBeUndefined();
 	});
 
@@ -261,5 +268,15 @@ describe('ControlsEnhancer', () => {
 		expect(enhancer.controlsRight).toContain(control1);
 		expect(enhancer.controlsRight).toContain(control2);
 		expect(enhancer.controlsRight.map((ctrl) => ctrl.position)).toEqual(['right', 'right']);
+	});
+
+	it('should clear all controls', () => {
+		enhancer.addControl(control1);
+		enhancer.addControl(control2);
+		enhancer.addControl(control3);
+		expect(enhancer.controls).toHaveLength(3);
+
+		enhancer.clearControls();
+		expect(enhancer.controls).toHaveLength(0);
 	});
 });

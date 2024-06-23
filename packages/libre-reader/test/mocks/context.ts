@@ -1,5 +1,5 @@
 import { type Mocked, vi } from 'vitest';
-import type { LibreReaderContext } from '../../src/context';
+import type { LibreReaderContext } from '../../src/context.ts';
 
 export const createMockContext = (): Mocked<LibreReaderContext> =>
 	({

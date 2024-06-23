@@ -107,6 +107,16 @@ export class ControlsEnhancer {
 		};
 	}
 
+	updateControl(id: string, control: Partial<Omit<Control, 'id'>>) {
+		const controlToUpdate = this.#controls.get(id);
+		if (!controlToUpdate) {
+			return;
+		}
+
+		this.#controls.set(id, { ...controlToUpdate, ...control } as Control);
+		this.#reassignMap();
+	}
+
 	removeControl(id: string) {
 		this.#controls.delete(id);
 		this.#reassignMap();

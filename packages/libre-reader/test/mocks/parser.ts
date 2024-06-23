@@ -1,5 +1,5 @@
 import { type Mocked, vi } from 'vitest';
-import type { LibreReaderParsedNode, LibreReaderParser } from '../../src';
+import type { LibreReaderParsedNode, LibreReaderParser } from '../../src/index.ts';
 
 export const createMockParser = (nodes: LibreReaderParsedNode[] = []) =>
 	({
