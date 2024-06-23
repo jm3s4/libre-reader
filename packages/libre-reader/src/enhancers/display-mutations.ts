@@ -5,6 +5,10 @@ export type DisplayMutationCallback = (text: string) => string;
 export class DisplayMutationsEnhancer {
 	#mutationCallbacks: DisplayMutationCallback[] = [];
 
+	get mutationCallbacks() {
+		return this.#mutationCallbacks;
+	}
+
 	registerMutationCallback(mutationCallback: DisplayMutationCallback) {
 		this.#mutationCallbacks.push(mutationCallback);
 	}
@@ -17,7 +21,7 @@ export class DisplayMutationsEnhancer {
 		this.#mutationCallbacks = [];
 	}
 
-	process(text: string) {
+	applyMutations(text: string) {
 		let mutatedText = text;
 
 		for (const mutationCallback of this.#mutationCallbacks) {

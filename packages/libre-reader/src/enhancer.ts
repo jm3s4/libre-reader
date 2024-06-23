@@ -1,5 +1,4 @@
 import type { ControlsEnhancer } from './enhancers/controls.ts';
-import type { DisplayActionsEnhancer } from './enhancers/display-actions.ts';
 import type { DisplayMutationsEnhancer } from './enhancers/display-mutations.ts';
 import type { KeyboardShortcutsEnhancer } from './enhancers/keyboard-shortcuts.ts';
 import type { ParametersEnhancer } from './enhancers/parameters.ts';
@@ -9,7 +8,6 @@ import type { LibreReader } from './index.ts';
 export type LibreReaderEnhancerAPI = {
 	parameters?: ParametersEnhancer;
 	controls?: ControlsEnhancer;
-	displayActions?: DisplayActionsEnhancer;
 	displayMutations?: DisplayMutationsEnhancer;
 	timerMutations?: TimerMutationsEnhancer;
 	keyboardShortcuts?: KeyboardShortcutsEnhancer;

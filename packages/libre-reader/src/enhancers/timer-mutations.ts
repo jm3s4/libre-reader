@@ -3,24 +3,28 @@ import type { LibreReaderEnhancer } from '../enhancer.ts';
 export type TimerMutationCallback = (waitTimeInMs: number) => number;
 
 export class TimerMutationsEnhancer {
-	#timerMutationCallbacks: TimerMutationCallback[] = [];
+	#mutationCallbacks: TimerMutationCallback[] = [];
 
-	registerWaitTimeMutationCallback(mutationCallback: TimerMutationCallback) {
-		this.#timerMutationCallbacks.push(mutationCallback);
+	get mutationCallbacks() {
+		return this.#mutationCallbacks;
+	}
+
+	registerMutationCallback(mutationCallback: TimerMutationCallback) {
+		this.#mutationCallbacks.push(mutationCallback);
 	}
 
 	unregisterMutationCallback(mutationCallback: TimerMutationCallback) {
-		this.#timerMutationCallbacks = this.#timerMutationCallbacks.filter((cb) => cb !== mutationCallback);
+		this.#mutationCallbacks = this.#mutationCallbacks.filter((cb) => cb !== mutationCallback);
 	}
 
 	clearMutationCallbacks() {
-		this.#timerMutationCallbacks = [];
+		this.#mutationCallbacks = [];
 	}
 
-	process(waitTimeInMs: number) {
+	applyMutations(waitTimeInMs: number) {
 		let mutatedTime = waitTimeInMs;
 
-		for (const mutationCallback of this.#timerMutationCallbacks) {
+		for (const mutationCallback of this.#mutationCallbacks) {
 			mutatedTime = mutationCallback(mutatedTime);
 		}
 

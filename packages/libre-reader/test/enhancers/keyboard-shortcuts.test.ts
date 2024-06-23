@@ -45,7 +45,6 @@ describe('KeyboardShortcutsEnhancer', () => {
 
 	it("should create a KeyboardShortcutsEnhancer instance in the reader's API when the enhancer is used", () => {
 		withKeyboardShortcuts()(reader);
-
 		expect(reader.api.keyboardShortcuts).toBeInstanceOf(KeyboardShortcutsEnhancer);
 	});
 
@@ -55,7 +54,6 @@ describe('KeyboardShortcutsEnhancer', () => {
 			name: 'Test Shortcut',
 			runFn: () => vi.fn(),
 		});
-
 		expect(enhancer.isShortcutBound('')).toBe(false);
 	});
 
@@ -65,7 +63,6 @@ describe('KeyboardShortcutsEnhancer', () => {
 			name: '',
 			runFn: () => vi.fn(),
 		});
-
 		expect(enhancer.isShortcutBound('a')).toBe(false);
 	});
 
@@ -75,13 +72,11 @@ describe('KeyboardShortcutsEnhancer', () => {
 			name: 'Test Shortcut',
 			runFn: null,
 		} as unknown as KeyboardShortcut);
-
 		expect(enhancer.isShortcutBound('a')).toBe(false);
 	});
 
 	it('should bind a keyboard shortcut', () => {
 		enhancer.bindShortcut(shortcut1);
-
 		expect(enhancer.isShortcutBound('a')).toBe(true);
 	});
 
