@@ -170,20 +170,6 @@ export default definePlugin('essentials', (reader) => {
 		reader.api.controls?.addControl(control);
 	}
 
-	function handleMouseWheel(event: WheelEvent) {
-		const delta = Math.sign(event.deltaY);
-
-		if (providerShortcuts?.options.mouse.isScrollInverted) {
-			delta > 0 ? reader.goBack() : reader.goForward();
-		} else {
-			delta > 0 ? reader.goForward() : reader.goBack();
-		}
-	}
-
-	if (providerShortcuts.options.mouse.isScrollGesturesEnabled) {
-		document.addEventListener('wheel', handleMouseWheel);
-	}
-
 	return () => {
 		for (const parameter of DEFAULT_PARAMETERS) {
 			providerParameters.removeParameter(parameter.id);
@@ -200,7 +186,5 @@ export default definePlugin('essentials', (reader) => {
 		for (const control of DEFAULT_MEDIA_CONTROLS) {
 			providerControls.removeControl(control.id);
 		}
-
-		document.removeEventListener('wheel', handleMouseWheel);
 	};
 });

@@ -1,18 +1,13 @@
 import { type Mocked, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { LibreReaderOptions, LibreReaderParser } from '../src';
-import type { LibreReaderContext } from '../src/context';
-import { LibreReader } from '../src/reader';
-import { createMockContext } from './mocks/context';
+import { type LibreReaderParser, createReader } from '../src';
 import { createMockParser } from './mocks/parser';
 
 describe('LibreReader', () => {
-	let mockContext: Mocked<LibreReaderContext>;
 	let mockParser: Mocked<LibreReaderParser>;
 
 	beforeEach(() => {
 		vi.useFakeTimers();
 
-		mockContext = createMockContext();
 		mockParser = createMockParser([
 			{ kind: 'text', value: 'Node 1' },
 			{ kind: 'text', value: 'Node 2' },
@@ -27,42 +22,33 @@ describe('LibreReader', () => {
 	});
 
 	it('should load nodes if option `nodes` is provided', () => {
-		const options: LibreReaderOptions = {
-			context: mockContext,
+		const reader = createReader({
 			nodes: [
 				{ id: 0, kind: 'text', value: 'Node 1' },
 				{ id: 1, kind: 'text', value: 'Node 2' },
 			],
-		};
+		});
 
-		const reader = new LibreReader(options);
-
-		expect(reader.ctx).toBe(mockContext);
-		expect(mockContext.state.nodesList.size).toBe(2);
+		expect(reader.ctx.state.nodesList.size).toBe(2);
 		setTimeout(() => {
-			expect(mockContext.state.hasLoadedAllNodes).toBe(true);
+			expect(reader.ctx.state.hasLoadedAllNodes).toBe(true);
 		});
 	});
 
 	it('should lazy load nodes if option `parser` is provided', async () => {
-		const options: LibreReaderOptions = {
-			context: mockContext,
-			parser: mockParser,
-		};
-
-		new LibreReader(options);
+		const reader = createReader({ parser: mockParser });
 
 		await vi.runAllTimersAsync();
 
 		expect(mockParser.getNode).toHaveBeenCalled();
-		expect(mockContext.state.nodesList.size).toBe(5);
+		expect(reader.ctx.state.nodesList.size).toBe(5);
 
-		for (const node of mockContext.state.nodesList.values()) {
+		for (const node of reader.ctx.state.nodesList.values()) {
 			expect(node.id).toBeDefined();
 		}
 
 		setTimeout(() => {
-			expect(mockContext.state.hasLoadedAllNodes).toBe(true);
+			expect(reader.ctx.state.hasLoadedAllNodes).toBe(true);
 		});
 	});
 
@@ -78,18 +64,13 @@ describe('LibreReader', () => {
 			{ kind: 'text', value: 'word' },
 		]);
 
-		const options: LibreReaderOptions = {
-			context: mockContext,
-			parser: mockParser,
-		};
-
-		new LibreReader(options);
+		const reader = createReader({ parser: mockParser });
 
 		await vi.runAllTimersAsync();
 
 		expect(mockParser.getNode).toHaveBeenCalled();
-		expect(mockContext.state.nodesList.size).toBe(6);
-		expect(mockContext.state.nodesList.get(0)?.value).toBe('partial');
-		expect(mockContext.state.nodesList.get(1)?.value).toBe('word');
+		expect(reader.ctx.state.nodesList.size).toBe(6);
+		expect(reader.ctx.state.nodesList.get(0)?.value).toBe('partial');
+		expect(reader.ctx.state.nodesList.get(1)?.value).toBe('word');
 	});
 });
