@@ -6,8 +6,8 @@ export const tokens = {
 	foreground: '#e4e7e4',
 	card: '#000000',
 	cardForeground: '#e4e7e4',
-	popover: '#130d06',
-	popoverForeground: '#e4e7e4',
+	popover: '#000',
+	popoverForeground: '#e7e6e4',
 	primary: {
 		c50: '#e8ffe8',
 		c100: '#b9ffb9',

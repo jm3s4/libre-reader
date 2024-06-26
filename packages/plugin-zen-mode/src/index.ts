@@ -24,14 +24,26 @@ export default definePlugin<PluginConfig>('zen-mode', (reader, config) => {
 		tooltip: 'Toggle Zen Mode',
 		onClick: () => handleZenModeChange(reader, element),
 	});
+
+	reader.eventManager.on('finish', () => {
+		exitFullscreen();
+	});
 });
 
 function handleZenModeChange(reader: LibreReader, element: HTMLElement) {
 	if (document.fullscreenElement) {
-		document.exitFullscreen();
+		exitFullscreen();
 		reader.eventManager.emit('plugin:zenMode:change', false);
 	} else {
-		element.requestFullscreen();
+		enterFullscreen(element);
 		reader.eventManager.emit('plugin:zenMode:change', true);
 	}
+}
+
+function enterFullscreen(element: HTMLElement) {
+	element.requestFullscreen();
+}
+
+function exitFullscreen() {
+	document.exitFullscreen();
 }

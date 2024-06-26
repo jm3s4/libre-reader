@@ -76,7 +76,11 @@ function highlightORP(
 
 	const highlightColor = isCustomColor ? `color: ${customColor || '#000'};` : '';
 
-	return `	  
-	  	${firstPart}<span data-libre-reader-plugin-orp-highlight style="${highlightColor}">${middleChar}</span>${lastPart}	  
+	return `    		
+	    <div style="display: flex;">
+			<span style="text-align: right; flex: 1;">${firstPart}</span>
+			<span data-libre-reader-plugin-orp-highlight style="${highlightColor}">${middleChar}</span>
+			<span style="text-align: left; flex: 1;">${lastPart}</span>
+		</div>		
 	`.trim();
 }

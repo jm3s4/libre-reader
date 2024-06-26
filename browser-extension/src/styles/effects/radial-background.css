@@ -1,4 +1,4 @@
 .radial-background {
-	background-image: radial-gradient(theme('colors.truegray.800'), 1px, transparent 1px);
+	background-image: radial-gradient(theme('colors.truegray.800/80'), 1px, transparent 1px);
 	background-size: 10px 10px;
 }

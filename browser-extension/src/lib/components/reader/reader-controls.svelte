@@ -28,7 +28,7 @@
 </script>
 
 {#if controls.left?.length || controls.center?.length || controls.right?.length}
-	<div class="h-[80px] px-3 bg-secondary">
+	<div class="h-[70px] flex-shrink-0 px-3 bg-white/80 dark:bg-black/80 backdrop-blur-3xl">
 		<div class="h-full flex items-center justify-between gap-4">
 			<div class="flex-1 flex items-center justify-start gap-1">
 				{@render controlsGroup(controls.left)}

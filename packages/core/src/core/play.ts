@@ -58,6 +58,9 @@ export const definePlayFunction = (reader: LibreReader) => {
 				isFinished: true,
 				isPlaying: false,
 			}));
+
+			reader.eventManager.emit('finish');
+
 			return next;
 		}
 
