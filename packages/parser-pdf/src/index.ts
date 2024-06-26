@@ -3,7 +3,7 @@ import {
 	type LibreReaderParser,
 	type LibreReaderParserResultMetadata,
 	tokenize,
-} from 'libre-reader';
+} from '@libre-reader/core';
 import { GlobalWorkerOptions, getDocument } from 'pdfjs-dist';
 
 GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString();

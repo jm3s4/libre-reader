@@ -1,7 +1,7 @@
 {
 	"$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
 	"files": {
-		"ignore": ["docs/.vitepress/cache/", "docs/.vitepress/dist/", "app/src/lib/components/ui"]
+		"ignore": ["docs/.vitepress/cache/", "docs/.vitepress/dist/", "browser-extension/src/lib/components/ui"]
 	},
 	"vcs": {
 		"enabled": true,

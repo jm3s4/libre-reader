@@ -34,7 +34,7 @@
 		"access": "public"
 	},
 	"dependencies": {
-		"libre-reader": "workspace:*",
+		"@libre-reader/core": "workspace:*",
 		"pdfjs-dist": "^4.3.136"
 	}
 }

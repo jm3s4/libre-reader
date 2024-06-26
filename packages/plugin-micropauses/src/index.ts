@@ -1,10 +1,8 @@
-import { definePlugin } from 'libre-reader';
+import { definePlugin } from '@libre-reader/core';
 
 const COMMA_REGEX = /,/;
 const PERIOD_REGEX = /\./;
 const QUOTATION_MARK_REGEX = /["'«»]/;
-// biome-ignore lint/suspicious/noControlCharactersInRegex: <explanation>
-const ACCENT_REGEX = /[^\u0000-\u007F]/;
 const EXCLAMATION_OR_QUESTION_MARK_REGEX = /[¡!¿?]/;
 const UNCOMMON_PUNCTUATION_REGEX = /[;:…–—•]/;
 const MATH_OPERATION_SYMBOL_REGEX = /[#%&=|°+\-*\/~^`<>≤≥≠√∞π]/;
@@ -12,17 +10,16 @@ const BRACKET_REGEX = /[\[\]{}()]/;
 
 export default definePlugin('micropauses', (reader) => {
 	const waitTimeDefinitions = [
-		{ regex: COMMA_REGEX, increasePercentage: 180 }, // Commas
-		{ regex: PERIOD_REGEX, increasePercentage: 700 }, // Periods
+		{ regex: COMMA_REGEX, increasePercentage: 110 }, // Commas
+		{ regex: PERIOD_REGEX, increasePercentage: 200 }, // Periods
 		{ regex: QUOTATION_MARK_REGEX, increasePercentage: 110 }, // Quotation marks
-		{ regex: ACCENT_REGEX, increasePercentage: 200 }, // Accents
 		{ regex: EXCLAMATION_OR_QUESTION_MARK_REGEX, increasePercentage: 150 }, // Exclamation and question marks
-		{ regex: UNCOMMON_PUNCTUATION_REGEX, increasePercentage: 500 }, // Uncommon punctuation
-		{ regex: MATH_OPERATION_SYMBOL_REGEX, increasePercentage: 800 }, // Math operation symbols
-		{ regex: BRACKET_REGEX, increasePercentage: 400 }, // Brackets
+		{ regex: UNCOMMON_PUNCTUATION_REGEX, increasePercentage: 250 }, // Uncommon punctuation
+		{ regex: MATH_OPERATION_SYMBOL_REGEX, increasePercentage: 500 }, // Math operation symbols
+		{ regex: BRACKET_REGEX, increasePercentage: 200 }, // Brackets
 	];
 
-	reader.providers.playState.registerWaitTimeMutationCallback((waitTime) => {
+	reader.api.timerMutations?.registerMutationCallback((waitTime) => {
 		const currentValue = reader.currentValue;
 		let finalWaitTime = waitTime;
 
@@ -32,12 +29,13 @@ export default definePlugin('micropauses', (reader) => {
 				.split(' ')
 				.some((word) => word.length >= 10)
 		) {
-			finalWaitTime += increaseWaitTime(waitTime, 200);
+			finalWaitTime += increaseWaitTime(waitTime, 100);
 		}
 
 		for (const { regex, increasePercentage } of waitTimeDefinitions) {
 			if (regex.test(currentValue)) {
 				finalWaitTime += increaseWaitTime(waitTime, increasePercentage);
+				break;
 			}
 		}
 

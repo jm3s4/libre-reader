@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'bun:test';
+import { describe, expect, it } from 'vitest';
 
-describe('plugin-essential-actions', () => {
+describe('plugin-essentials', () => {
 	it('should pass', () => {
 		expect(true).toBe(true);
 	});

@@ -3,7 +3,7 @@ import {
 	type LibreReaderParser,
 	type LibreReaderParserResultMetadata,
 	tokenize,
-} from 'libre-reader';
+} from '@libre-reader/core';
 
 export class Parser implements LibreReaderParser {
 	#text: string;

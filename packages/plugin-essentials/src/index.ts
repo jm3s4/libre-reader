@@ -1,12 +1,22 @@
+import {
+	type Control,
+	DEFAULT_WPC,
+	DEFAULT_WPM,
+	type KeyboardShortcut,
+	type LibreReader,
+	type Parameter,
+	WPC_ID,
+	WPM_ID,
+	definePlugin,
+} from '@libre-reader/core';
 import consola from 'consola';
-import { DEFAULT_WPC, DEFAULT_WPM, type LibreReader, WPC_ID, WPM_ID, definePlugin } from 'libre-reader';
 
 const DEFAULT_PARAMETERS: Parameter[] = [
 	{
 		id: WPM_ID,
 		type: 'slider',
 		label: 'WPM',
-		labelInfoHTML:
+		htmlLabelHint:
 			'This slider lets you set your desired reading speed, ranging from a leisurely 25 words to an accelerated 1500 words per minute. Find the pace that suits you best for an enjoyable reading experience.',
 		min: 25,
 		max: 1500,
@@ -17,7 +27,7 @@ const DEFAULT_PARAMETERS: Parameter[] = [
 		id: WPC_ID,
 		type: 'slider',
 		label: 'WPC',
-		labelInfoHTML:
+		htmlLabelHint:
 			'With this slider, you control the chunk of words you see at once during each reading cycle. Set it from a focused single word to a broader view of up to five words.',
 		min: 1,
 		max: 5,
@@ -26,40 +36,53 @@ const DEFAULT_PARAMETERS: Parameter[] = [
 	},
 ];
 
-const DEFAULT_KEYBOARD_SHORTCUTS: Shortcut[] = [
+const DEFAULT_KEYBOARD_SHORTCUTS: KeyboardShortcut[] = [
 	{
 		key: 'space',
 		name: 'Toggle Play',
-		runFn: (reader: LibreReader) => reader.togglePlay(),
+		runFn: (reader: LibreReader) => {
+			if (reader.ctx.state.isPlaying) {
+				reader.pause();
+			} else {
+				reader.play();
+			}
+		},
 	},
 	{
 		key: 'left',
 		name: 'Previous',
-		runFn: (reader: LibreReader) => reader.goBack({ shouldPause: true }),
+		runFn: (reader: LibreReader) => {
+			reader.pause();
+			reader.goBack();
+		},
 	},
 	{
 		key: 'right',
 		name: 'Next',
-		runFn: (reader: LibreReader) => reader.goForward({ shouldPause: true }),
-	},
-	{
-		key: 'r',
-		name: 'Toggle Repeat',
-		runFn: (reader: LibreReader) => reader.toggleRepeat(),
+		runFn: (reader: LibreReader) => {
+			reader.pause();
+			reader.goNext();
+		},
 	},
 	{
 		key: 'home',
 		name: 'Go to start',
-		runFn: (reader: LibreReader) => reader.goToStart({ shouldPause: true }),
+		runFn: (reader: LibreReader) => {
+			reader.pause();
+			reader.goToStart();
+		},
 	},
 	{
 		key: 'end',
 		name: 'Go to end',
-		runFn: (reader: LibreReader) => reader.goToEnd({ shouldPause: true }),
+		runFn: (reader: LibreReader) => {
+			reader.pause();
+			reader.goToEnd();
+		},
 	},
 ];
 
-const DEFAULT_MEDIA_CONTROLS: Control[] = [
+const DEFAULT_CONTROLS: Control[] = [
 	// left
 
 	// center
@@ -70,7 +93,10 @@ const DEFAULT_MEDIA_CONTROLS: Control[] = [
 		position: 'center',
 		text: 'Start',
 		tooltip: 'Go to the start of the text',
-		onClick: (_, reader: LibreReader) => reader.goToStart({ shouldPause: true }),
+		onClick: (_, reader: LibreReader) => {
+			reader.pause();
+			reader.goToStart();
+		},
 	},
 	{
 		id: 'control-go-back',
@@ -79,10 +105,13 @@ const DEFAULT_MEDIA_CONTROLS: Control[] = [
 		position: 'center',
 		icon: 'carbon:skip-back',
 		tooltip: 'Go to the previous word',
-		onClick: (_, reader: LibreReader) => reader.goBack({ shouldPause: true }),
+		onClick: (_, reader: LibreReader) => {
+			reader.pause();
+			reader.goBack();
+		},
 	},
 	{
-		if: (reader: LibreReader) => reader.isPlaying,
+		if: (reader: LibreReader) => reader.ctx.state.isPlaying,
 		id: 'control-pause',
 		type: 'button',
 		variant: 'ghost',
@@ -92,7 +121,7 @@ const DEFAULT_MEDIA_CONTROLS: Control[] = [
 		onClick: (_, reader: LibreReader) => reader.pause(),
 	},
 	{
-		if: (reader: LibreReader) => !reader.isPlaying,
+		if: (reader: LibreReader) => !reader.ctx.state.isPlaying,
 		id: 'control-play',
 		type: 'button',
 		variant: 'ghost',
@@ -108,7 +137,10 @@ const DEFAULT_MEDIA_CONTROLS: Control[] = [
 		position: 'center',
 		icon: 'carbon:skip-forward',
 		tooltip: 'Go to the next word',
-		onClick: (_, reader: LibreReader) => reader.goForward({ shouldPause: true }),
+		onClick: (_, reader: LibreReader) => {
+			reader.pause();
+			reader.goNext();
+		},
 	},
 	{
 		id: 'control-go-to-end',
@@ -117,32 +149,9 @@ const DEFAULT_MEDIA_CONTROLS: Control[] = [
 		position: 'center',
 		text: 'End',
 		tooltip: 'Go to the end of the text',
-		onClick: (_, reader: LibreReader) => reader.goToEnd({ shouldPause: true }),
-	},
-
-	// right
-	{
-		id: 'control-repeat',
-		type: 'toggle',
-		variant: 'default',
-		position: 'right',
-		icon: 'carbon:repeat',
-		tooltip: 'Toggle repeating the text',
-		onClick: (_, reader: LibreReader) => reader.toggleRepeat(),
-	},
-];
-
-const DEFAULT_ACTIONS: Action[] = [
-	{
-		id: 'action-copy-to-clipboard',
-		type: 'button',
-		variant: 'ghost',
-		position: 'top',
-		icon: 'carbon:copy',
-		tooltip: 'Copy current text to clipboard',
 		onClick: (_, reader: LibreReader) => {
-			navigator.clipboard.writeText(reader.currentValue);
-			reader.eventManager.emit('plugin:essentials:copyToClipboard');
+			reader.pause();
+			reader.goToEnd();
 		},
 	},
 ];
@@ -161,30 +170,7 @@ export default definePlugin('essentials', (reader) => {
 		reader.api.keyboardShortcuts?.bindShortcut(shortcut);
 	}
 
-	for (const action of DEFAULT_ACTIONS) {
-		reader.api.displayActions?.addAction(action);
-		reader.api.displayActions?.updateOptions({ topActionsAlignment: 'right' });
-	}
-
-	for (const control of DEFAULT_MEDIA_CONTROLS) {
+	for (const control of DEFAULT_CONTROLS) {
 		reader.api.controls?.addControl(control);
 	}
-
-	return () => {
-		for (const parameter of DEFAULT_PARAMETERS) {
-			providerParameters.removeParameter(parameter.id);
-		}
-
-		for (const shortcut of DEFAULT_KEYBOARD_SHORTCUTS) {
-			providerShortcuts.removeShortcut(shortcut.key);
-		}
-
-		for (const action of DEFAULT_ACTIONS) {
-			providerActions.removeAction(action.id);
-		}
-
-		for (const control of DEFAULT_MEDIA_CONTROLS) {
-			providerControls.removeControl(control.id);
-		}
-	};
 });

@@ -1,7 +1,7 @@
-import { type ParameterCheckbox, type ParameterText, definePlugin } from 'libre-reader';
+import { type ParameterCheckbox, type ParameterText, definePlugin } from '@libre-reader/core';
 
-export default definePlugin('orp', ({ ctx: { providers } }) => {
-	providers.parameters.addParameter({
+export default definePlugin('orp', (reader) => {
+	reader.api.parameters?.addParameter({
 		type: 'radio-group',
 		id: 'orp-highlight-mode',
 		options: [
@@ -13,28 +13,28 @@ export default definePlugin('orp', ({ ctx: { providers } }) => {
 		value: 'single',
 	});
 
-	providers.parameters.addParameter({
-		type: 'checkbox',
+	reader.api.parameters?.addParameter({
+		type: 'switch',
 		id: 'orp-highlight-custom-color',
 		label: 'ORP custom color',
 		value: false,
 	});
 
-	providers.parameters.addParameter({
+	reader.api.parameters?.addParameter({
 		type: 'color',
 		id: 'orp-highlight-color',
 		label: 'ORP highlight color',
 		value: '',
-		if: (reader) => providers.parameters.getParameter('orp-highlight-custom-color')?.value === true,
+		if: (reader) => reader.api.parameters?.getParameter('orp-highlight-custom-color')?.value === true,
 	});
 
-	providers.display.registerMutationCallback((text) => {
-		const mode = providers.parameters.getParameter('orp-highlight-mode')?.value;
+	reader.api.displayMutations?.registerMutationCallback((text) => {
+		const mode = reader.api.parameters?.getParameter('orp-highlight-mode')?.value;
 
 		const isCustomColor =
-			reader.providers.parameters.getParameter<ParameterCheckbox>('orp-highlight-custom-color')?.value;
+			reader.api.parameters?.getParameter<ParameterCheckbox>('orp-highlight-custom-color')?.value;
 
-		const customColor = reader.providers.parameters.getParameter<ParameterText>('orp-highlight-color')?.value;
+		const customColor = reader.api.parameters?.getParameter<ParameterText>('orp-highlight-color')?.value;
 
 		if (mode === 'single') {
 			return highlightORP(text, { isCustomColor, customColor });
@@ -74,9 +74,9 @@ function highlightORP(
 	const firstPart = text.substring(0, middleIndex);
 	const lastPart = text.substring(middleIndex + 1);
 
-	if (isCustomColor) {
-		return `${firstPart}<span style="color: ${customColor || '#000'}">${middleChar}</span>${lastPart}`;
-	}
+	const highlightColor = isCustomColor ? `color: ${customColor || '#000'};` : '';
 
-	return `${firstPart}<span class="text-primary">${middleChar}</span>${lastPart}`;
+	return `	  
+	  	${firstPart}<span data-libre-reader-plugin-orp-highlight style="${highlightColor}">${middleChar}</span>${lastPart}	  
+	`.trim();
 }

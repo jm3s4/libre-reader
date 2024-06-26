@@ -34,6 +34,6 @@
 		"access": "public"
 	},
 	"dependencies": {
-		"libre-reader": "workspace:*"
+		"@libre-reader/core": "workspace:*"
 	}
 }

@@ -5,15 +5,13 @@ import { resolve } from 'node:path';
 
 const BLACKLISTED_PACKAGES: string[] = [];
 
-const alias: Record<string, string> = {
-	'libre-reader': resolve(__dirname, './packages/libre-reader/src/'),
-};
+const alias: Record<string, string> = {};
 
 const packagesDir = resolve(__dirname, 'packages');
 const packageNames = readdirSync(packagesDir);
 
 for (const packageName of packageNames) {
-	if (!BLACKLISTED_PACKAGES.includes(packageName) && packageName !== 'libre-reader') {
+	if (!BLACKLISTED_PACKAGES.includes(packageName)) {
 		alias[`@libre-reader/${packageName}`] = resolve(__dirname, `./packages/${packageName}/src/`);
 	}
 }

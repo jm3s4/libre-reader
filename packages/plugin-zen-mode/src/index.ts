@@ -1,21 +1,21 @@
-import { type LibreReader, definePlugin } from 'libre-reader';
+import { type LibreReader, definePlugin } from '@libre-reader/core';
 
 type PluginConfig = {
-	mountElement: HTMLElement;
+	fullscreenElement: HTMLElement | undefined | null;
 };
 
 export default definePlugin<PluginConfig>('zen-mode', (reader, config) => {
-	const { shortcuts: providerShortcuts, controls: providerControls } = reader.providers;
+	const { keyboardShortcuts, controls } = reader.api;
 
-	const element = config?.mountElement ?? document?.body;
+	const element = config?.fullscreenElement ?? document?.body;
 
-	providerShortcuts.addShortcut({
+	keyboardShortcuts?.bindShortcut({
 		key: 'z',
 		name: 'Toggle Zen Mode',
 		runFn: () => handleZenModeChange(reader, element),
 	});
 
-	providerControls.addControl({
+	controls?.addControl({
 		id: 'control-zen-mode',
 		type: 'toggle',
 		variant: 'default',
@@ -24,11 +24,6 @@ export default definePlugin<PluginConfig>('zen-mode', (reader, config) => {
 		tooltip: 'Toggle Zen Mode',
 		onClick: () => handleZenModeChange(reader, element),
 	});
-
-	return () => {
-		providerShortcuts.removeShortcut('z');
-		providerControls.removeControl('toggle-zen-mode');
-	};
 });
 
 function handleZenModeChange(reader: LibreReader, element: HTMLElement) {
