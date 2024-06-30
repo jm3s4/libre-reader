@@ -1,0 +1,44 @@
+{
+	"name": "@libre-reader/dom",
+	"version": "0.0.0",
+	"description": "DOM domain logic to use LibreReader on the web with ease",
+	"keywords": ["libre-reader", "reader", "speed-reader", "text-to-speech", "pdf", "epub", "mobi", "docx"],
+	"homepage": "https://github.com/jm2097/libre-reader/tree/main/packages/dom#readme",
+	"bugs": {
+		"url": "https://github.com/jm2097/libre-reader/issues"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/jm2097/libre-reader",
+		"directory": "packages/dom"
+	},
+	"license": "MIT",
+	"author": "Juan Mesa <juanmesa2097@proton.me>",
+	"sideEffects": false,
+	"type": "module",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.mjs"
+		}
+	},
+	"main": "./dist/index.mjs",
+	"module": "./dist/index.mjs",
+	"types": "./dist/index.d.ts",
+	"files": ["dist"],
+	"scripts": {
+		"build": "unbuild",
+		"stub": "unbuild --stub"
+	},
+	"publishConfig": {
+		"access": "public"
+	},
+	"dependencies": {
+		"@libre-reader/core": "workspace:*",
+		"uhtml": "^4.5.9"
+	},
+	"devDependencies": {
+		"dompurify": "^3.1.5",
+		"iconify-icon": "^2.1.0"
+	}
+}

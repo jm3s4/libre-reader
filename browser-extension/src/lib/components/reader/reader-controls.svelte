@@ -20,11 +20,11 @@
 	};
 
 	reader.eventManager.on('context:update', updateControls);
-	reader.eventManager.on('enhancer:controls:add', updateControls);
-	reader.eventManager.on('enhancer:controls:update', updateControls);
-	reader.eventManager.on('enhancer:controls:move', updateControls);
-	reader.eventManager.on('enhancer:controls:remove', updateControls);
-	reader.eventManager.on('enhancer:controls:clear', updateControls);
+	reader.eventManager.on('provider:controls:add', updateControls);
+	reader.eventManager.on('provider:controls:update', updateControls);
+	reader.eventManager.on('provider:controls:move', updateControls);
+	reader.eventManager.on('provider:controls:remove', updateControls);
+	reader.eventManager.on('provider:controls:clear', updateControls);
 </script>
 
 {#if controls.left?.length || controls.center?.length || controls.right?.length}

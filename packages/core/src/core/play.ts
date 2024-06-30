@@ -1,3 +1,4 @@
+import { lastNode } from '../accessors/last-node.ts';
 import type { LibreReaderNode } from '../node.ts';
 import type { LibreReader } from '../reader.ts';
 import { type LibreReaderTimer, libreReaderTimer } from '../timer.ts';
@@ -39,20 +40,20 @@ export const definePlayFunction = (reader: LibreReader) => {
 	 * @return Indicates whether the reader has finished playing
 	 */
 	async function playNext(timer: LibreReaderTimer, options: PlayNextOptions): Promise<LibreReaderNode | undefined> {
-		const { ctx, lastNode } = reader;
+		const { ctx } = reader;
 
 		if (!options.skipTimer) {
 			await timer({ reader });
 		}
 
-		if (!(ctx.state.isPlaying || ctx.state.isFinished)) {
+		if (!(ctx.snapshot.isPlaying || ctx.snapshot.isFinished)) {
 			// If the reader was paused during the timer's sleep interval, we don't want to show the next node.
 			return;
 		}
 
 		const next = goNext();
 
-		if (next?.id === lastNode?.id) {
+		if (next?.id === lastNode(reader)?.id) {
 			ctx.update((state) => ({
 				...state,
 				isFinished: true,
@@ -83,9 +84,11 @@ export const definePlayFunction = (reader: LibreReader) => {
 	}: PlayOptions = {}): Promise<void> => {
 		const { ctx } = reader;
 
-		if (ctx.state.isPlaying) {
+		if (ctx.snapshot.isPlaying) {
 			return;
 		}
+
+		let skipTimer = ctx.snapshot.checkpoint === 0 || !ctx.snapshot.isFinished;
 
 		ctx.update((state) => ({
 			...state,
@@ -97,7 +100,6 @@ export const definePlayFunction = (reader: LibreReader) => {
 		onPlayStart?.();
 
 		let next: LibreReaderNode | undefined;
-		let skipTimer = true;
 
 		do {
 			next = await playNext(timer, { skipTimer });
@@ -105,7 +107,7 @@ export const definePlayFunction = (reader: LibreReader) => {
 				onPlayIteration?.(next);
 			}
 			skipTimer = false;
-		} while (next && ctx.state.isPlaying);
+		} while (next && ctx.snapshot.isPlaying);
 
 		onPlayEnd?.();
 	};

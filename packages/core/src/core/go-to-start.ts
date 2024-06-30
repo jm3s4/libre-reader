@@ -17,6 +17,6 @@ export const defineGoToStartFunction = (reader: LibreReader) => {
 			checkpoint: 0,
 		}));
 
-		return ctx.nodesList.get(ctx.state.checkpoint);
+		return ctx.nodesList.get(ctx.snapshot.checkpoint);
 	};
 };

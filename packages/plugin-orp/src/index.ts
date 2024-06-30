@@ -1,4 +1,7 @@
 import { type ParameterCheckbox, type ParameterText, definePlugin } from '@libre-reader/core';
+import Graphemer from 'graphemer';
+
+const WHITESPACE_PUNCTUATION = /^[\s\p{P}]$/u;
 
 export default definePlugin('orp', (reader) => {
 	reader.api.parameters?.addParameter({
@@ -56,30 +59,26 @@ function highlightORP(
 	text: string,
 	{ isCustomColor, customColor }: { isCustomColor: boolean | undefined; customColor: string | undefined },
 ) {
-	let middleIndex = Math.floor(text.length / 2);
-	let middleChar = text[middleIndex];
+	const splitter = new Graphemer();
+	const graphemes = splitter.splitGraphemes(text);
 
-	// If the middle character is a space, decrement the index to get the previous character.
-	if (middleChar?.trim() === '') {
+	let middleIndex = Math.floor(graphemes.length / 2);
+
+	// Adjust middleIndex if it's whitespace or punctuation
+	while (middleIndex > 0 && WHITESPACE_PUNCTUATION.test(graphemes[middleIndex])) {
 		middleIndex--;
-		middleChar = text[middleIndex] || '';
 	}
 
-	// If the middle character is a punctuation character (such as . , ; ! ? etc.), decrement the index to get the previous character.
-	if (/\p{P}/gu.test(middleChar?.trim())) {
-		middleIndex--;
-		middleChar = text[middleIndex] || '';
-	}
-
-	const firstPart = text.substring(0, middleIndex);
-	const lastPart = text.substring(middleIndex + 1);
+	const firstPart = graphemes.slice(0, middleIndex).join('');
+	const middlePart = graphemes[middleIndex] || '';
+	const lastPart = graphemes.slice(middleIndex + 1).join('');
 
 	const highlightColor = isCustomColor ? `color: ${customColor || '#000'};` : '';
 
 	return `    		
-	    <div style="display: flex;">
+		<div style="display: flex;">
 			<span style="text-align: right; flex: 1;">${firstPart}</span>
-			<span data-libre-reader-plugin-orp-highlight style="${highlightColor}">${middleChar}</span>
+			<span data-libre-reader-plugin-orp-highlight style="${highlightColor}">${middlePart}</span>
 			<span style="text-align: left; flex: 1;">${lastPart}</span>
 		</div>		
 	`.trim();

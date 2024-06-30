@@ -10,7 +10,7 @@ export type LibreReaderTimer = (options: { reader: LibreReader }) => Promise<voi
 
 /**
  * Creates a default timer for LibreReader that implements a wait time based on the WPM and WPC
- * and enables plugins to modify wait times through the `timerMutations` enhancer.
+ * and enables plugins to modify wait times through the `timerMutations` provider.
  *
  * @param reader The LibreReader instance.
  * @return A promise that resolves after a certain period of time.

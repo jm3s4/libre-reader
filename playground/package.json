@@ -1,0 +1,25 @@
+{
+	"name": "playground",
+	"private": true,
+	"version": "0.0.0",
+	"type": "module",
+	"scripts": {
+		"dev": "vite",
+		"build": "tsc && vite build",
+		"preview": "vite preview"
+	},
+	"dependencies": {
+		"@libre-reader/core": "workspace:*",
+		"@libre-reader/dom": "workspace:*",
+		"@libre-reader/parser-txt": "workspace:*",
+		"@libre-reader/plugin-keyboard-shortcuts": "workspace:*",
+		"@libre-reader/plugin-micropauses": "workspace:*",
+		"@libre-reader/plugin-mouse-gestures": "workspace:*",
+		"@libre-reader/plugin-orp": "workspace:*",
+		"@libre-reader/themes": "workspace:*"
+	},
+	"devDependencies": {
+		"typescript": "^5.2.2",
+		"vite": "^5.3.1"
+	}
+}

@@ -14,9 +14,9 @@ export const defineGoBackFunction = (reader: LibreReader) => {
 
 		ctx.update((state) => ({
 			...state,
-			checkpoint: Math.max(ctx.state.checkpoint - wpc, 0),
+			checkpoint: Math.max(ctx.snapshot.checkpoint - wpc, 0),
 		}));
 
-		return ctx.nodesList.get(ctx.state.checkpoint);
+		return ctx.nodesList.get(ctx.snapshot.checkpoint);
 	};
 };

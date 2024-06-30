@@ -1,0 +1,29 @@
+{
+	"name": "@libre-reader/themes",
+	"version": "0.0.0",
+	"description": "A collection of themes for LibreReader",
+	"keywords": ["libre-reader", "reader", "speed-reader", "text-to-speech", "pdf", "epub", "mobi", "docx"],
+	"homepage": "https://github.com/jm2097/libre-reader/tree/main/packages/themes#readme",
+	"bugs": {
+		"url": "https://github.com/jm2097/libre-reader/issues"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/jm2097/libre-reader",
+		"directory": "packages/themes"
+	},
+	"license": "MIT",
+	"author": "Juan Mesa <juanmesa2097@proton.me>",
+	"sideEffects": false,
+	"type": "module",
+	"exports": {
+		".": "./src/*"
+	},
+	"main": "./dist/index.mjs",
+	"module": "./dist/index.mjs",
+	"types": "./dist/index.d.ts",
+	"files": ["./src/*"],
+	"publishConfig": {
+		"access": "public"
+	}
+}

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { computePosition, shift, type VirtualElement } from '@floating-ui/dom';
+	import { type VirtualElement, computePosition, shift } from '@floating-ui/dom';
 	import type { LibreReader, LibreReaderNode } from '@libre-reader/core';
 	import { getContext } from 'svelte';
 
@@ -9,7 +9,7 @@
 	let progressElement = $state<HTMLElement>();
 
 	let totalNodes = $state(reader.ctx.nodesList.size - 1);
-	let currentCheckpoint = $state(reader.ctx.state.checkpoint);
+	let currentCheckpoint = $state(reader.ctx.snapshot.checkpoint);
 	let currentProgress = $derived((currentCheckpoint / totalNodes) * 100);
 
 	let snapshotVisible = $state(false);
@@ -34,7 +34,7 @@
 	});
 
 	reader.eventManager.on('context:update', () => {
-		currentCheckpoint = reader.ctx.state.checkpoint;
+		currentCheckpoint = reader.ctx.snapshot.checkpoint;
 	});
 
 	/**
@@ -63,14 +63,14 @@
 	 * @param checkpoint The current reader checkpoint that indicates the word index
 	 */
 	function updateSnapshot(checkpoint: number) {
-		const nodes = reader.generateChunks(checkpoint);
+		const nodes = currentChunks(reader);
 		if (nodes.length === 0) {
 			return;
 		}
 
 		const chunksToString = (nodeChunks: LibreReaderNode[]) => nodeChunks.map((node) => node.value).join(' ');
 
-		const { precedingNodes, followingNodes } = reader.generateAdjacentChunks(checkpoint);
+		const { precedingNodes, followingNodes } = adjacentChunks(reader);
 
 		snapshot = {
 			nodeId: nodes[0].id,

@@ -24,13 +24,13 @@ describe('goToStart', () => {
 		reader.ctx.update((state) => ({ ...state, checkpoint: 8 }));
 
 		reader.goToStart();
-		expect(reader.ctx.state.checkpoint).toBe(0);
+		expect(reader.ctx.snapshot.checkpoint).toBe(0);
 
 		// Try to go to the start multiple times (checkpoint should not change)
 		for (let i = 0; i < 10; i++) {
 			reader.goToStart();
 		}
-		expect(reader.ctx.state.checkpoint).toBe(0);
+		expect(reader.ctx.snapshot.checkpoint).toBe(0);
 	});
 
 	it('should work with an empty node list', () => {
@@ -39,7 +39,7 @@ describe('goToStart', () => {
 		const reader = createReader({ nodes });
 
 		reader.goToStart();
-		expect(reader.ctx.state.checkpoint).toBe(0);
+		expect(reader.ctx.snapshot.checkpoint).toBe(0);
 	});
 
 	it('should work with a single node', () => {
@@ -48,9 +48,9 @@ describe('goToStart', () => {
 		const reader = createReader({ nodes });
 
 		reader.goToStart();
-		expect(reader.ctx.state.checkpoint).toBe(0);
+		expect(reader.ctx.snapshot.checkpoint).toBe(0);
 
 		reader.goToStart();
-		expect(reader.ctx.state.checkpoint).toBe(0);
+		expect(reader.ctx.snapshot.checkpoint).toBe(0);
 	});
 });

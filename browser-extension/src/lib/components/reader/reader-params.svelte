@@ -10,14 +10,6 @@
 	import { Slider } from '$lib/components/ui/slider';
 	import { Switch } from '$lib/components/ui/switch';
 	import {
-		isParameterCheckbox,
-		isParameterColor,
-		isParameterNumber,
-		isParameterRadioGroup,
-		isParameterSelect,
-		isParameterSlider,
-		isParameterSwitch,
-		isParameterText,
 		type LibreReader,
 		type Parameter,
 		type ParameterCheckbox,
@@ -28,6 +20,14 @@
 		type ParameterSlider,
 		type ParameterSwitch,
 		type ParameterText,
+		isParameterCheckbox,
+		isParameterColor,
+		isParameterNumber,
+		isParameterRadioGroup,
+		isParameterSelect,
+		isParameterSlider,
+		isParameterSwitch,
+		isParameterText,
 	} from '@libre-reader/core';
 	import type { Selected } from 'bits-ui';
 	import DOMPurify from 'dompurify';
@@ -42,11 +42,11 @@
 	};
 
 	reader.eventManager.on('context:update', updateParameters);
-	reader.eventManager.on('enhancer:parameters:add', updateParameters);
-	reader.eventManager.on('enhancer:parameters:update', updateParameters);
-	reader.eventManager.on('enhancer:parameters:move', updateParameters);
-	reader.eventManager.on('enhancer:parameters:remove', updateParameters);
-	reader.eventManager.on('enhancer:parameters:clear', updateParameters);
+	reader.eventManager.on('provider:parameters:add', updateParameters);
+	reader.eventManager.on('provider:parameters:update', updateParameters);
+	reader.eventManager.on('provider:parameters:move', updateParameters);
+	reader.eventManager.on('provider:parameters:remove', updateParameters);
+	reader.eventManager.on('provider:parameters:clear', updateParameters);
 </script>
 
 <Sheet.Root>

@@ -32,5 +32,8 @@
 	},
 	"publishConfig": {
 		"access": "public"
+	},
+	"dependencies": {
+		"graphemer": "^1.4.0"
 	}
 }

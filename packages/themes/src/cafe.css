@@ -1,0 +1,19 @@
+@import './@libre.css';
+@import 'https://unpkg.com/open-props/choco-hsl.min.css';
+
+[data-libre-reader-element='reader'] {
+	--libre-reader-brand: var(--choco-5);
+
+	--libre-reader-text-1: var(--choco-1);
+	--libre-reader-text-2: var(--choco-2);
+
+	--libre-reader-surface-1: var(--choco-12);
+	--libre-reader-surface-2: var(--choco-11);
+	--libre-reader-surface-3: var(--choco-10);
+	--libre-reader-surface-4: var(--choco-9);
+
+	--libre-reader-shadow: 25deg 65% 11%;
+	--libre-reader-shadow-strength: 50%;
+
+	--libre-reader-radius: var(--radius-2);
+}

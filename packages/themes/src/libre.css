@@ -1,0 +1,132 @@
+@import 'https://unpkg.com/open-props';
+@import 'https://unpkg.com/open-props/green-hsl.min.css';
+
+[data-libre-reader-element='reader'] {
+	--libre-reader-brand: var(--green-5);
+
+	--libre-reader-text-1: var(--green-1);
+	--libre-reader-text-2: var(--green-2);
+
+	--libre-reader-surface-1: var(--green-12);
+	--libre-reader-surface-2: var(--green-11);
+	--libre-reader-surface-3: var(--green-10);
+	--libre-reader-surface-4: var(--green-9);
+
+	--libre-reader-shadow: var(--shadow-color);
+	--libre-reader-shadow-strength: var(--shadow-strength-medium);
+
+	--libre-reader-radius: var(--radius-2);
+
+	--libre-reader-display-background: var(--libre-reader-surface-2);
+	--libre-reader-display-foreground: var(--libre-reader-text-1);
+
+	--libre-reader-controls-background: var(--libre-reader-surface-3);
+	--libre-reader-controls-foreground: var(--libre-reader-text-1);
+
+	--libre-reader-control-background: var(--libre-reader-surface-4);
+	--libre-reader-control-background-hover: var(--libre-reader-surface-3);
+
+	font-family: var(--font-sans);
+}
+
+[data-libre-reader-element='reader'] {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	background-color: var(--libre-reader-surface-1);
+	color: var(--libre-reader-text-1);
+}
+
+/* 
+# ;---------;
+# ; DISPLAY ;
+# ;---------;
+*/
+[data-libre-reader-element='display'] {
+	background-color: var(--libre-reader-display-background);
+	color: var(--libre-reader-display-foreground);
+
+	flex: 1;
+	display: grid;
+	place-items: center;
+	font-size: var(--font-size-6);
+	padding: var(--size-4);
+
+	box-shadow: var(--shadow-4);
+	border-radius: var(--libre-reader-radius);
+	margin: var(--size-8);
+
+	max-width: var(--size-content-3);
+	margin-left: auto;
+	margin-right: auto;
+	width: 100%;
+}
+
+/* 
+# ;----------;
+# ; CONTROLS ;
+# ;----------;
+*/
+[data-libre-reader-element='controls'] {
+	height: var(--size-10);
+
+	background-color: var(--libre-reader-controls-background);
+	color: var(--libre-reader-controls-foreground);
+	padding: var(--size-2);
+	border-top: var(--border-size-1) solid var(--libre-reader-surface-2);
+}
+
+[data-libre-reader-element='controls-layout'] {
+	height: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--size-3);
+}
+
+[data-libre-reader-element='controls-group'] {
+	display: flex;
+	align-items: center;
+	gap: var(--size-3);
+}
+
+[data-libre-reader-element='control'] {
+	height: var(--size-8);
+	padding: var(--size-2) var(--size-4);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--size-2);
+	white-space: nowrap;
+	border: none;
+	border-radius: var(--libre-reader-radius);
+
+	background-color: var(--libre-reader-control-background);
+	color: var(--libre-reader-text-1);
+	font-size: var(--font-size-3);
+	font-weight: var(--font-weight-medium);
+	transition: background-color var(--transition-duration-150) var(--ease-in-out);
+
+	[data-libre-reader-element='control-icon'] {
+		font-size: var(--font-size-4);
+	}
+
+	&:hover {
+		background-color: var(--libre-reader-control-background-hover);
+	}
+
+	&:focus-visible {
+		outline: none;
+		box-shadow: 0 0 0 var(--size-1) var(--libre-reader-brand);
+	}
+}
+
+/* 
+# ;---------;
+# ; PLUGINS ;
+# ;---------;
+*/
+[data-libre-reader-plugin-orp-highlight] {
+	color: var(--indigo-6);
+	font-weight: var(--font-weight-bold);
+}

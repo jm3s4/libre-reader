@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DEFAULT_WPC, type LibreReader, type LibreReaderNode, WPC_ID, createReader } from '../../src';
-import { type Parameter, withParameters } from '../../src/enhancers/parameters';
+import { type Parameter, withParameters } from '../../src/providers/parameters';
 
 describe('goBack', () => {
 	let nodes: LibreReaderNode[];
@@ -26,7 +26,7 @@ describe('goBack', () => {
 			htmlLabelHint: 'Test WPC',
 			value: DEFAULT_WPC,
 		};
-		reader = createReader({ nodes, enhancers: [withParameters()] });
+		reader = createReader({ nodes, providers: [withParameters()] });
 	});
 
 	it('should go back and not go beyond the first node', () => {
@@ -34,19 +34,19 @@ describe('goBack', () => {
 		reader.ctx.update((state) => ({ ...state, checkpoint: 8 }));
 
 		for (let i = nodes.length - 1; i >= 0; i--) {
-			expect(reader.ctx.state.checkpoint).toBe(i);
+			expect(reader.ctx.snapshot.checkpoint).toBe(i);
 			reader.goBack();
 		}
 
 		// Try to go back again (checkpoint should not change)
 		reader.goBack();
-		expect(reader.ctx.state.checkpoint).toBe(0);
+		expect(reader.ctx.snapshot.checkpoint).toBe(0);
 
 		// Try to go back multiple times (checkpoint should not change)
 		for (let i = 0; i < 10; i++) {
 			reader.goBack();
 		}
-		expect(reader.ctx.state.checkpoint).toBe(0);
+		expect(reader.ctx.snapshot.checkpoint).toBe(0);
 	});
 
 	it('should handle different wordsPerCycle (WPC) values', () => {
@@ -58,25 +58,25 @@ describe('goBack', () => {
 		// Test with WPC = 3
 		reader.api.parameters?.updateParameter(WPC_ID, { value: 3 });
 		reader.goBack();
-		expect(reader.ctx.state.checkpoint).toBe(5);
+		expect(reader.ctx.snapshot.checkpoint).toBe(5);
 		reader.ctx.update((state) => ({ ...state, checkpoint: 8 }));
 
 		// Test with WPC = 4
 		reader.api.parameters?.updateParameter(WPC_ID, { value: 4 });
 		reader.goBack();
-		expect(reader.ctx.state.checkpoint).toBe(4);
+		expect(reader.ctx.snapshot.checkpoint).toBe(4);
 		reader.ctx.update((state) => ({ ...state, checkpoint: 8 }));
 
 		// Test with WPC = 5
 		reader.api.parameters?.updateParameter(WPC_ID, { value: 5 });
 		reader.goBack();
-		expect(reader.ctx.state.checkpoint).toBe(3);
+		expect(reader.ctx.snapshot.checkpoint).toBe(3);
 		reader.ctx.update((state) => ({ ...state, checkpoint: 8 }));
 
 		// Test with WPC = 8
 		reader.api.parameters?.updateParameter(WPC_ID, { value: 8 });
 		reader.goBack();
-		expect(reader.ctx.state.checkpoint).toBe(0);
+		expect(reader.ctx.snapshot.checkpoint).toBe(0);
 	});
 
 	it('should handle edge case with WPC larger than current checkpoint', () => {
@@ -88,7 +88,7 @@ describe('goBack', () => {
 		// Set WPC to 10 (larger than current checkpoint)
 		reader.api.parameters?.updateParameter(WPC_ID, { value: 10 });
 		reader.goBack();
-		expect(reader.ctx.state.checkpoint).toBe(0);
+		expect(reader.ctx.snapshot.checkpoint).toBe(0);
 	});
 
 	it('should work with an empty node list', () => {
@@ -96,7 +96,7 @@ describe('goBack', () => {
 		reader = createReader({ nodes });
 
 		reader.goBack();
-		expect(reader.ctx.state.checkpoint).toBe(0);
+		expect(reader.ctx.snapshot.checkpoint).toBe(0);
 	});
 
 	it('should work with a single node', () => {
@@ -104,9 +104,9 @@ describe('goBack', () => {
 		reader = createReader({ nodes });
 
 		reader.goBack();
-		expect(reader.ctx.state.checkpoint).toBe(0);
+		expect(reader.ctx.snapshot.checkpoint).toBe(0);
 
 		reader.goBack();
-		expect(reader.ctx.state.checkpoint).toBe(0);
+		expect(reader.ctx.snapshot.checkpoint).toBe(0);
 	});
 });

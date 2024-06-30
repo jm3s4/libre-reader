@@ -1,21 +1,21 @@
 import { DEFAULT_WPC, DEFAULT_WPM, WPC_ID, WPM_ID } from './constants';
 import { LibreReaderContext } from './context';
-import { defineGenerateAdjacentChunksFunction } from './core/generate-adjacent-chunks';
-import { defineGenerateChunksFunction } from './core/generate-chunks';
 import { defineGoBackFunction } from './core/go-back';
 import { defineGoNextFunction } from './core/go-next';
 import { defineGoToEndFunction } from './core/go-to-end';
 import { defineGoToStartFunction } from './core/go-to-start';
 import { definePauseFunction } from './core/pause';
 import { definePlayFunction } from './core/play';
-import type { LibreReaderEnhancer, LibreReaderEnhancerAPI } from './enhancer';
 import { LibreReaderEventManager } from './event';
 import type { LibreReaderNode } from './node';
 import type { LibreReaderParser } from './parser';
 import { type LibreReaderPlugin, LibreReaderPluginManager } from './plugin';
+import type { LibreReaderProvider, LibreReaderProviderAPI } from './provider';
+import { type LibreReaderTheme, LibreReaderThemeManager } from './theme';
 
 export type LibreReaderBaseOptions = {
 	plugins?: LibreReaderPlugin[];
+	themes?: LibreReaderTheme[];
 };
 
 export type LibreReaderParserOptions = {
@@ -39,17 +39,18 @@ export type LibreReaderNodesOptions = {
  */
 export type LibreReaderOptions = LibreReaderBaseOptions & (LibreReaderParserOptions | LibreReaderNodesOptions);
 
-export type LibreReaderEnhancedOptions = LibreReaderOptions & { enhanced?: LibreReaderEnhancer[] };
+export type LibreReaderEnhancedOptions = LibreReaderOptions & { providers?: LibreReaderProvider[] };
 
 /**
  * Core class that handles nodes loading, plugin management, and provides access to the global reader context.
  */
 export class LibreReader {
-	api: LibreReaderEnhancerAPI = {};
-	eventManager = new LibreReaderEventManager();
+	api: LibreReaderProviderAPI = {};
 	pluginManager = new LibreReaderPluginManager(this);
+	themeManager = new LibreReaderThemeManager();
+	eventManager = new LibreReaderEventManager();
 
-	#context = new LibreReaderContext(this);
+	#context = new LibreReaderContext();
 
 	/**
 	 * Public accessor for the LibreReaderContext.
@@ -93,43 +94,12 @@ export class LibreReader {
 		return DEFAULT_WPC;
 	}
 
-	/** Gets the `LibreReaderNode` at the current checkpoint. */
-	get currentNode() {
-		return this.ctx.nodesList.get(this.ctx.state.checkpoint);
-	}
-
-	/** Gets the first `LibreReaderNode` in the document. */
-	get firstNode() {
-		return this.ctx.nodesList.get(0);
-	}
-
-	/** Gets the last `LibreReaderNode` in the document. */
-	get lastNode() {
-		return this.ctx.nodesList.get(this.ctx.nodesList.size - 1);
-	}
-
-	/**
-	 * Gets the current value to display, consisting of the concatenated values of the next `wpc` nodes.
-	 */
-	get currentValue() {
-		let value = '';
-		for (let i = 0; i < this.wpc; i++) {
-			const node = this.ctx.nodesList.get(this.ctx.state.checkpoint + i);
-			if (node) {
-				value += `${node.value} `;
-			}
-		}
-		return value.trim();
-	}
-
 	play: ReturnType<typeof definePlayFunction>;
 	pause: ReturnType<typeof definePauseFunction>;
 	goToStart: ReturnType<typeof defineGoToStartFunction>;
 	goToEnd: ReturnType<typeof defineGoToEndFunction>;
 	goBack: ReturnType<typeof defineGoBackFunction>;
 	goNext: ReturnType<typeof defineGoNextFunction>;
-	generateChunks: ReturnType<typeof defineGenerateChunksFunction>;
-	generateAdjacentChunks: ReturnType<typeof defineGenerateAdjacentChunksFunction>;
 
 	constructor(options: LibreReaderEnhancedOptions) {
 		if ('parser' in options) {
@@ -138,8 +108,9 @@ export class LibreReader {
 			this.#loadNodesEagerly(options.nodes);
 		}
 
-		this.#loadEnhancers(options.enhanced ?? []);
+		this.#loadProviders(options.providers ?? []);
 		this.#loadPlugins(options.plugins ?? []);
+		this.#loadThemes(options.themes ?? []);
 
 		this.play = definePlayFunction(this).bind(this);
 		this.pause = definePauseFunction(this).bind(this);
@@ -147,8 +118,6 @@ export class LibreReader {
 		this.goToEnd = defineGoToEndFunction(this).bind(this);
 		this.goBack = defineGoBackFunction(this).bind(this);
 		this.goNext = defineGoNextFunction(this).bind(this);
-		this.generateChunks = defineGenerateChunksFunction(this).bind(this);
-		this.generateAdjacentChunks = defineGenerateAdjacentChunksFunction(this).bind(this);
 	}
 
 	rebootParser(parser: LibreReaderParser) {
@@ -158,8 +127,7 @@ export class LibreReader {
 	}
 
 	dispose() {
-		this.ctx.reset();
-
+		this.ctx.dispose();
 		this.pluginManager.dispose();
 	}
 
@@ -172,7 +140,7 @@ export class LibreReader {
 		for (const node of nodes ?? []) {
 			this.ctx.nodesList.set(node.id, node);
 
-			if (!this.ctx.state.hasLoadedFirstNodes && this.ctx.nodesList.size % this.wpc === 0) {
+			if (!this.ctx.snapshot.hasLoadedFirstNodes && this.ctx.nodesList.size % this.wpc === 0) {
 				this.ctx.update((state) => ({ ...state, hasLoadedFirstNodes: true }));
 				this.eventManager.emit('loadFirstNodes');
 			}
@@ -217,7 +185,7 @@ export class LibreReader {
 
 			nodeId++;
 
-			if (!this.ctx.state.hasLoadedFirstNodes && this.ctx.nodesList.size % this.wpc === 0) {
+			if (!this.ctx.snapshot.hasLoadedFirstNodes && this.ctx.nodesList.size % this.wpc === 0) {
 				this.ctx.update((state) => ({ ...state, hasLoadedFirstNodes: true }));
 				this.eventManager.emit('loadFirstNodes');
 			}
@@ -228,11 +196,11 @@ export class LibreReader {
 	}
 
 	/**
-	 * Loads an array of enhancers with the factory function of each enhancer.
-	 * @param enhancers Array of LibreReaderEnhancer instances to load.
+	 * Loads an array of providers with the factory function of each provider.
+	 * @param providers Array of LibreReaderProvider instances to load.
 	 */
-	#loadEnhancers(enhancers: LibreReaderEnhancer[]) {
-		for (const enhance of enhancers) {
+	#loadProviders(providers: LibreReaderProvider[]) {
+		for (const enhance of providers) {
 			enhance(this);
 		}
 	}
@@ -244,6 +212,16 @@ export class LibreReader {
 	#loadPlugins(plugins: LibreReaderPlugin[]) {
 		for (const plugin of plugins) {
 			this.pluginManager.load(plugin);
+		}
+	}
+
+	/**
+	 * Loads an array of themes with the LibreReaderThemeManager.
+	 * @param themes Array of LibreReaderTheme instances to load.
+	 */
+	#loadThemes(themes: LibreReaderTheme[]) {
+		for (const theme of themes) {
+			this.themeManager.load(theme);
 		}
 	}
 }

@@ -31,7 +31,7 @@ describe('LibreReader', () => {
 
 		expect(reader.ctx.nodesList.size).toBe(2);
 		setTimeout(() => {
-			expect(reader.ctx.state.hasLoadedAllNodes).toBe(true);
+			expect(reader.ctx.snapshot.hasLoadedAllNodes).toBe(true);
 		});
 	});
 
@@ -48,7 +48,7 @@ describe('LibreReader', () => {
 		}
 
 		setTimeout(() => {
-			expect(reader.ctx.state.hasLoadedAllNodes).toBe(true);
+			expect(reader.ctx.snapshot.hasLoadedAllNodes).toBe(true);
 		});
 	});
 

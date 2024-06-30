@@ -31,7 +31,7 @@ describe('pause', () => {
 			},
 		});
 
-		expect(reader.ctx.state.isPlaying).toBe(false);
+		expect(reader.ctx.snapshot.isPlaying).toBe(false);
 	});
 
 	it('should pause immediately when called at the beginning of playback', async () => {
@@ -41,7 +41,7 @@ describe('pause', () => {
 		reader.pause();
 
 		await playPromise;
-		expect(reader.ctx.state.isPlaying).toBe(false);
+		expect(reader.ctx.snapshot.isPlaying).toBe(false);
 	});
 
 	it('should pause after a specified delay', async () => {
@@ -52,7 +52,7 @@ describe('pause', () => {
 		setTimeout(() => reader.pause(), delayMs);
 
 		await new Promise((resolve) => setTimeout(resolve, delayMs + 100)); // Wait a bit longer than the delay
-		expect(reader.ctx.state.isPlaying).toBe(false);
+		expect(reader.ctx.snapshot.isPlaying).toBe(false);
 	});
 
 	it('should resume from the correct checkpoint after pause and play', async () => {
@@ -69,15 +69,15 @@ describe('pause', () => {
 			},
 		});
 
-		expect(reader.ctx.state.checkpoint).toBe(3);
-		expect(reader.ctx.state.isPlaying).toBe(false);
+		expect(reader.ctx.snapshot.checkpoint).toBe(3);
+		expect(reader.ctx.snapshot.isPlaying).toBe(false);
 
 		await reader.play({
 			timer: mockLibreReaderTimer,
 			onPlayIteration: () => {
 				if (!isResumed) {
-					expect(reader.ctx.state.checkpoint).toBe(4);
-					expect(reader.ctx.state.isPlaying).toBe(true);
+					expect(reader.ctx.snapshot.checkpoint).toBe(4);
+					expect(reader.ctx.snapshot.isPlaying).toBe(true);
 				}
 
 				isResumed = true;

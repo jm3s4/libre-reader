@@ -10,7 +10,7 @@
 	const reader = getContext<LibreReader>('reader');
 
 	const { precedingNodes: initialPrecedingNodes, followingNodes: initialFollowingNodes } =
-		reader.generateAdjacentChunks(reader.ctx.state.checkpoint, {
+		adjacentChunks(reader.ctx.snapshot.checkpoint, {
 			precedingNodesSize: 0,
 			followingNodesSize: FOLLOWING_NODES_SIZE,
 		});
@@ -27,7 +27,7 @@
 	function updateValue() {
 		value = reader.currentValue;
 
-		({ precedingNodes, followingNodes } = reader.generateAdjacentChunks(reader.ctx.state.checkpoint, {
+		({ precedingNodes, followingNodes } = adjacentChunks(reader.ctx.snapshot.checkpoint, {
 			precedingNodesSize: PRECEDING_NODES_SIZE,
 			followingNodesSize: FOLLOWING_NODES_SIZE,
 		}));
@@ -42,7 +42,7 @@
 	}
 
 	reader.eventManager.on('context:update', updateValue);
-	reader.eventManager.on('enhancer:parameters:update', updateValue);
+	reader.eventManager.on('provider:parameters:update', updateValue);
 </script>
 
 <section class="radial-background grid place-items-center w-full h-full rounded overflow-hidden">

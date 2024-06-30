@@ -32,7 +32,10 @@ export function definePlugin<T>(
 	name: string,
 	setupFn: LibreReaderPluginSetupFn<T>,
 ): (config?: T) => LibreReaderPlugin<T> {
-	return (config) => ({ name, setup: (reader) => setupFn(reader, config) });
+	return (config) => ({
+		name,
+		setup: (reader) => setupFn(reader, config),
+	});
 }
 
 /**
@@ -64,7 +67,7 @@ export class LibreReaderPluginManager {
 	load(plugin: LibreReaderPlugin) {
 		if (typeof window === 'undefined') {
 			throw new Error(
-				'LibreReader plugins can only be used in browser environments. Make sure your components are mounted before registering any plugins.',
+				'LibreReader plugins can only be loaded in browser environments. Make sure your components are mounted before registering any plugins.',
 			);
 		}
 

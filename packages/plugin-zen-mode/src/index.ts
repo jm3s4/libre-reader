@@ -17,11 +17,10 @@ export default definePlugin<PluginConfig>('zen-mode', (reader, config) => {
 
 	controls?.addControl({
 		id: 'control-zen-mode',
-		type: 'toggle',
-		variant: 'default',
+		type: 'button',
 		position: 'right',
 		icon: 'noto-v1:letter-z',
-		tooltip: 'Toggle Zen Mode',
+		hint: 'Toggle Zen Mode',
 		onClick: () => handleZenModeChange(reader, element),
 	});
 

@@ -1,0 +1,36 @@
+{
+	"name": "@libre-reader/plugin-mouse-gestures",
+	"version": "0.0.0",
+	"description": "Control de reader's behavior with mouse gestures",
+	"keywords": ["libre-reader", "reader", "speed-reader", "text-to-speech", "pdf", "epub", "mobi", "docx"],
+	"homepage": "https://github.com/jm2097/libre-reader/tree/main/packages/plugin-mouse-gestures#readme",
+	"bugs": {
+		"url": "https://github.com/jm2097/libre-reader/issues"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/jm2097/libre-reader",
+		"directory": "packages/plugin-mouse-gestures"
+	},
+	"license": "MIT",
+	"author": "Juan Mesa <juanmesa2097@proton.me>",
+	"sideEffects": false,
+	"type": "module",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.mjs"
+		}
+	},
+	"main": "./dist/index.mjs",
+	"module": "./dist/index.mjs",
+	"types": "./dist/index.d.ts",
+	"files": ["dist"],
+	"scripts": {
+		"build": "unbuild",
+		"stub": "unbuild --stub"
+	},
+	"publishConfig": {
+		"access": "public"
+	}
+}
