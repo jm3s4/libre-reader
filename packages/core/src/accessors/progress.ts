@@ -1,4 +1,4 @@
-import type { LibreReader } from '../reader';
+import type { LibreReader } from '../reader.ts';
 
 /**
  * Calculates the reader progress based on the current checkpoint and total nodes.

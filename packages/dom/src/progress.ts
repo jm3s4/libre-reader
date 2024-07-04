@@ -122,8 +122,6 @@ export function mountProgress(reader: LibreReader, container: HTMLElement) {
 		const clientX = event instanceof TouchEvent ? event.touches[0].clientX : event.clientX;
 		const checkpoint = calculateCheckpointFromClientX(clientX);
 
-		console.log(checkpoint);
-
 		updatePreview(checkpoint);
 		updatePreviewPosition(clientX);
 		previewVisible.value = true;

@@ -1,4 +1,4 @@
-import type { LibreReader } from '../reader';
+import type { LibreReader } from '../reader.ts';
 
 /**
  * Gets the last `LibreReaderNode`.
