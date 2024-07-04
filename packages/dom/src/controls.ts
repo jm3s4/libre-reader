@@ -1,6 +1,7 @@
 import type { Control, LibreReader } from '@libre-reader/core';
-import 'iconify-icon';
 import { html, render, signal } from 'uhtml/preactive';
+
+import 'iconify-icon';
 
 export function mountControls(reader: LibreReader, container: HTMLElement) {
 	const { ctx, api } = reader;

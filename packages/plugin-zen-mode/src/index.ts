@@ -1,7 +1,7 @@
 import { type LibreReader, definePlugin } from '@libre-reader/core';
 
 type PluginConfig = {
-	fullscreenElement: HTMLElement | undefined | null;
+	fullscreenElement: Element | null | undefined;
 };
 
 export default definePlugin<PluginConfig>('zen-mode', (reader, config) => {
@@ -25,11 +25,13 @@ export default definePlugin<PluginConfig>('zen-mode', (reader, config) => {
 	});
 
 	reader.eventManager.on('finish', () => {
-		exitFullscreen();
+		if (document.fullscreenElement) {
+			exitFullscreen();
+		}
 	});
 });
 
-function handleZenModeChange(reader: LibreReader, element: HTMLElement) {
+function handleZenModeChange(reader: LibreReader, element: Element) {
 	if (document.fullscreenElement) {
 		exitFullscreen();
 		reader.eventManager.emit('plugin:zenMode:change', false);
@@ -39,7 +41,7 @@ function handleZenModeChange(reader: LibreReader, element: HTMLElement) {
 	}
 }
 
-function enterFullscreen(element: HTMLElement) {
+function enterFullscreen(element: Element) {
 	element.requestFullscreen();
 }
 

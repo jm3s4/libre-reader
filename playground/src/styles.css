@@ -1,4 +1,6 @@
-@import 'https://unpkg.com/open-props/normalize.min.css';
+/* @import 'https://unpkg.com/open-props/normalize.min.css';
+@import 'https://unpkg.com/open-props';
+@import 'https://unpkg.com/open-props/blue-hsl.min.css'; */
 
 :root {
 	font-synthesis: none;
@@ -15,4 +17,215 @@ body {
 
 body {
 	min-width: 320px;
+}
+
+[data-libre-reader-element='reader'] {
+	--libre-reader-brand: theme('colors.lime.5');
+
+	--libre-reader-text-1: theme('colors.stone.100');
+	--libre-reader-text-2: theme('colors.stone.200');
+
+	--libre-reader-surface-1: theme('colors.stone.950');
+	--libre-reader-surface-2: theme('colors.stone.900');
+	--libre-reader-surface-3: theme('colors.stone.800');
+	--libre-reader-surface-4: theme('colors.stone.700');
+
+	--libre-reader-radius: theme('borderRadius.md');
+
+	--libre-reader-display-background: var(--libre-reader-surface-2);
+	--libre-reader-display-foreground: var(--libre-reader-text-1);
+
+	--libre-reader-controls-background: var(--libre-reader-surface-3);
+	--libre-reader-controls-foreground: var(--libre-reader-text-1);
+
+	--libre-reader-control-background: var(--libre-reader-surface-3);
+	--libre-reader-control-background-hover: var(--libre-reader-surface-4);
+
+	font-family: var(--font-sans);
+}
+
+[data-libre-reader-element='reader'] {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	background-color: var(--libre-reader-surface-1);
+	color: var(--libre-reader-text-1);
+
+	@apply overflow-hidden; /* TODO: Find solution for floating-ui overflow issue */
+}
+
+/* 
+# ;---------;
+# ; DISPLAY ;
+# ;---------;
+*/
+[data-libre-reader-element='display'] {
+	background-color: var(--libre-reader-display-background);
+	color: var(--libre-reader-display-foreground);
+
+	@apply flex-1 flex flex-col gap-32;
+	@apply text-6xl;
+	@apply overflow-hidden;
+
+	border-radius: var(--libre-reader-radius);
+
+	width: 100%;
+
+	[data-libre-reader-element='display-text'],
+	[data-libre-reader-element='display-contextual-preceding-nodes'],
+	[data-libre-reader-element='display-contextual-following-nodes'] {
+		@apply relative;
+	}
+
+	[data-libre-reader-element='display-contextual-preceding-nodes-container'],
+	[data-libre-reader-element='display-contextual-following-nodes-container'] {
+		@apply container;
+	}
+
+	[data-libre-reader-element='display-contextual-preceding-nodes'] {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end;
+
+		&::before {
+			@apply h-[80%] content-[''] absolute inset-x-0 top-0 pointer-events-none;
+			@apply bg-gradient-to-b from-orange-950 via-orange-950/70 to-transparent;
+		}
+	}
+
+	[data-libre-reader-element='display-contextual-following-nodes'] {
+		@apply flex-1;
+
+		&::after {
+			@apply h-[80%] content-[''] absolute inset-x-0 bottom-0 pointer-events-none;
+			@apply bg-gradient-to-t from-orange-950 via-orange-950/70 to-transparent;
+		}
+	}
+}
+
+[data-libre-reader-element='contextual-node'] {
+	cursor: pointer;
+	@apply text-base;
+	color: var(--libre-reader-text-2);
+
+	&:hover {
+		@apply cursor-pointer underline underline-orange text-foreground bg-orange/20;
+	}
+}
+
+/* 
+# ;----------;
+# ; PROGRESS ;
+# ;----------;
+*/
+[data-libre-reader-element='progress'] {
+	@apply relative w-full h-4;
+}
+
+[data-libre-reader-element='slider'] {
+	@apply relative flex w-full h-full items-center gap-0.5 overflow-hidden bg-orange/10 cursor-ew-resize select-none;
+}
+
+[data-libre-reader-element='slider-progress'] {
+	@apply absolute inset-y-0 h-full bg-orange/30 flex items-center justify-end;
+}
+
+[data-libre-reader-element='slider-handle'] {
+	@apply w-5 h-full bg-white;
+}
+
+[data-libre-reader-element='slider-chapters'] {
+	@apply absolute inset-y-0 w-full h-full grid grid-flow-col gap-1 pointer-events-none;
+}
+
+[data-libre-reader-element='slider-chapter'] {
+	@apply flex-1 grid place-items-center text-[10px] font-300 bg-orange/10 leading-none whitespace-nowrap;
+}
+
+[data-libre-reader-element='preview'] {
+	@apply absolute bottom-10 rounded shadow border-1 p-2 w-[350px] bg-black;
+}
+
+[data-libre-reader-element='preview-metadata'] {
+	@apply text-sm list-disc list-inside;
+}
+
+[data-libre-reader-element='preview-text'] {
+	@apply mt-6;
+}
+
+[data-libre-reader-element='preview-highlight'] {
+	@apply bg-orange text-black font-medium px-1;
+}
+
+/* 
+# ;----------;
+# ; CONTROLS ;
+# ;----------;
+*/
+[data-libre-reader-element='controls'] {
+	@apply h-[55px] p-3;
+
+	background-color: var(--libre-reader-controls-background);
+	color: var(--libre-reader-controls-foreground);
+	border-top: var(--border-size-1) solid var(--libre-reader-surface-2);
+}
+
+[data-libre-reader-element='controls-layout'] {
+	@apply h-full flex items-center justify-between gap-4;
+}
+
+[data-libre-reader-element='controls-group'] {
+	@apply flex items-center gap-3;
+}
+
+[data-libre-reader-element='control'] {
+	@apply h-8 px-4 py-2;
+	@apply flex items-center justify-center gap-2;
+	@apply whitespace-nowrap;
+	@apply text-sm;
+
+	border: none;
+	border-radius: var(--libre-reader-radius);
+
+	background-color: var(--libre-reader-control-background);
+	color: var(--libre-reader-text-1);
+	font-weight: var(--font-weight-medium);
+	transition: background-color var(--transition-duration-150) var(--ease-in-out);
+
+	[data-libre-reader-element='control-icon'] {
+		@apply text-lg;
+	}
+
+	&:hover {
+		background-color: var(--libre-reader-control-background-hover);
+	}
+
+	&:focus-visible {
+		@apply outline-none ring-2 ring-offset-2;
+	}
+
+	&:active {
+		@apply scale-90;
+	}
+}
+
+/* 
+# ;---------;
+# ; PLUGINS ;
+# ;---------;
+*/
+[data-libre-reader-plugin-orp-highlight] {
+	color: var(--libre-reader-brand);
+	font-weight: var(--font-weight-bold);
+	position: relative;
+
+	&::before {
+		@apply content-[''] w-px h-[100px] absolute left-1/2 translate-x-[-50%] bottom-[130%] bg-orange-500/80;
+	}
+
+	&::after {
+		@apply content-[''] w-px h-[100px] absolute left-1/2 translate-x-[-50%] top-[130%] bg-orange-500/80;
+	}
 }

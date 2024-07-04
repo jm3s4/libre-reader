@@ -7,5 +7,5 @@ import type { LibreReader } from '../reader';
  * @return The last `LibreReaderNode`.
  */
 export function lastNode({ ctx }: LibreReader) {
-	return ctx.nodesList.get(0);
+	return ctx.nodesList.get(ctx.nodesList.size - 1);
 }

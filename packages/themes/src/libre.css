@@ -1,19 +1,22 @@
+/* 
+	Theme: Libre
+	Author: Juan Mesa
+	Description: The official theme for LibreReader. It can also serve as a foundation for other themes.
+*/
+
 @import 'https://unpkg.com/open-props';
-@import 'https://unpkg.com/open-props/green-hsl.min.css';
+@import 'https://unpkg.com/open-props/blue-hsl.min.css';
 
 [data-libre-reader-element='reader'] {
-	--libre-reader-brand: var(--green-5);
+	--libre-reader-brand: var(--jungle-4);
 
-	--libre-reader-text-1: var(--green-1);
-	--libre-reader-text-2: var(--green-2);
+	--libre-reader-text-1: var(--sand-3);
+	--libre-reader-text-2: var(--sand-5);
 
-	--libre-reader-surface-1: var(--green-12);
-	--libre-reader-surface-2: var(--green-11);
-	--libre-reader-surface-3: var(--green-10);
-	--libre-reader-surface-4: var(--green-9);
-
-	--libre-reader-shadow: var(--shadow-color);
-	--libre-reader-shadow-strength: var(--shadow-strength-medium);
+	--libre-reader-surface-1: var(--sand-12);
+	--libre-reader-surface-2: var(--sand-11);
+	--libre-reader-surface-3: var(--sand-10);
+	--libre-reader-surface-4: var(--sand-9);
 
 	--libre-reader-radius: var(--radius-2);
 
@@ -47,19 +50,70 @@
 	color: var(--libre-reader-display-foreground);
 
 	flex: 1;
-	display: grid;
-	place-items: center;
-	font-size: var(--font-size-6);
+	display: flex;
+	flex-direction: column;
+	font-size: var(--font-size-8);
 	padding: var(--size-4);
 
-	box-shadow: var(--shadow-4);
 	border-radius: var(--libre-reader-radius);
-	margin: var(--size-8);
 
-	max-width: var(--size-content-3);
-	margin-left: auto;
-	margin-right: auto;
 	width: 100%;
+
+	[data-libre-reader-element='display-text'],
+	[data-libre-reader-element='display-contextual-preceding-nodes'],
+	[data-libre-reader-element='display-contextual-following-nodes'] {
+		max-width: var(--size-content-3);
+		margin-left: auto;
+		margin-right: auto;
+	}
+
+	[data-libre-reader-element='display-contextual-preceding-nodes'] {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end;
+
+		&::before {
+			/* content: '';
+			height: 80%;
+			position: absolute;
+			left: 0;
+			right: 0;
+			top: 0;
+			pointer-events: none;
+			background: linear-gradient(
+				to bottom,
+				var(--libre-reader-display-background) 0%,
+				var(--libre-reader-display-background) 50%,
+				var(--libre-reader-surface-3) 50%,
+				var(--libre-reader-surface-3) 100%
+			); */
+		}
+	}
+
+	[data-libre-reader-element='display-contextual-following-nodes'] {
+		flex: 1;
+	}
+}
+
+[data-libre-reader-element='contextual-node'] {
+	cursor: pointer;
+	font-size: var(--font-size-2);
+	color: var(--libre-reader-text-2);
+
+	&:hover {
+		text-decoration: underline;
+	}
+}
+
+/* 
+# ;----------;
+# ; PROGRESS ;
+# ;----------;
+*/
+[data-libre-reader-element='slider'] {
+	height: var(--size-2);
+	background-color: var(--libre-reader-surface-3);
 }
 
 /* 
@@ -68,7 +122,7 @@
 # ;----------;
 */
 [data-libre-reader-element='controls'] {
-	height: var(--size-10);
+	height: var(--size-9);
 
 	background-color: var(--libre-reader-controls-background);
 	color: var(--libre-reader-controls-foreground);
@@ -91,8 +145,8 @@
 }
 
 [data-libre-reader-element='control'] {
-	height: var(--size-8);
-	padding: var(--size-2) var(--size-4);
+	height: var(--size-7);
+	padding: var(--size-4) var(--size-4);
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -103,12 +157,12 @@
 
 	background-color: var(--libre-reader-control-background);
 	color: var(--libre-reader-text-1);
-	font-size: var(--font-size-3);
+	font-size: var(--font-size-1);
 	font-weight: var(--font-weight-medium);
 	transition: background-color var(--transition-duration-150) var(--ease-in-out);
 
 	[data-libre-reader-element='control-icon'] {
-		font-size: var(--font-size-4);
+		font-size: var(--font-size-2);
 	}
 
 	&:hover {
@@ -127,6 +181,16 @@
 # ;---------;
 */
 [data-libre-reader-plugin-orp-highlight] {
-	color: var(--indigo-6);
+	color: var(--libre-reader-brand);
 	font-weight: var(--font-weight-bold);
+	position: relative;
+
+	&::before {
+		@apply h-[80%] content-[''] absolute inset-x-0 top-0 pointer-events-none;
+		background-color: var(--libre-reader-brand);
+	}
+
+	&::after {
+		@apply h-[80%] content-[''] absolute inset-x-0 top-0 pointer-events-none;
+	}
 }

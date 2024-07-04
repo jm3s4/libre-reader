@@ -35,6 +35,7 @@
 	},
 	"dependencies": {
 		"@libre-reader/core": "workspace:*",
+		"@floating-ui/dom": "^1.6.6",
 		"uhtml": "^4.5.9"
 	},
 	"devDependencies": {

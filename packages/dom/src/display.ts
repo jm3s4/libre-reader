@@ -2,8 +2,8 @@ import { type LibreReader, type LibreReaderNode, followingChunks, precedingChunk
 import DOMPurify from 'dompurify';
 import { html, render, signal } from 'uhtml/preactive';
 
-const PRECEDING_NODES_SIZE = 100;
-const FOLLOWING_NODES_SIZE = 100;
+const PRECEDING_NODES_SIZE = 200;
+const FOLLOWING_NODES_SIZE = 200;
 
 export function mountDisplay(reader: LibreReader, container: HTMLElement) {
 	const { ctx } = reader;
@@ -29,7 +29,9 @@ export function mountDisplay(reader: LibreReader, container: HTMLElement) {
 		container,
 		() => html`
 			<div data-libre-reader-element="display-contextual-preceding-nodes">
-				<div>${renderContextualNodes(reader, contextualNodes.value.preceding)}</div>
+				<div data-libre-reader-element="display-contextual-preceding-nodes-container">
+					${renderContextualNodes(reader, contextualNodes.value.preceding)}
+				</div>
 			</div>
 
 			<div
@@ -38,7 +40,9 @@ export function mountDisplay(reader: LibreReader, container: HTMLElement) {
 			></div>
 
 			<div data-libre-reader-element="display-contextual-following-nodes">
-				<div>${renderContextualNodes(reader, contextualNodes.value.following)}</div>
+				<div data-libre-reader-element="display-contextual-following-nodes-container">
+					${renderContextualNodes(reader, contextualNodes.value.following)}
+				</div>
 			</div>
 		`,
 	);

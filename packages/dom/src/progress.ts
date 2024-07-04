@@ -1,0 +1,235 @@
+import { computePosition, shift } from '@floating-ui/dom';
+import {
+	type LibreReader,
+	type LibreReaderNode,
+	currentChunks,
+	followingChunks,
+	precedingChunks,
+	progress,
+} from '@libre-reader/core';
+import { html, render, signal } from 'uhtml/preactive';
+
+export function mountProgress(reader: LibreReader, container: HTMLElement) {
+	const { ctx } = reader;
+
+	const totalNodes = signal(reader.ctx.nodesList.size - 1);
+	const currentCheckpoint = signal(reader.ctx.snapshot.checkpoint);
+
+	const previewVisible = signal(false);
+	const previewPosition = signal(0);
+	const preview = signal({
+		nodeId: 0,
+		page: 0,
+		text: {
+			preceding: '',
+			current: '',
+			following: '',
+		},
+	});
+
+	let isDragging = false;
+	let snapshotElement: HTMLElement | null = null;
+	let sliderElement: HTMLElement | null = null;
+
+	// TODO: make this dynamic
+	const CHAPTERS = ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5'];
+
+	reader.eventManager.on('loadAllNodes', () => {
+		totalNodes.value = reader.ctx.nodesList.size - 1;
+	});
+
+	ctx.subscribe(() => {
+		currentCheckpoint.value = reader.ctx.snapshot.checkpoint;
+	});
+
+	function calculateCheckpointFromClientX(clientX: number) {
+		if (!sliderElement) {
+			return 0;
+		}
+
+		const trackPosition = clientX - sliderElement.getBoundingClientRect().left;
+		const nodeWidth = sliderElement.offsetWidth / totalNodes.value;
+		const nodeIndex = trackPosition / nodeWidth;
+		return Math.max(0, Math.min(Math.round(nodeIndex), totalNodes.value));
+	}
+
+	function updatePreview(checkpoint: number) {
+		const nodes = currentChunks(reader, { fromCheckpoint: checkpoint });
+		if (nodes.length === 0) {
+			return;
+		}
+
+		const chunksToString = (nodeChunks: LibreReaderNode[]) => nodeChunks.map((node) => node.value).join(' ');
+
+		const precedingNodes = precedingChunks(reader, { fromCheckpoint: checkpoint, size: 10 });
+		const followingNodes = followingChunks(reader, { fromCheckpoint: checkpoint, size: 10 });
+
+		preview.value = {
+			nodeId: nodes[0].id,
+			page: nodes[0].page || 0,
+			text: {
+				preceding: chunksToString(precedingNodes),
+				current: chunksToString(nodes),
+				following: chunksToString(followingNodes),
+			},
+		};
+	}
+
+	function updatePreviewPosition(clientX: number) {
+		if (!snapshotElement) {
+			return;
+		}
+
+		const virtualElement = {
+			getBoundingClientRect: () => ({
+				width: 0,
+				height: 0,
+				top: 0,
+				bottom: 0,
+				right: clientX,
+				left: clientX,
+				y: 0,
+				x: clientX,
+			}),
+		};
+
+		computePosition(virtualElement, snapshotElement, {
+			middleware: [shift({ padding: 12 })],
+		}).then(({ x }) => {
+			previewPosition.value = x;
+		});
+	}
+
+	function handlePress(event: MouseEvent | TouchEvent) {
+		if (sliderElement?.contains(event.target as Node)) {
+			reader.pause();
+			isDragging = true;
+			previewVisible.value = false;
+			reader.ctx.update((state) => ({
+				...state,
+				checkpoint: preview.value.nodeId,
+			}));
+		}
+	}
+
+	function handleMove(event: MouseEvent | TouchEvent) {
+		const isHovering = sliderElement?.contains(event.target as Node);
+		if (!(isDragging || isHovering)) {
+			previewVisible.value = false;
+			return;
+		}
+
+		const clientX = event instanceof TouchEvent ? event.touches[0].clientX : event.clientX;
+		const checkpoint = calculateCheckpointFromClientX(clientX);
+
+		console.log(checkpoint);
+
+		updatePreview(checkpoint);
+		updatePreviewPosition(clientX);
+		previewVisible.value = true;
+
+		if (isDragging) {
+			reader.pause();
+			reader.ctx.update((state) => ({
+				...state,
+				checkpoint,
+			}));
+		}
+	}
+
+	function handleRelease() {
+		isDragging = false;
+		previewVisible.value = false;
+	}
+
+	function renderPreview() {
+		return html`
+			<div
+				ref=${(el: HTMLElement) => {
+					snapshotElement = el;
+				}}
+				data-libre-reader-element="preview"
+				style=${`left: ${previewPosition.value}px;`}
+			>
+				<ul data-libre-reader-element="preview-metadata">
+					<li>Page: ${preview.value.page}</li>
+					<li>Word: ${preview.value.nodeId}</li>
+				</ul>
+
+				<p data-libre-reader-element="preview-text">
+					${preview.value.text.preceding}
+					<mark data-libre-reader-element="preview-highlight">${preview.value.text.current}</mark>
+					${preview.value.text.following}
+				</p>
+			</div>
+		`;
+	}
+
+	function renderSlider() {
+		const progressPercentage = progress(reader);
+
+		return html`
+			<div
+				ref=${(el: HTMLElement) => {
+					sliderElement = el;
+				}}
+				data-libre-reader-element="slider"
+			>
+				<div data-libre-reader-element="slider-chapters">${renderChapters()}</div>
+
+				<div
+					data-libre-reader-element="slider-progress"
+					style=${`width: ${progressPercentage}%;`}
+				>
+					<span
+						data-libre-reader-element="slider-handle"
+						role="slider"
+						aria-label="Slider control for reading progress"
+						aria-valuetext="${currentCheckpoint.value}"
+						aria-valuemin="0"
+						aria-valuemax="100"
+						aria-valuenow="${progressPercentage}"
+						tabindex="0"
+					></span>
+				</div>
+			</div>
+		`;
+	}
+
+	function renderChapters() {
+		return CHAPTERS.map(
+			(chapter) => html`
+				<div
+					data-libre-reader-element="slider-chapter"
+					role="presentation"
+				>
+					${chapter}
+				</div>
+			`,
+		);
+	}
+
+	function renderProgress() {
+		return html`${previewVisible.value ? renderPreview() : ''} ${renderSlider()} `;
+	}
+
+	render(container, renderProgress);
+
+	// Add event listeners
+	container.addEventListener('mousedown', handlePress);
+	container.addEventListener('touchstart', handlePress);
+	window.addEventListener('mousemove', handleMove);
+	window.addEventListener('touchmove', handleMove);
+	window.addEventListener('mouseup', handleRelease);
+	window.addEventListener('touchend', handleRelease);
+
+	// Return a cleanup function
+	return () => {
+		container.removeEventListener('mousedown', handlePress);
+		container.removeEventListener('touchstart', handlePress);
+		window.removeEventListener('mousemove', handleMove);
+		window.removeEventListener('touchmove', handleMove);
+		window.removeEventListener('mouseup', handleRelease);
+		window.removeEventListener('touchend', handleRelease);
+	};
+}

@@ -25,9 +25,9 @@
 
 ## What is LibreReader?
 
-> **TL;DR:** LibreReader is a free, highly customizable, and accessible speed reading tool that helps you read faster, stay focused, and improve comprehension. It's available as a Chrome extension, web app, or NPM package, and can be extended with plugins.
+> **TL;DR:** LibreReader is a free, highly customizable, and accessible speed reading tool that helps you read faster, stay focused, and improve comprehension. It's available as a Chrome extension, web playground, or NPM packages, and can be extended with plugins.
 
-LibreReader is a highly customizable, open-source, and 100% free RSVP-based speed reader tool that makes reading more accessible and enjoyable. It enhances your productivity by allowing you to read PDFs, EPUBs, MOBIs, or simple plain text as fast as possible.
+LibreReader is a free, open-source speed reading tool with a high degree of customization. It uses a method called rapid serial visual presentation (RSVP), which displays words one at a time in quick succession, allowing for much faster reading than traditional methods. This makes reading PDFs, EPUBs, MOBIs, or simple plain text not only more efficient but also more accessible and enjoyable, ultimately boosting your productivity.
 
 The main benefits of using a reading tool like LibreReader are:
 
@@ -39,226 +39,160 @@ The main benefits of using a reading tool like LibreReader are:
 - **Convenience**: LibreReader plugins allow you to do various things such as creating reading playlists, adding bookmarks for text you find interesting, effortlessly play ambient music while reading to improve concentration and more.
 - **Advanced search**: LibreReader offers advanced search capabilities, allowing you to find specific keywords, phrases, passages within your reading material.
 
-You can use LibreReader as a Chrome extension, as a web app that can be installed as a PWA, or as a Node.js package (NPM) for your own projects. If you are a developer, you can extend the functionality of LibreReader with a simple plugin interface and share it with the world for others to use.
+You can use LibreReader as a Chrome extension, as a web playground, or as a Node.js package (NPM) for your own projects. If you are a developer, you can extend the functionality of LibreReader using a simple plugin interface and share it with others to use.
 
 ## Install the Chrome extension
 
-## Develop your own app using LibreReader
+## Use the web playground
 
-LibreReader exports core packages that enables developers to create similar RSVP-based speed readers like the LibreReader chrome extension or web playground.
+## Build your own app using LibreReader
 
-### Install dependencies
+LibreReader provides core packages that enables developers to create custom RSVP-based speed readers, similar to the LibreReader Chrome extension or web playground.
 
-1. Install the LibreReader NPM package which contains all the building blocks and core functionality.
+### Set up your project
 
-    ```sh
-    npm install libre-reader
-
-    # or
-    pnpm add libre-reader
-
-    # or
-    yarn add libre-reader
-
-    # or
-    bun add libre-reader
-    ```
-
-2. (_Optional_) Install LibreReader parsers as needed to support different formats.
+1. **Install core package**: Begin by installing the essential LibreReader core package, which contains the building blocks and core functionality:
 
     ```sh
-    # If you need to support PlainText
-    npm install @libre-reader/parser-txt
+    npm install @libre-reader/core
 
-    # If you need to support PDF
-    npm install @libre-reader/parser-pdf
-
-    # If you need to support HTML
-    npm install @libre-reader/parser-html
+    # or using your preferred package manager (pnpm, yarn, bun)
     ```
 
-3. (_Optional_) Install LibreReader plugins as needed to enhance and extend the functionality of the core package.
-
-    ```sh
-    npm install @libre-reader/plugin-zen-mode
-
-    npm install @libre-reader/plugin-vim-mode
-
-    npm install @libre-reader/plugin-library
-    ```
-
-    > [!TIP]
-    > [See if there are any community plugins](https://github.com/search?q=libre-reader&type=repositories)
-
-4. Use the factory function to create a new reader instance.
+2. **Create a reader instance**: Use the factory function `createReader()` to instantiate a new reader object. You'll need to provide an array of `LibreReaderNode` objects, which represent the text content to be read.
 
     ```ts
-    import { createReader } from "libre-reader";
+    import { createReader } from "@libre-reader/core";
 
-    const reader = createReader([
-        { id: 0, kind: 'paragraph', value: 'Hello,' },
-        { id: 1, kind: 'paragraph', value: 'world!' },
-        { id: 2, kind: 'paragraph', value: 'This' },
-        { id: 3, kind: 'paragraph', value: 'is' },
-        { id: 4, kind: 'paragraph', value: 'LibreReader!' },
-    ]);
-    ```
-
-5. (_Optional_) Specify options as needed to change the behavior of the reader.
-
-    ```ts
-    import { createReader } from "libre-reader";
-
-    const nodes = [
-        { id: 0, kind: 'paragraph', value: 'Hello,' },
-        { id: 1, kind: 'paragraph', value: 'world!' },
-        { id: 2, kind: 'paragraph', value: 'This' },
-        { id: 3, kind: 'paragraph', value: 'is' },
-        { id: 4, kind: 'paragraph', value: 'LibreReader!' },
-    ];
-
-    createReader({
-        nodes,
-        options: {
-            wordsPerMinute: 200,
-            wordsPerCycle: 2,        
-            highlightMode: 'all',
-            theme: 'solarized-dark',
-        }, 
-    });
-    ```
-
-6. (_Optional_) Use providers to extend the functionality of the reader and give context to plugins.
-
-    ```ts
-    import { createReader } from "libre-reader";
-
-    const nodes = [
-        { id: 0, kind: 'paragraph', value: 'Hello,' },
-        { id: 1, kind: 'paragraph', value: 'world!' },
-        { id: 2, kind: 'paragraph', value: 'This' },
-        { id: 3, kind: 'paragraph', value: 'is' },
-        { id: 4, kind: 'paragraph', value: 'LibreReader!' },
-    ];
-
-    createReader({
-        nodes,
-        options: {
-            wordsPerMinute: 200,
-            wordsPerCycle: 2,        
-            highlightMode: 'all',
-            theme: 'solarized-dark',
-        },
-        providers: [
-            provideShortcuts(),
-            provideInterfaceControls(),
-        ],      
-    });
-    ```
-
-7. (_Optional_) Use plugins to enhance and extend the functionality of the reader.
-
-    ```ts
-    import { createReader } from "libre-reader";
-
-    const nodes = [
-        { id: 0, kind: 'paragraph', value: 'Hello,' },
-        { id: 1, kind: 'paragraph', value: 'world!' },
-        { id: 2, kind: 'paragraph', value: 'This' },
-        { id: 3, kind: 'paragraph', value: 'is' },
-        { id: 4, kind: 'paragraph', value: 'LibreReader!' },
-    ];
-
-    createReader({
-        nodes,
-        options: {
-            wordsPerMinute: 200,
-            wordsPerCycle: 2,        
-            highlightMode: 'all',
-            theme: 'solarized-dark',
-        },
-        providers: [
-            provideShortcuts(),
-            provideInterfaceControls(),
-        ],
-        plugins: [
-            pluginZenMode({
-                mountElement: document.body,
-            }),
-            pluginVimMode(),
+    const reader = createReader({
+        nodes: [
+            { id: 0, kind: "paragraph", value: "Hello," },
+            { id: 1, kind: "paragraph", value: "world!" },
+            // ... more nodes
         ],
     });
     ```
 
-8. (_Optional_) Instead of hardcoding the nodes, use a parser to extract the nodes from a text material.
+### Use a parser
+
+Instead of manually creating nodes, you can use parsers to extract `LibreReaderNode` objects from various text formats.
+
+1. **Install parsers**: Install the parsers for the specific file types you want to support:
+
+    ```sh
+    # Example: Install parser for plain text
+
+    npm install @libre-reader/parser-txt    
+    ```
+
+2. **Use the parser**: Create a parser instance and pass your text string or buffer to it. Then, provide this parser to the `createReader()` function. The reader will utilize the parser's lazy-loading mechanism to extract nodes as needed.
 
     ```ts
-    import { createReader } from "libre-reader";
     import { Parser } from "@libre-reader/parser-txt";
+    import { createReader } from "@libre-reader/core";
 
-    const nodes = new Parser('Hello, world! This is LibreReader!').getNode();
-
-    createReader({
-        nodes,
-        options: {
-            wordsPerMinute: 200,
-            wordsPerCycle: 2,        
-            highlightMode: 'all',
-            theme: 'solarized-dark',
-        },
-        providers: [
-            provideShortcuts(),
-            provideInterfaceControls(),
-        ],
-        plugins: [
-            pluginZenMode({
-                mountElement: document.body,
-            }),
-            pluginVimMode(),
-        ],
-    });
+    const parser = new Parser("Hello, world! This is LibreReader!");
+    
+    const reader = createReader({ parser });
     ```
 
-9. (_Optional_) Add web component to render the reader.
+### Enhance with plugins
+
+LibreReader offers a variety of plugins to extend the reader's capabilities.
+
+1. **Install plugins**: Install the plugins you want to use:
+
+    ```sh
+    npm install @libre-reader/plugin-essentials @libre-reader/plugin-orp @libre-reader/plugin-keyboard-shortcuts
+    ```
+
+2. **Include in reader**: Add your chosen plugins to the plugins array when creating the reader instance:
 
     ```ts
-    // Main JS/TS entry file
-    import "@libre-reader/web-component";    
-    import type { LibreReaderWebComponent } from '@libre-reader/web-component';    
+    // ... (previous imports)
 
-    const libreReader = document.querySelector<LibreReaderWebComponent>('libre-reader');
+    import pluginEssentials from '@libre-reader/plugin-essentials';
+    import pluginKeyboardShortcuts from '@libre-reader/plugin-keyboard-shortcuts';
+    import pluginOrp from '@libre-reader/plugin-orp';
 
-    libreReader?.addEventListener('finish', () => {
-        alert('Finished!');
+    const reader = createReader({ 
+        parser,
+        plugins: [
+            pluginEssentials(),
+            pluginKeyboardShortcuts(),
+            pluginOrp(),            
+        ],
     });
     ```
+
+#### Available plugins
+
+- **Built-in**:
+  - [**plugin-library**](https://github.com/jm2097/libre-reader/tree/main/packages/plugin-library): Manage playlist and bookmarks.
+  - [**plugin-zen-mode**](https://github.com/jm2097/libre-reader/tree/main/packages/plugin-zen-mode): Create a distraction-free, fullscreen reading experience.
+  - [**plugin-vim-mode**](https://github.com/jm2097/libre-reader/tree/main/packages/plugin-vim-mode): Load Vim keybindings into LibreReader
+
+- **Community**:
+  - Explore [community-created plugins on GitHub](https://github.com/search?q=libre-reader&type=repositories) (Consider submitting a PR to add your own plugin to this list!)
+
+### Display the Reader in the browser
+
+For web applications, use the `@libre-reader/dom` package to mount the reader to a DOM element.
+
+1. Install DOM Package:
+
+    ```sh
+    npm install @libre-reader/dom
+    ```
+
+2. Mount the reader to a DOM element:
 
     ```html
-    <!-- Markup -->    
-    <libre-reader></libre-reader>
+    <!-- Markup -->
+    <div id="app"></div>
     ```
 
-### Setup for a specific environment
+    ```ts
+    // ... (previous imports)
+    import { mountReader } from "@libre-reader/dom";
 
-LibreReader is completely agnostic and supports the main JS frameworks. If the framework is not supported, it can easily be integrated using the core libraries.
+    const reader = createReader({ parser }); 
 
-- [**Web Components**](https://libre-reader.com/gettings-started/web-components)
-- [**Svelte**](https://libre-reader.com/gettings-started/svelte)
-- [**Vue**](https://libre-reader.com/gettings-started/vue)
-- [**Solid**](https://libre-reader.com/gettings-started/solid)
-- [**Angular**](https://libre-reader.com/gettings-started/angular)
-- [**React**](https://libre-reader.com/gettings-started/react)
+    mountReader(reader, {
+        attachTo: document.querySelector("#app"), 
+    });
+    ```
 
-## Built-in plugins
+### Styling
 
-- [**plugin-library**](https://github.com/jm2097/libre-reader/tree/main/packages/plugin-library): Add playlists and bookmarks to LibreReader
-- [**plugin-zen-mode**](https://github.com/jm2097/libre-reader/tree/main/packages/plugin-zen-mode): Remove distractions and make the window fullscreen
-- [**plugin-vim-mode**](https://github.com/jm2097/libre-reader/tree/main/packages/plugin-vim-mode): Load Vim keybindings into LibreReader
+When using the DOM package, custom data attributes will be added automatically to the reader DOM elements. These can be used to style the reader.
 
-## Community plugins
+```css
+[data-libre-reader-element="reader"] {
+    /* ... */
+}
+```
 
-> [!NOTE]
-> Submit a PR if you want to include your plugin on the list.
+### Themes
+
+LibreReader themes are implemented using this custom data attributes. All available themes can be found in the [themes package](./packages/themes):
+
+LibreReader provides pre-built themes (found in the [themes package](./packages/themes)) that are built using the custom data attributes mentioned above.
+
+1. **Install themes package**: Install the themes package using the `@libre-reader/themes` package:
+
+    ```sh
+    npm install @libre-reader/themes
+    ```
+
+2. **Import theme**: Import the theme you want to use in your main entry file:
+
+    ```ts
+    import '@libre-reader/themes/<theme-name>';
+    ```
+
+> [!TIP]
+> You can support multiple themes by creating a theme switcher that changes the data-attribute `[data-libre-reader-theme]`.
 
 ## Contributing
 

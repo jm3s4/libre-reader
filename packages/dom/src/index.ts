@@ -1,6 +1,7 @@
 import type { LibreReader } from '@libre-reader/core';
 import { mountControls } from './controls.ts';
 import { mountDisplay } from './display.ts';
+import { mountProgress } from './progress.ts';
 
 type LibreReaderMountOptions = {
 	attachTo: Element | null | undefined;
@@ -35,6 +36,11 @@ export function mountReader(reader: LibreReader, options: LibreReaderMountOption
 	displayContainer.setAttribute('data-libre-reader-element', 'display');
 	attachTo.append(displayContainer);
 	mountDisplay(reader, displayContainer);
+
+	const progressContainer = document.createElement('div');
+	progressContainer.setAttribute('data-libre-reader-element', 'progress');
+	attachTo.append(progressContainer);
+	mountProgress(reader, progressContainer);
 
 	const controlsContainer = document.createElement('div');
 	controlsContainer.setAttribute('data-libre-reader-element', 'controls');

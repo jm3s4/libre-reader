@@ -9,5 +9,9 @@ import type { LibreReader } from '../reader';
 export function progress({ ctx }: LibreReader) {
 	const { checkpoint } = ctx.snapshot;
 	const totalNodes = ctx.nodesList.size;
+	if (totalNodes === 0) {
+		return 0;
+	}
+
 	return (checkpoint / totalNodes) * 100;
 }
