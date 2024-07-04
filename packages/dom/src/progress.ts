@@ -42,6 +42,14 @@ export function mountProgress(reader: LibreReader, container: HTMLElement) {
 		currentCheckpoint.value = reader.ctx.snapshot.checkpoint;
 	});
 
+	/**
+	 * Calculates the checkpoint based on the client's X position within the progress bar.
+	 * This function determines the relative position of a click or touch event within the progress bar
+	 * element and returns an estimated checkpoint based on that.
+	 *
+	 * @param clientX The client's X position.
+	 * @returns The calculated checkpoint index, bounded between 0 and the size of current nodes.
+	 */
 	function calculateCheckpointFromClientX(clientX: number) {
 		if (!sliderElement) {
 			return 0;
@@ -53,6 +61,12 @@ export function mountProgress(reader: LibreReader, container: HTMLElement) {
 		return Math.max(0, Math.min(Math.round(nodeIndex), totalNodes.value));
 	}
 
+	/**
+	 * Updates the visible preview based on the current reader checkpoint with
+	 * the current node ID, preceding and following text chunks and current text.
+	 *
+	 * @param checkpoint The current reader checkpoint that indicates the word index
+	 */
 	function updatePreview(checkpoint: number) {
 		const nodes = currentChunks(reader, { fromCheckpoint: checkpoint });
 		if (nodes.length === 0) {
@@ -75,6 +89,11 @@ export function mountProgress(reader: LibreReader, container: HTMLElement) {
 		};
 	}
 
+	/**
+	 * Updates the position of the preview element based on the client's X position.
+	 *
+	 * @param clientX The client's X position.
+	 */
 	function updatePreviewPosition(clientX: number) {
 		if (!snapshotElement) {
 			return;
@@ -100,6 +119,11 @@ export function mountProgress(reader: LibreReader, container: HTMLElement) {
 		});
 	}
 
+	/**
+	 * Handles the press event on the progress bar, starting a drag operation either by a click or touch event.
+	 *
+	 * @param event The mouse or touch event that triggered the press.
+	 */
 	function handlePress(event: MouseEvent | TouchEvent) {
 		if (sliderElement?.contains(event.target as Node)) {
 			reader.pause();
@@ -112,6 +136,12 @@ export function mountProgress(reader: LibreReader, container: HTMLElement) {
 		}
 	}
 
+	/**
+	 * Handles the drag or hover events on the window, updating the reader checkpoint
+	 * based on the client's X position if the progress bar slider is being dragged.
+	 *
+	 * @param event The mouse or touch event that triggered the drag.
+	 */
 	function handleMove(event: MouseEvent | TouchEvent) {
 		const isHovering = sliderElement?.contains(event.target as Node);
 		if (!(isDragging || isHovering)) {
@@ -135,6 +165,9 @@ export function mountProgress(reader: LibreReader, container: HTMLElement) {
 		}
 	}
 
+	/**
+	 * Handles the release event on the window, ending a drag operation either by a click or touch event.
+	 */
 	function handleRelease() {
 		isDragging = false;
 		previewVisible.value = false;
@@ -146,17 +179,17 @@ export function mountProgress(reader: LibreReader, container: HTMLElement) {
 				ref=${(el: HTMLElement) => {
 					snapshotElement = el;
 				}}
-				data-libre-reader-element="preview"
+				data-libre-reader-element="progress-preview"
 				style=${`left: ${previewPosition.value}px;`}
 			>
-				<ul data-libre-reader-element="preview-metadata">
+				<ul data-libre-reader-element="progress-preview-metadata">
 					<li>Page: ${preview.value.page}</li>
 					<li>Word: ${preview.value.nodeId}</li>
 				</ul>
 
-				<p data-libre-reader-element="preview-text">
+				<p data-libre-reader-element="progress-preview-text">
 					${preview.value.text.preceding}
-					<mark data-libre-reader-element="preview-highlight">${preview.value.text.current}</mark>
+					<mark data-libre-reader-element="progress-preview-highlight">${preview.value.text.current}</mark>
 					${preview.value.text.following}
 				</p>
 			</div>
@@ -171,16 +204,16 @@ export function mountProgress(reader: LibreReader, container: HTMLElement) {
 				ref=${(el: HTMLElement) => {
 					sliderElement = el;
 				}}
-				data-libre-reader-element="slider"
+				data-libre-reader-element="progress-slider"
 			>
-				<div data-libre-reader-element="slider-chapters">${renderChapters()}</div>
+				<div data-libre-reader-element="progress-chapters">${renderChapters()}</div>
 
 				<div
-					data-libre-reader-element="slider-progress"
+					data-libre-reader-element="progress-track"
 					style=${`width: ${progressPercentage}%;`}
 				>
 					<span
-						data-libre-reader-element="slider-handle"
+						data-libre-reader-element="progress-handle"
 						role="slider"
 						aria-label="Slider control for reading progress"
 						aria-valuetext="${currentCheckpoint.value}"
@@ -198,7 +231,7 @@ export function mountProgress(reader: LibreReader, container: HTMLElement) {
 		return CHAPTERS.map(
 			(chapter) => html`
 				<div
-					data-libre-reader-element="slider-chapter"
+					data-libre-reader-element="progress-chapter"
 					role="presentation"
 				>
 					${chapter}
@@ -213,7 +246,6 @@ export function mountProgress(reader: LibreReader, container: HTMLElement) {
 
 	render(container, renderProgress);
 
-	// Add event listeners
 	container.addEventListener('mousedown', handlePress);
 	container.addEventListener('touchstart', handlePress);
 	window.addEventListener('mousemove', handleMove);
@@ -221,7 +253,6 @@ export function mountProgress(reader: LibreReader, container: HTMLElement) {
 	window.addEventListener('mouseup', handleRelease);
 	window.addEventListener('touchend', handleRelease);
 
-	// Return a cleanup function
 	return () => {
 		container.removeEventListener('mousedown', handlePress);
 		container.removeEventListener('touchstart', handlePress);

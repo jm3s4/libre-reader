@@ -175,8 +175,6 @@ When using the DOM package, custom data attributes will be added automatically t
 
 ### Themes
 
-LibreReader themes are implemented using this custom data attributes. All available themes can be found in the [themes package](./packages/themes):
-
 LibreReader provides pre-built themes (found in the [themes package](./packages/themes)) that are built using the custom data attributes mentioned above.
 
 1. **Install themes package**: Install the themes package using the `@libre-reader/themes` package:

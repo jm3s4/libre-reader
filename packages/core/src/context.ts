@@ -68,6 +68,10 @@ export class LibreReaderContext {
 		const newPartialState = updater(this.#state);
 		const newState = { ...this.#state, ...newPartialState };
 
+		if (newState.checkpoint !== this.#state.checkpoint) {
+			newState.isFinished = newState.checkpoint === this.#nodesList.size - 1;
+		}
+
 		if (JSON.stringify(this.#state) !== JSON.stringify(newState)) {
 			this.#state = newState;
 			this.#notifySubscribers();

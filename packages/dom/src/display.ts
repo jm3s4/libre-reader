@@ -2,20 +2,20 @@ import { type LibreReader, type LibreReaderNode, followingChunks, precedingChunk
 import DOMPurify from 'dompurify';
 import { html, render, signal } from 'uhtml/preactive';
 
-const PRECEDING_NODES_SIZE = 200;
-const FOLLOWING_NODES_SIZE = 200;
+const PRECEDING_NODES_SIZE = 300;
+const FOLLOWING_NODES_SIZE = 300;
 
 export function mountDisplay(reader: LibreReader, container: HTMLElement) {
 	const { ctx } = reader;
 
 	const current = signal('');
-	const contextualNodes = signal<{ preceding: LibreReaderNode[]; following: LibreReaderNode[] }>({
+	const contextNodes = signal<{ preceding: LibreReaderNode[]; following: LibreReaderNode[] }>({
 		preceding: [],
 		following: followingChunks(reader, { size: FOLLOWING_NODES_SIZE }),
 	});
 
 	ctx.subscribe(() => {
-		contextualNodes.value = {
+		contextNodes.value = {
 			preceding: precedingChunks(reader, { size: PRECEDING_NODES_SIZE }),
 			following: followingChunks(reader, { size: FOLLOWING_NODES_SIZE }),
 		};
@@ -28,9 +28,9 @@ export function mountDisplay(reader: LibreReader, container: HTMLElement) {
 	render(
 		container,
 		() => html`
-			<div data-libre-reader-element="display-contextual-preceding-nodes">
-				<div data-libre-reader-element="display-contextual-preceding-nodes-container">
-					${renderContextualNodes(reader, contextualNodes.value.preceding)}
+			<div data-libre-reader-element="display-context-preceding">
+				<div data-libre-reader-element="display-context">
+					${renderDisplayContext(reader, contextNodes.value.preceding)}
 				</div>
 			</div>
 
@@ -39,20 +39,20 @@ export function mountDisplay(reader: LibreReader, container: HTMLElement) {
 				.innerHTML=${current.value}
 			></div>
 
-			<div data-libre-reader-element="display-contextual-following-nodes">
-				<div data-libre-reader-element="display-contextual-following-nodes-container">
-					${renderContextualNodes(reader, contextualNodes.value.following)}
+			<div data-libre-reader-element="display-context-following">
+				<div data-libre-reader-element="display-context">
+					${renderDisplayContext(reader, contextNodes.value.following)}
 				</div>
 			</div>
 		`,
 	);
 }
 
-function renderContextualNodes(reader: LibreReader, nodes: LibreReaderNode[]) {
-	return nodes.map((node) => ContextualNode(node, reader));
+function renderDisplayContext(reader: LibreReader, nodes: LibreReaderNode[]) {
+	return nodes.map((node) => ContextNode(node, reader));
 }
 
-const ContextualNode = (node: LibreReaderNode, reader: LibreReader) => {
+const ContextNode = (node: LibreReaderNode, reader: LibreReader) => {
 	const updateCheckpoint = (id: number) => {
 		reader.pause();
 		reader.ctx.update((state) => ({
@@ -66,7 +66,7 @@ const ContextualNode = (node: LibreReaderNode, reader: LibreReader) => {
 			role="button"
 			tabindex="0"
 			data-libre-reader-node-id="${node.id}"
-			data-libre-reader-element="contextual-node"
+			data-libre-reader-element="display-context-node"
 			@click=${() => updateCheckpoint(node.id)}
 			@keypress=${(event: KeyboardEvent) => event.key === 'Enter' && updateCheckpoint(node.id)}
 		>

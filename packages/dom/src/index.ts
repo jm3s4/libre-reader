@@ -40,10 +40,16 @@ export function mountReader(reader: LibreReader, options: LibreReaderMountOption
 	const progressContainer = document.createElement('div');
 	progressContainer.setAttribute('data-libre-reader-element', 'progress');
 	attachTo.append(progressContainer);
-	mountProgress(reader, progressContainer);
+	const cleanupProgress = mountProgress(reader, progressContainer);
 
 	const controlsContainer = document.createElement('div');
 	controlsContainer.setAttribute('data-libre-reader-element', 'controls');
 	attachTo.append(controlsContainer);
 	mountControls(reader, controlsContainer);
+
+	return () => {
+		cleanupProgress();
+
+		reader.dispose();
+	};
 }

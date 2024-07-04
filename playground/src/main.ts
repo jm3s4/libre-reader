@@ -9,6 +9,7 @@ import { Parser } from '@libre-reader/parser-txt';
 
 import pluginEssentials from '@libre-reader/plugin-essentials';
 import pluginKeyboardShortcuts from '@libre-reader/plugin-keyboard-shortcuts';
+import pluginMicropauses from '@libre-reader/plugin-micropauses';
 import pluginOrp from '@libre-reader/plugin-orp';
 import pluginZenMode from '@libre-reader/plugin-zen-mode';
 
@@ -71,7 +72,7 @@ const parser = new Parser(DEFAULT_WELCOME_MESSAGE);
 
 const reader = createReader({
 	parser,
-	plugins: [pluginEssentials(), pluginKeyboardShortcuts(), pluginOrp()],
+	plugins: [pluginEssentials(), pluginKeyboardShortcuts(), pluginOrp(), pluginMicropauses()],
 });
 
 mountReader(reader, {
