@@ -1,6 +1,13 @@
 <script lang="ts">
 	import { cn } from '$lib/utils';
-	import type { LibreReader, LibreReaderNode, LibreReaderNodeId } from '@libre-reader/core';
+	import {
+		value as currentValue,
+		followingChunks,
+		precedingChunks,
+		type LibreReader,
+		type LibreReaderNode,
+		type LibreReaderNodeId,
+	} from '@libre-reader/core';
 	import DOMPurify from 'dompurify';
 	import { getContext } from 'svelte';
 
@@ -9,15 +16,11 @@
 
 	const reader = getContext<LibreReader>('reader');
 
-	const { precedingNodes: initialPrecedingNodes, followingNodes: initialFollowingNodes } =
-		adjacentChunks(reader.ctx.snapshot.checkpoint, {
-			precedingNodesSize: 0,
-			followingNodesSize: FOLLOWING_NODES_SIZE,
-		});
-
-	let value = $state(reader.currentValue);
-	let precedingNodes = $state<LibreReaderNode[]>(initialPrecedingNodes);
-	let followingNodes = $state<LibreReaderNode[]>(initialFollowingNodes);
+	let value = $state(currentValue(reader));
+	let precedingNodes = $state<LibreReaderNode[]>([]);
+	let followingNodes = $state<LibreReaderNode[]>(
+		followingChunks(reader, { fromCheckpoint: reader.ctx.snapshot.checkpoint, size: PRECEDING_NODES_SIZE }),
+	);
 	let updateTrigger = $state(0);
 
 	function updateCheckpoint(nodeId: LibreReaderNodeId) {
@@ -25,12 +28,12 @@
 	}
 
 	function updateValue() {
-		value = reader.currentValue;
+		const checkpoint = reader.ctx.snapshot.checkpoint;
 
-		({ precedingNodes, followingNodes } = adjacentChunks(reader.ctx.snapshot.checkpoint, {
-			precedingNodesSize: PRECEDING_NODES_SIZE,
-			followingNodesSize: FOLLOWING_NODES_SIZE,
-		}));
+		value = currentValue(reader);
+
+		precedingNodes = precedingChunks(reader, { fromCheckpoint: checkpoint, size: PRECEDING_NODES_SIZE });
+		followingNodes = followingChunks(reader, { fromCheckpoint: checkpoint, size: FOLLOWING_NODES_SIZE });
 
 		// Force re-render on each update
 		// This is necessary because:

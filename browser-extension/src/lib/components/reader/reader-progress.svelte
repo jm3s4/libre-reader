@@ -1,6 +1,12 @@
 <script lang="ts">
-	import { type VirtualElement, computePosition, shift } from '@floating-ui/dom';
-	import type { LibreReader, LibreReaderNode } from '@libre-reader/core';
+	import { computePosition, shift, type VirtualElement } from '@floating-ui/dom';
+	import {
+		currentChunks,
+		followingChunks,
+		precedingChunks,
+		type LibreReader,
+		type LibreReaderNode,
+	} from '@libre-reader/core';
 	import { getContext } from 'svelte';
 
 	const reader = getContext<LibreReader>('reader');
@@ -70,7 +76,8 @@
 
 		const chunksToString = (nodeChunks: LibreReaderNode[]) => nodeChunks.map((node) => node.value).join(' ');
 
-		const { precedingNodes, followingNodes } = adjacentChunks(reader);
+		const precedingNodes = precedingChunks(reader, { fromCheckpoint: checkpoint, size: 10 });
+		const followingNodes = followingChunks(reader, { fromCheckpoint: checkpoint, size: 10 });
 
 		snapshot = {
 			nodeId: nodes[0].id,
