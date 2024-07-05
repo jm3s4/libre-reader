@@ -1,6 +1,7 @@
 /* @import 'https://unpkg.com/open-props/normalize.min.css';
 @import 'https://unpkg.com/open-props';
 @import 'https://unpkg.com/open-props/blue-hsl.min.css'; */
+@import '@libre-reader/themes/libre.css';
 
 :root {
 	font-synthesis: none;
@@ -42,6 +43,8 @@ body {
 	--libre-reader-control-background-hover: var(--libre-reader-surface-2);
 
 	font-family: var(--font-sans);
+
+	color-scheme: dark;
 }
 
 [data-libre-reader-element='reader'] {
@@ -50,8 +53,55 @@ body {
 	height: 100%;
 	background-color: var(--libre-reader-surface-1);
 	color: var(--libre-reader-text-1);
+	@apply overflow-hidden;
+}
 
-	@apply overflow-hidden; /* TODO: Find solution for floating-ui overflow issue */
+/* 
+# ;---------;
+# ; TOOLBAR ;
+# ;---------;
+*/
+[data-libre-reader-element='toolbar'] {
+	@apply h-[55px];
+}
+
+[data-libre-reader-element='toolbar-container'] {
+	@apply container h-full flex items-center justify-between gap-4;
+}
+
+[data-libre-reader-element='toolbar-left'] {
+	@apply flex items-center gap-2;
+}
+
+[data-libre-reader-element='toolbar-center'] {
+	@apply flex items-center gap-2;
+}
+
+[data-libre-reader-element='toolbar-right'] {
+	@apply flex items-center gap-2;
+}
+
+/* 
+# ;------------;
+# ; PARAMETERS ;
+# ;------------;
+*/
+[data-libre-reader-element='parameters'] {
+	@apply grid gap-6;
+
+	label {
+		@apply text-sm mb-2 inline-block;
+	}
+}
+
+[data-libre-reader-parameter-type='checkbox'],
+[data-libre-reader-parameter-type='switch'],
+[data-libre-reader-parameter-type='color'] {
+	@apply grid grid-cols-6 gap-4 items-center;
+
+	label {
+		@apply m-0 col-span-5;
+	}
 }
 
 /* 
@@ -64,7 +114,7 @@ body {
 	color: var(--libre-reader-display-foreground);
 
 	@apply w-full relative;
-	@apply flex-1 flex flex-col gap-32;
+	@apply flex-1 grid grid-rows-5 gap-32;
 	@apply text-6xl;
 	@apply overflow-hidden;
 
@@ -72,7 +122,7 @@ body {
 }
 
 [data-libre-reader-element='display-context-preceding'] {
-	@apply relative flex-1 flex flex-col justify-end;
+	@apply relative row-span-2 flex flex-col justify-end;
 
 	&::before {
 		@apply h-[80%] content-[''] absolute inset-x-0 top-0 pointer-events-none;
@@ -81,7 +131,7 @@ body {
 }
 
 [data-libre-reader-element='display-context-following'] {
-	@apply relative flex-1;
+	@apply relative row-span-2;
 
 	&::after {
 		@apply h-[80%] content-[''] absolute inset-x-0 bottom-0 pointer-events-none;
@@ -90,7 +140,7 @@ body {
 }
 
 [data-libre-reader-element='display-context'] {
-	@apply container text-base leading-relaxed overflow-hidden;
+	@apply container text-base leading-relaxed;
 }
 
 [data-libre-reader-element='display-context-node'] {
@@ -153,7 +203,7 @@ body {
 # ;----------;
 */
 [data-libre-reader-element='controls'] {
-	@apply h-[60px] p-3;
+	@apply h-[55px] p-3;
 
 	background-color: var(--libre-reader-controls-background);
 	color: var(--libre-reader-controls-foreground);

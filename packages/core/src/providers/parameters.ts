@@ -13,19 +13,19 @@ type ParameterCommon<ValueType> = {
 };
 
 export type ParameterText = ParameterCommon<string> & {
-	type: 'text';
+	type: 'input-text';
 	placeholder?: string;
 };
 
 export type ParameterNumber = ParameterCommon<number> & {
-	type: 'number';
+	type: 'input-number';
 	min?: number;
 	max?: number;
 	step?: number;
 };
 
-export type ParameterSlider = ParameterCommon<number[]> & {
-	type: 'slider';
+export type ParameterRange = ParameterCommon<number> & {
+	type: 'range';
 	min?: number;
 	max?: number;
 	step?: number;
@@ -39,6 +39,7 @@ export type ParameterSelect = ParameterCommon<string> & {
 
 export type ParameterRadioGroup = ParameterCommon<string> & {
 	type: 'radio-group';
+	variant: 'radio' | 'button';
 	options: (string | { label: string; value: string })[];
 };
 
@@ -57,7 +58,7 @@ export type ParameterColor = ParameterCommon<string> & {
 export type Parameter =
 	| ParameterText
 	| ParameterNumber
-	| ParameterSlider
+	| ParameterRange
 	| ParameterSelect
 	| ParameterRadioGroup
 	| ParameterCheckbox
@@ -69,16 +70,16 @@ export type ParameterPositioning = {
 	after: (afterId: string) => void;
 };
 
-export function isParameterText(parameter: Parameter): parameter is ParameterText {
-	return parameter.type === 'text';
+export function isParameterInputText(parameter: Parameter): parameter is ParameterText {
+	return parameter.type === 'input-text';
 }
 
-export function isParameterNumber(parameter: Parameter): parameter is ParameterNumber {
-	return parameter.type === 'number';
+export function isParameterInputNumber(parameter: Parameter): parameter is ParameterNumber {
+	return parameter.type === 'input-number';
 }
 
-export function isParameterSlider(parameter: Parameter): parameter is ParameterSlider {
-	return parameter.type === 'slider';
+export function isParameterRange(parameter: Parameter): parameter is ParameterRange {
+	return parameter.type === 'range';
 }
 
 export function isParameterSelect(parameter: Parameter): parameter is ParameterSelect {
@@ -93,7 +94,7 @@ export function isParameterCheckbox(parameter: Parameter): parameter is Paramete
 	return parameter.type === 'checkbox';
 }
 
-export function isParameterSwitch(parameter: Parameter): parameter is ParameterSwitch {
+export function isParameterSwitch(parameter: Parameter): parameter is ParameterCheckbox {
 	return parameter.type === 'switch';
 }
 
@@ -103,9 +104,9 @@ export function isParameterColor(parameter: Parameter): parameter is ParameterCo
 
 export function isParameter(parameter: Parameter): parameter is Parameter {
 	return (
-		isParameterText(parameter) ||
-		isParameterNumber(parameter) ||
-		isParameterSlider(parameter) ||
+		isParameterInputText(parameter) ||
+		isParameterInputNumber(parameter) ||
+		isParameterRange(parameter) ||
 		isParameterSelect(parameter) ||
 		isParameterRadioGroup(parameter) ||
 		isParameterCheckbox(parameter) ||

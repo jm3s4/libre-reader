@@ -151,7 +151,8 @@
 			return;
 		}
 
-		const clientX = event instanceof TouchEvent ? event.touches[0].clientX : event.clientX;
+		const clientX =
+			window.TouchEvent && event instanceof TouchEvent ? event.touches[0].clientX : (event as MouseEvent).clientX;
 		const checkpoint = calculateCheckpointFromClientX(clientX);
 
 		updateSnapshot(checkpoint);

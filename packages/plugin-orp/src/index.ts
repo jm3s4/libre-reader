@@ -6,6 +6,7 @@ const WHITESPACE_PUNCTUATION = /^[\s\p{P}]$/u;
 export default definePlugin('orp', (reader) => {
 	reader.api.parameters?.addParameter({
 		type: 'radio-group',
+		variant: 'button',
 		id: 'orp-highlight-mode',
 		options: [
 			{ label: 'None', value: 'none' },
@@ -20,6 +21,7 @@ export default definePlugin('orp', (reader) => {
 		type: 'switch',
 		id: 'orp-highlight-custom-color',
 		label: 'ORP custom color',
+		htmlLabelHint: "If disabled, the theme's primary color will be used.",
 		value: false,
 	});
 

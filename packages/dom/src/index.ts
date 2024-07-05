@@ -2,6 +2,24 @@ import type { LibreReader } from '@libre-reader/core';
 import { mountControls } from './controls.ts';
 import { mountDisplay } from './display.ts';
 import { mountProgress } from './progress.ts';
+import { mountToolbar } from './toolbar/toolbar.ts';
+
+import 'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/components/button/button.js';
+import 'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/components/checkbox/checkbox.js';
+import 'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/components/color-picker/color-picker.js';
+import 'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/components/dialog/dialog.js';
+import 'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/components/drawer/drawer.js';
+import 'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/components/dropdown/dropdown.js';
+import 'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/components/input/input.js';
+import 'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/components/menu/menu.js';
+import 'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/components/option/option.js';
+import 'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/components/radio-button/radio-button.js';
+import 'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/components/radio-group/radio-group.js';
+import 'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/components/radio/radio.js';
+import 'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/components/range/range.js';
+import 'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/components/select/select.js';
+import 'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/components/switch/switch.js';
+import 'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/components/tooltip/tooltip.js';
 
 type LibreReaderMountOptions = {
 	attachTo: Element | null | undefined;
@@ -31,6 +49,11 @@ export function mountReader(reader: LibreReader, options: LibreReaderMountOption
 	}
 
 	attachTo.setAttribute('data-libre-reader-element', 'reader');
+
+	const toolbarContainer = document.createElement('div');
+	toolbarContainer.setAttribute('data-libre-reader-element', 'toolbar');
+	attachTo.append(toolbarContainer);
+	mountToolbar(reader, toolbarContainer);
 
 	const displayContainer = document.createElement('div');
 	displayContainer.setAttribute('data-libre-reader-element', 'display');

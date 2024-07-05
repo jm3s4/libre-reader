@@ -14,7 +14,7 @@ export function mountDisplay(reader: LibreReader, container: HTMLElement) {
 		following: followingChunks(reader, { size: FOLLOWING_NODES_SIZE }),
 	});
 
-	ctx.subscribe(() => {
+	const updateValue = () => {
 		contextNodes.value = {
 			preceding: precedingChunks(reader, { size: PRECEDING_NODES_SIZE }),
 			following: followingChunks(reader, { size: FOLLOWING_NODES_SIZE }),
@@ -23,7 +23,10 @@ export function mountDisplay(reader: LibreReader, container: HTMLElement) {
 		const v = value(reader);
 		const sanitized = DOMPurify.sanitize(reader.api.displayMutations?.applyMutations(v) ?? v);
 		current.value = sanitized;
-	});
+	};
+
+	ctx.subscribe(updateValue);
+	reader.eventManager.on('provider:parameters:update', updateValue);
 
 	render(
 		container,

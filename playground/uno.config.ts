@@ -1,5 +1,5 @@
 import extractorSvelte from '@unocss/extractor-svelte';
-import { defineConfig, presetUno, transformerDirectives, transformerVariantGroup } from 'unocss';
+import { defineConfig, presetTypography, presetUno, transformerDirectives, transformerVariantGroup } from 'unocss';
 
 export default defineConfig({
 	content: {
@@ -26,6 +26,6 @@ export default defineConfig({
 		},
 	},
 	extractors: [extractorSvelte()],
-	presets: [presetUno()],
+	presets: [presetUno(), presetTypography()],
 	transformers: [transformerDirectives(), transformerVariantGroup()],
 });

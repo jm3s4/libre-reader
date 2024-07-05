@@ -34,8 +34,9 @@
 		"access": "public"
 	},
 	"dependencies": {
-		"@libre-reader/core": "workspace:*",
 		"@floating-ui/dom": "^1.6.6",
+		"@libre-reader/core": "workspace:*",
+		"@microsoft/fast-components": "^2.30.6",
 		"uhtml": "^4.5.9"
 	},
 	"devDependencies": {
