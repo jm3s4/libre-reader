@@ -1,20 +1,20 @@
-import type { LibreReader, SettingSelect } from '@libre-reader/core';
+import type { LibreReader, SettingsFieldSelect } from '@libre-reader/core';
 import { html } from 'uhtml/preactive';
 import { FieldLabel } from './field-label.ts';
 
-export function FieldSelect(param: SettingSelect, reader: LibreReader) {
+export function FieldSelect(field: SettingsFieldSelect, reader: LibreReader) {
 	const handler = (event: Event) => {
 		const value = (event.target as HTMLInputElement).value;
-		reader.api.settings?.updateSetting(param.id, { value });
+		reader.api.settings?.updateField(field.id, { value });
 	};
 
 	return html`
-		${FieldLabel(param)}
+		${FieldLabel(field)}
 		<sl-select
-			id="${param.id}"
+			id="${field.id}"
 			@change="${handler}"
 		>
-			${param.options.map((option) => {
+			${field.options.map((option) => {
 				const value = typeof option === 'string' ? option : option.value;
 				const label = typeof option === 'string' ? option : option.label;
 

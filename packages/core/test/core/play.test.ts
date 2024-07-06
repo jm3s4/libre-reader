@@ -10,9 +10,9 @@ import {
 	currentNode,
 	firstNode,
 	lastNode,
-} from '../../src';
-import type { Setting } from '../../src/providers/settings';
-import { mockLibreReaderTimer } from '../mocks/timer';
+} from '../../src/index.ts';
+import type { SettingsField } from '../../src/providers/settings.ts';
+import { mockLibreReaderTimer } from '../mocks/timer.ts';
 
 describe('play', () => {
 	let nodes: LibreReaderNode[];
@@ -181,8 +181,8 @@ describe('play', () => {
 	});
 
 	describe('WPM and WPC settings', () => {
-		let wpcSetting: Setting;
-		let wpmSetting: Setting;
+		let wpcSetting: SettingsField;
+		let wpmSetting: SettingsField;
 
 		beforeEach(() => {
 			wpcSetting = {
@@ -202,7 +202,7 @@ describe('play', () => {
 		});
 
 		it('should adjust play speed based on WPM setting', async () => {
-			reader.api.settings?.addSetting(wpmSetting);
+			reader.api.settings?.addField(wpmSetting);
 
 			const timerSpy = vi.fn(mockLibreReaderTimer);
 
@@ -211,14 +211,14 @@ describe('play', () => {
 			expect(timerSpy).toHaveBeenCalledWith(expect.objectContaining({ wpm: DEFAULT_WPM }));
 
 			// Test with 600 WPM
-			reader.api.settings?.updateSetting(WPM_ID, { value: 600 });
+			reader.api.settings?.updateField(WPM_ID, { value: 600 });
 			timerSpy.mockClear();
 			await reader.play({ timer: timerSpy });
 			expect(timerSpy).toHaveBeenCalledWith(expect.objectContaining({ wpm: 600 }));
 		});
 
 		it('should adjust cycle behavior based on WPC setting', async () => {
-			reader.api.settings?.addSetting(wpcSetting);
+			reader.api.settings?.addField(wpcSetting);
 
 			const timerSpy = vi.fn(mockLibreReaderTimer);
 			const onPlayIterationSpy = vi.fn();
@@ -229,7 +229,7 @@ describe('play', () => {
 			expect(onPlayIterationSpy).toHaveBeenCalledTimes(nodes.length - 1);
 
 			// Test with 2 WPC
-			reader.api.settings?.updateSetting(WPC_ID, { value: 2 });
+			reader.api.settings?.updateField(WPC_ID, { value: 2 });
 			timerSpy.mockClear();
 			onPlayIterationSpy.mockClear();
 			await reader.play({ timer: timerSpy, onPlayIteration: onPlayIterationSpy });
@@ -238,14 +238,14 @@ describe('play', () => {
 		});
 
 		it('should handle WPC larger than the number of nodes', async () => {
-			reader.api.settings?.addSetting(wpcSetting);
+			reader.api.settings?.addField(wpcSetting);
 
 			const timerSpy = vi.fn(mockLibreReaderTimer);
 			const onPlayIterationSpy = vi.fn();
 			const onPlayEndSpy = vi.fn();
 
 			// Set WPC larger than the number of nodes
-			reader.api.settings?.updateSetting(WPC_ID, { value: nodes.length + 1 });
+			reader.api.settings?.updateField(WPC_ID, { value: nodes.length + 1 });
 
 			await reader.play({
 				timer: timerSpy,
@@ -259,16 +259,16 @@ describe('play', () => {
 		});
 
 		it('should adjust both WPM and WPC simultaneously', async () => {
-			reader.api.settings?.addSetting(wpmSetting);
-			reader.api.settings?.addSetting(wpcSetting);
+			reader.api.settings?.addField(wpmSetting);
+			reader.api.settings?.addField(wpcSetting);
 
 			const timerSpy = vi.fn(mockLibreReaderTimer);
 
 			// Test with custom WPM and WPC
 			const customWPM = 450;
 			const customWPC = 3;
-			reader.api.settings?.updateSetting(WPM_ID, { value: customWPM });
-			reader.api.settings?.updateSetting(WPC_ID, { value: customWPC });
+			reader.api.settings?.updateField(WPM_ID, { value: customWPM });
+			reader.api.settings?.updateField(WPC_ID, { value: customWPC });
 
 			await reader.play({ timer: timerSpy });
 

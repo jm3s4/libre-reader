@@ -2,7 +2,7 @@ import type { LibreReader } from '../index.ts';
 import { insertAfter, insertBefore } from '../internals/map.ts';
 import type { LibreReaderProvider } from '../provider.ts';
 
-type SettingCommon<ValueType> = {
+type SettingsFieldCommon<ValueType> = {
 	id: string;
 	label: string;
 	htmlLabelHint?: string;
@@ -15,118 +15,67 @@ type SettingCommon<ValueType> = {
 	onChange?: (event: Event, reader: LibreReader) => void;
 };
 
-export type SettingText = SettingCommon<string> & {
+export type SettingsFieldText = SettingsFieldCommon<string> & {
 	type: 'input-text';
 	placeholder?: string;
 };
 
-export type SettingNumber = SettingCommon<number> & {
+export type SettingsFieldNumber = SettingsFieldCommon<number> & {
 	type: 'input-number';
 	min?: number;
 	max?: number;
 	step?: number;
 };
 
-export type SettingRange = SettingCommon<number> & {
+export type SettingsFieldRange = SettingsFieldCommon<number> & {
 	type: 'range';
 	min?: number;
 	max?: number;
 	step?: number;
 };
 
-export type SettingSelect = SettingCommon<string> & {
+export type SettingsFieldSelect = SettingsFieldCommon<string> & {
 	type: 'select';
 	placeholder?: string;
 	options: (string | { label: string; value: string })[];
 };
 
-export type SettingRadioGroup = SettingCommon<string> & {
+export type SettingsFieldRadioGroup = SettingsFieldCommon<string> & {
 	type: 'radio-group';
 	variant: 'radio' | 'button';
 	options: (string | { label: string; value: string })[];
 };
 
-export type SettingCheckbox = SettingCommon<boolean> & {
+export type SettingsFieldCheckbox = SettingsFieldCommon<boolean> & {
 	type: 'checkbox';
 };
 
-export type SettingSwitch = SettingCommon<boolean> & {
+export type SettingsFieldSwitch = SettingsFieldCommon<boolean> & {
 	type: 'switch';
 };
 
-export type SettingColor = SettingCommon<string> & {
+export type SettingsFieldColor = SettingsFieldCommon<string> & {
 	type: 'color';
 };
 
-export type Setting =
-	| SettingText
-	| SettingNumber
-	| SettingRange
-	| SettingSelect
-	| SettingRadioGroup
-	| SettingCheckbox
-	| SettingSwitch
-	| SettingColor;
+export type SettingsField =
+	| SettingsFieldText
+	| SettingsFieldNumber
+	| SettingsFieldRange
+	| SettingsFieldSelect
+	| SettingsFieldRadioGroup
+	| SettingsFieldCheckbox
+	| SettingsFieldSwitch
+	| SettingsFieldColor;
 
-export type SettingPositioning = {
+export type SettingsFieldPositioning = {
 	before: (beforeId: string) => void;
 	after: (afterId: string) => void;
 };
 
-export function isSettingInputText(Setting: Setting): Setting is SettingText {
-	return Setting.type === 'input-text';
-}
-
-export function isSettingInputNumber(Setting: Setting): Setting is SettingNumber {
-	return Setting.type === 'input-number';
-}
-
-export function isSettingRange(Setting: Setting): Setting is SettingRange {
-	return Setting.type === 'range';
-}
-
-export function isSettingSelect(Setting: Setting): Setting is SettingSelect {
-	return Setting.type === 'select';
-}
-
-export function isSettingRadioGroup(Setting: Setting): Setting is SettingRadioGroup {
-	return Setting.type === 'radio-group';
-}
-
-export function isSettingCheckbox(Setting: Setting): Setting is SettingCheckbox {
-	return Setting.type === 'checkbox';
-}
-
-export function isSettingSwitch(Setting: Setting): Setting is SettingCheckbox {
-	return Setting.type === 'switch';
-}
-
-export function isSettingColor(Setting: Setting): Setting is SettingColor {
-	return Setting.type === 'color';
-}
-
-export function isSetting(Setting: Setting): Setting is Setting {
-	return (
-		isSettingInputText(Setting) ||
-		isSettingInputNumber(Setting) ||
-		isSettingRange(Setting) ||
-		isSettingSelect(Setting) ||
-		isSettingRadioGroup(Setting) ||
-		isSettingCheckbox(Setting) ||
-		isSettingSwitch(Setting) ||
-		isSettingColor(Setting)
-	);
-}
-
-export function assertIsSetting(Setting: Setting): asserts Setting is Setting {
-	if (!isSetting(Setting)) {
-		throw new Error('The provided value is not a valid Setting');
-	}
-}
-
 export class SettingsProvider {
 	#reader: LibreReader;
-	#settings: Map<string, Setting> = new Map();
+	#settings: Map<string, SettingsField> = new Map();
 
 	get settings() {
 		return Array.from(this.#settings.values());
@@ -136,80 +85,78 @@ export class SettingsProvider {
 		this.#reader = reader;
 	}
 
-	getSetting<T extends Setting = Setting>(id: string): T | undefined {
+	getField<T = SettingsField>(id: string): T | undefined {
 		return this.#settings.get(id) as T;
 	}
 
-	addSetting(Setting: Setting) {
-		if (this.#settings.has(Setting.id)) {
-			throw new Error(
-				`A Setting with the id "${Setting.id}" already exists. Please use a unique id for your Setting.`,
-			);
+	addField(field: SettingsField) {
+		if (this.#settings.has(field.id)) {
+			throw new Error(`A field with the id "${field.id}" already exists. Please use a unique id for your field.`);
 		}
 
-		this.#settings.set(Setting.id, Setting);
+		this.#settings.set(field.id, field);
 		this.#reassignMap();
 
-		this.#reader.eventManager.emit('provider:settings:add', Setting);
+		this.#reader.eventManager.emit('provider:settings:add', field);
 
 		return {
 			before: (beforeKey: string) => {
 				this.#settings = insertBefore(this.#settings, {
 					beforeKey,
-					entryKey: Setting.id,
-					entry: Setting,
+					entryKey: field.id,
+					entry: field,
 				});
 			},
 			after: (afterId: string) => {
 				this.#settings = insertAfter(this.#settings, {
 					afterKey: afterId,
-					entryKey: Setting.id,
-					entry: Setting,
+					entryKey: field.id,
+					entry: field,
 				});
 			},
 		};
 	}
 
-	updateSetting(id: string, Setting: Partial<Omit<Setting, 'id'>>) {
-		const SettingToUpdate = this.#settings.get(id);
-		if (!SettingToUpdate) {
+	updateField(id: string, field: Partial<Omit<SettingsField, 'id'>>) {
+		const fieldToUpdate = this.#settings.get(id);
+		if (!fieldToUpdate) {
 			return;
 		}
 
-		this.#settings.set(id, { ...SettingToUpdate, ...Setting } as Setting);
+		this.#settings.set(id, { ...fieldToUpdate, ...field } as SettingsField);
 		this.#reassignMap();
 
-		this.#reader.eventManager.emit('provider:settings:update', Setting);
+		this.#reader.eventManager.emit('provider:settings:update', field);
 	}
 
-	removeSetting(id: string) {
+	removeField(id: string) {
 		this.#settings.delete(id);
 		this.#reassignMap();
 
 		this.#reader.eventManager.emit('provider:settings:remove', id);
 	}
 
-	moveSetting(id: string) {
-		const Setting = this.#settings.get(id);
-		if (!Setting) {
-			throw new Error(`Cannot find Setting with id "${id}".`);
+	moveField(id: string) {
+		const field = this.#settings.get(id);
+		if (!field) {
+			throw new Error(`Cannot find field with id "${id}".`);
 		}
 
-		this.#reader.eventManager.emit('provider:settings:move', Setting);
+		this.#reader.eventManager.emit('provider:settings:move', field);
 
 		return {
 			before: (beforeId: string) => {
-				this.removeSetting(id);
-				this.addSetting(Setting).before(beforeId);
+				this.removeField(id);
+				this.addField(field).before(beforeId);
 			},
 			after: (afterId: string) => {
-				this.removeSetting(id);
-				this.addSetting(Setting).after(afterId);
+				this.removeField(id);
+				this.addField(field).after(afterId);
 			},
 		};
 	}
 
-	clearSettings() {
+	clearFields() {
 		this.#settings.clear();
 		this.#reassignMap();
 

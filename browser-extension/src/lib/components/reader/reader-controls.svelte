@@ -45,7 +45,7 @@
 
 {#snippet controlsGroup(controls: Control[] | undefined)}
 	{#each controls ?? [] as control (control.id)}
-		{@const shouldRender = !control.if || control.if(reader)}
+		{@const shouldRender = control.if ? control.if(reader) : true}
 
 		{#if shouldRender}
 			{#if control.type === 'button'}

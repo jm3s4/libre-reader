@@ -57,7 +57,6 @@ export class KeyboardShortcutsProvider {
 		}
 
 		hotkeys(normalizedKey, (event) => {
-			console.log(this.#reader.ctx.snapshot.isFocused);
 			if (!this.#reader.ctx.snapshot.isFocused) {
 				return;
 			}

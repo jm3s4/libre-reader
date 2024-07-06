@@ -1,19 +1,19 @@
-import type { LibreReader, SettingSwitch } from '@libre-reader/core';
+import type { LibreReader, SettingsFieldSwitch } from '@libre-reader/core';
 import { html } from 'uhtml/preactive';
 import { FieldLabel } from './field-label.ts';
 
-export function FieldSwitch(param: SettingSwitch, reader: LibreReader) {
+export function FieldSwitch(field: SettingsFieldSwitch, reader: LibreReader) {
 	const handler = (event: Event) => {
 		const value = (event.target as HTMLInputElement).checked;
-		reader.api.settings?.updateSetting(param.id, { value });
+		reader.api.settings?.updateField(field.id, { value });
 	};
 
 	return html`
 		<sl-switch
-			id="${param.id}"
+			id="${field.id}"
 			@sl-change="${handler}"
 		>
 		</sl-switch>
-		${FieldLabel(param)}
+		${FieldLabel(field)}
 	`;
 }

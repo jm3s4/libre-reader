@@ -28,20 +28,6 @@ export type ControlPositioning = {
 	after: (afterId: string, options?: ControlPositioningOptions) => void;
 };
 
-export function isControlButton(control: Control): control is ControlButton {
-	return control.type === 'button';
-}
-
-export function isControl(control: Control): control is Control {
-	return isControlButton(control);
-}
-
-export function assertIsControl(control: Control): asserts control is Control {
-	if (!isControl(control)) {
-		throw new Error('The provided value is not a valid control');
-	}
-}
-
 export class ControlsProvider {
 	#reader: LibreReader;
 	#controls: Map<string, Control> = new Map();

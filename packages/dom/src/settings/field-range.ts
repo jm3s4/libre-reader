@@ -1,22 +1,22 @@
-import type { LibreReader, SettingRange } from '@libre-reader/core';
+import type { LibreReader, SettingsFieldRange } from '@libre-reader/core';
 import { html } from 'uhtml/preactive';
 import { FieldLabel } from './field-label.ts';
 
-export function FieldRange(param: SettingRange, reader: LibreReader) {
+export function FieldRange(field: SettingsFieldRange, reader: LibreReader) {
 	const handler = (event: Event) => {
 		const value = (event.target as HTMLInputElement).value;
-		reader.api.settings?.updateSetting(param.id, { value });
+		reader.api.settings?.updateField(field.id, { value });
 	};
 
 	return html`
-		${FieldLabel(param)}
+		${FieldLabel(field)}
 		<sl-range
 			type="range"
-			id="${param.id}"
-			min="${param.min}"
-			max="${param.max}"
-			step="${param.step}"
-			value="${param.value}"
+			id="${field.id}"
+			min="${field.min}"
+			max="${field.max}"
+			step="${field.step}"
+			value="${field.value}"
 			@sl-input="${handler}"
 		></sl-range>
 	`;

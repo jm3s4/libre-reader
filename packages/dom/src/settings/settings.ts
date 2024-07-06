@@ -1,4 +1,4 @@
-import type { LibreReader, Setting } from '@libre-reader/core';
+import type { LibreReader, SettingsField } from '@libre-reader/core';
 import { type Hole, html, render, signal } from 'uhtml/preactive';
 import { FieldHelpText } from './field-help-text.ts';
 import { resolveField } from './settings-field-resolver.ts';
@@ -9,29 +9,29 @@ export function mountSettings(reader: LibreReader, container: HTMLElement) {
 	const settings = signal(api.settings?.settings ?? []);
 	const isFullScreen = signal(false);
 
-	const updateSettings = () => {
+	const updateFields = () => {
 		settings.value = api.settings?.settings ?? [];
 	};
 
-	ctx.subscribe(updateSettings);
-	reader.eventManager.on('provider:settings:add', updateSettings);
-	reader.eventManager.on('provider:settings:update', updateSettings);
-	reader.eventManager.on('provider:settings:move', updateSettings);
-	reader.eventManager.on('provider:settings:remove', updateSettings);
-	reader.eventManager.on('provider:settings:clear', updateSettings);
+	ctx.subscribe(updateFields);
+	reader.eventManager.on('provider:settings:add', updateFields);
+	reader.eventManager.on('provider:settings:update', updateFields);
+	reader.eventManager.on('provider:settings:move', updateFields);
+	reader.eventManager.on('provider:settings:remove', updateFields);
+	reader.eventManager.on('provider:settings:clear', updateFields);
 
-	const createSettingTemplate = (param: Setting): Hole | null => {
+	const createSettingsTemplate = (field: SettingsField): Hole | null => {
 		return html`
 			<div
 				data-libre-reader-element="setting"
-				data-libre-reader-Setting-type="${param.type}"
+				data-libre-reader-Setting-type="${field.type}"
 			>
-				${resolveField(param, reader)} ${param.htmlHelpText ? FieldHelpText(param) : ''}
+				${resolveField(field, reader)} ${field.htmlHelpText ? FieldHelpText(field) : ''}
 			</div>
 		`;
 	};
 
-	const createSettingTemplateGroup = (group: string, templates: Hole[]): Hole => {
+	const createSettingsTemplateGroup = (group: string, templates: Hole[]): Hole => {
 		return html`
 			<div
 				data-libre-reader-element="settings-group"
@@ -43,27 +43,27 @@ export function mountSettings(reader: LibreReader, container: HTMLElement) {
 		`;
 	};
 
-	const processGroup = (group: string, groupSettings: Setting[]): Hole[] => {
-		const templates = groupSettings
-			.filter((param) => (param.if ? param.if(reader) : true))
-			.map((param) => createSettingTemplate(param))
+	const processGroup = (group: string, groupSettingsFields: SettingsField[]): Hole[] => {
+		const templates = groupSettingsFields
+			.filter((field) => (field.if ? field.if(reader) : true))
+			.map((field) => createSettingsTemplate(field))
 			.filter(Boolean) as Hole[];
 
 		if (group && templates.length) {
-			return [createSettingTemplateGroup(group, templates)];
+			return [createSettingsTemplateGroup(group, templates)];
 		}
 
 		return templates;
 	};
 
-	const groupSettingsByTab = (settings: Setting[]) => {
+	const groupSettingsFieldsByTab = (settings: SettingsField[]) => {
 		return Object.groupBy(settings, (setting) => setting.tab ?? 'General');
 	};
 
-	const createTabPanel = (tabName: string, settings: Setting[]): Hole => {
-		const groups = Object.groupBy(settings, (param) => param.group ?? '');
-		const groupTemplates = Object.entries(groups).flatMap(([group, groupSettings]) =>
-			processGroup(group, groupSettings ?? []),
+	const createTabPanel = (tabName: string, settings: SettingsField[]): Hole => {
+		const groups = Object.groupBy(settings, (field) => field.group ?? '');
+		const groupTemplates = Object.entries(groups).flatMap(([group, groupSettingsFields]) =>
+			processGroup(group, groupSettingsFields ?? []),
 		);
 
 		return html`
@@ -81,6 +81,10 @@ export function mountSettings(reader: LibreReader, container: HTMLElement) {
 				data-libre-reader-settings-mode="${isFullScreen.value ? 'fullscreen' : 'overlay'}"
 				label="Reader Settings"
 				style=${isFullScreen.value ? '--size: 100%;' : '--size: 25rem;'}
+				@sl-after-hide="${() => {
+					isFullScreen.value = false;
+					reader.ctx.update(() => ({ isFocused: true }));
+				}}"
 			>
 				${
 					isFullScreen.value
@@ -122,7 +126,7 @@ export function mountSettings(reader: LibreReader, container: HTMLElement) {
 				</div>
 
 				<sl-tab-group placement="${isFullScreen.value ? 'start' : 'top'}">
-					${Object.keys(groupSettingsByTab(settings.value)).map(
+					${Object.keys(groupSettingsFieldsByTab(settings.value)).map(
 						(tabName) => html`
 							<sl-tab
 								slot="nav"
@@ -131,7 +135,7 @@ export function mountSettings(reader: LibreReader, container: HTMLElement) {
 							>
 						`,
 					)}
-					${Object.entries(groupSettingsByTab(settings.value)).map(([tabName, tabSettings]) =>
+					${Object.entries(groupSettingsFieldsByTab(settings.value)).map(([tabName, tabSettings]) =>
 						createTabPanel(tabName, tabSettings ?? []),
 					)}
 				</sl-tab-group>

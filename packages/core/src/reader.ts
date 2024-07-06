@@ -66,7 +66,7 @@ export class LibreReader {
 	 * Can be overridden by other plugins.
 	 */
 	get wpm() {
-		const setting = this.api.settings?.getSetting(WPM_ID)?.value;
+		const setting = this.api.settings?.getField(WPM_ID)?.value;
 		if (typeof setting === 'number') {
 			return setting;
 		}
@@ -83,7 +83,7 @@ export class LibreReader {
 	 * Can be overridden by other plugins.
 	 */
 	get wpc() {
-		const setting = this.api.settings?.getSetting(WPC_ID)?.value;
+		const setting = this.api.settings?.getField(WPC_ID)?.value;
 		if (typeof setting === 'number') {
 			return setting;
 		}

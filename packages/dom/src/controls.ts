@@ -37,7 +37,7 @@ export function mountControls(reader: LibreReader, container: HTMLElement) {
 
 function renderControls(reader: LibreReader, controls: Control[]) {
 	return controls
-		.filter((control) => !control.if || control.if(reader))
+		.filter((control) => (control.if ? control.if(reader) : true))
 		.map((control) => Button(control, (event) => control.onClick(event, reader)));
 }
 

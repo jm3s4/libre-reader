@@ -1,21 +1,21 @@
-import type { Setting } from '@libre-reader/core';
+import type { SettingsField } from '@libre-reader/core';
 import DOMPurify from 'dompurify';
 import { html } from 'uhtml/preactive';
 
-export function FieldLabel(param: Setting) {
+export function FieldLabel(field: SettingsField) {
 	return html`
 		<label
 			data-libre-reader-element="setting-label"
-			for="${param.id}"
+			for="${field.id}"
 		>
-			${param.label}
+			${field.label}
 			${
-				param.htmlLabelHint
+				field.htmlLabelHint
 					? html`
 						<sl-tooltip>
 							<div
 								slot="content"
-								.innerHTML=${DOMPurify.sanitize(param.htmlLabelHint ?? '')}
+								.innerHTML=${DOMPurify.sanitize(field.htmlLabelHint ?? '')}
 							></div>
 							<iconify-icon icon="carbon:help"></iconify-icon>
 						</sl-tooltip>

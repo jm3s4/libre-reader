@@ -1,4 +1,4 @@
-import type { LibreReader, Setting } from '@libre-reader/core';
+import type { LibreReader, SettingsField } from '@libre-reader/core';
 import type { Hole } from 'uhtml/preactive';
 import { FieldCheckbox } from './field-checkbox.ts';
 import { FieldColor } from './field-color.ts';
@@ -9,24 +9,24 @@ import { FieldRange } from './field-range.ts';
 import { FieldSelect } from './field-select.ts';
 import { FieldSwitch } from './field-switch.ts';
 
-export const resolveField = (param: Setting, reader: LibreReader): Hole | null => {
-	switch (param.type) {
+export const resolveField = (field: SettingsField, reader: LibreReader): Hole | null => {
+	switch (field.type) {
 		case 'input-text':
-			return FieldInputText(param, reader);
+			return FieldInputText(field, reader);
 		case 'input-number':
-			return FieldInputNumber(param, reader);
+			return FieldInputNumber(field, reader);
 		case 'range':
-			return FieldRange(param, reader);
+			return FieldRange(field, reader);
 		case 'select':
-			return FieldSelect(param, reader);
+			return FieldSelect(field, reader);
 		case 'radio-group':
-			return FieldRadioGroup(param, reader);
+			return FieldRadioGroup(field, reader);
 		case 'checkbox':
-			return FieldCheckbox(param, reader);
+			return FieldCheckbox(field, reader);
 		case 'switch':
-			return FieldSwitch(param, reader);
+			return FieldSwitch(field, reader);
 		case 'color':
-			return FieldColor(param, reader);
+			return FieldColor(field, reader);
 		default:
 			return null;
 	}

@@ -111,7 +111,7 @@ export default definePlugin('essentials', (reader) => {
 	}
 
 	for (const setting of DEFAULT_SETTINGS) {
-		reader.api.settings?.addSetting(setting);
+		reader.api.settings?.addField(setting);
 	}
 
 	for (const control of DEFAULT_CONTROLS) {

@@ -48,7 +48,7 @@ function setupsettings({ api }: LibreReader) {
 			id: 'orp-highlight-color',
 			label: 'Highlight color',
 			value: DEFAULT_HIGHLIGHT_COLOR,
-			if: () => api.settings?.getSetting('orp-is-enabled')?.value === true,
+			if: () => api.settings?.getField('orp-is-enabled')?.value === true,
 		},
 		{
 			tab: 'ORP',
@@ -57,7 +57,7 @@ function setupsettings({ api }: LibreReader) {
 			id: 'orp-focal-guides-color',
 			label: 'Focal guides color',
 			value: DEFAULT_FOCAL_GUIDES_COLOR,
-			if: () => api.settings?.getSetting('orp-is-enabled')?.value === true,
+			if: () => api.settings?.getField('orp-is-enabled')?.value === true,
 		},
 		{
 			tab: 'ORP',
@@ -69,7 +69,7 @@ function setupsettings({ api }: LibreReader) {
 			min: 0,
 			max: 20,
 			step: 1,
-			if: () => api.settings?.getSetting('orp-is-enabled')?.value === true,
+			if: () => api.settings?.getField('orp-is-enabled')?.value === true,
 		},
 		{
 			tab: 'ORP',
@@ -78,7 +78,7 @@ function setupsettings({ api }: LibreReader) {
 			id: 'orp-focal-ruler-color',
 			label: 'Focal ruler color',
 			value: DEFAULT_FOCAL_RULER_COLOR,
-			if: () => api.settings?.getSetting('orp-is-enabled')?.value === true,
+			if: () => api.settings?.getField('orp-is-enabled')?.value === true,
 		},
 		{
 			tab: 'ORP',
@@ -90,7 +90,7 @@ function setupsettings({ api }: LibreReader) {
 			min: 0,
 			max: 20,
 			step: 1,
-			if: () => api.settings?.getSetting('orp-is-enabled')?.value === true,
+			if: () => api.settings?.getField('orp-is-enabled')?.value === true,
 		},
 		{
 			tab: 'ORP',
@@ -102,12 +102,12 @@ function setupsettings({ api }: LibreReader) {
 			min: DEFAULT_FOCAL_RULER_PADDING,
 			max: 100,
 			step: 1,
-			if: () => api.settings?.getSetting('orp-is-enabled')?.value === true,
+			if: () => api.settings?.getField('orp-is-enabled')?.value === true,
 		},
 	];
 
 	for (const setting of settings) {
-		api.settings?.addSetting(setting);
+		api.settings?.addField(setting);
 	}
 }
 
@@ -117,13 +117,13 @@ function setupCallbacks(reader: LibreReader) {
 
 function getHighlightOptions({ api }: LibreReader): HighlightOptions {
 	return {
-		isEnabled: api.settings?.getSetting('orp-is-enabled')?.value as boolean,
-		highlightColor: api.settings?.getSetting('orp-highlight-color')?.value as string,
-		focalGuidesColor: api.settings?.getSetting('orp-focal-guides-color')?.value as string,
-		focalGuidesSize: api.settings?.getSetting('orp-focal-guides-size')?.value as number,
-		focalRulerPadding: api.settings?.getSetting('orp-focal-ruler-padding')?.value as number,
-		focalRulerColor: api.settings?.getSetting('orp-focal-ruler-color')?.value as string,
-		focalRulerSize: api.settings?.getSetting('orp-focal-ruler-size')?.value as number,
+		isEnabled: api.settings?.getField('orp-is-enabled')?.value as boolean,
+		highlightColor: api.settings?.getField('orp-highlight-color')?.value as string,
+		focalGuidesColor: api.settings?.getField('orp-focal-guides-color')?.value as string,
+		focalGuidesSize: api.settings?.getField('orp-focal-guides-size')?.value as number,
+		focalRulerPadding: api.settings?.getField('orp-focal-ruler-padding')?.value as number,
+		focalRulerColor: api.settings?.getField('orp-focal-ruler-color')?.value as string,
+		focalRulerSize: api.settings?.getField('orp-focal-ruler-size')?.value as number,
 	};
 }
 

@@ -1,25 +1,25 @@
-import type { LibreReader, SettingRadioGroup } from '@libre-reader/core';
+import type { LibreReader, SettingsFieldRadioGroup } from '@libre-reader/core';
 import { html } from 'uhtml/preactive';
-import { FieldLabel } from './field-label';
+import { FieldLabel } from './field-label.ts';
 
-export function FieldRadioGroup(param: SettingRadioGroup, reader: LibreReader) {
+export function FieldRadioGroup(field: SettingsFieldRadioGroup, reader: LibreReader) {
 	const handler = (event: Event) => {
 		const value = (event.target as HTMLInputElement).value;
-		reader.api.settings?.updateSetting(param.id, { value });
+		reader.api.settings?.updateField(field.id, { value });
 	};
 
 	return html`
-		${FieldLabel(param)}
+		${FieldLabel(field)}
 		<sl-radio-group
-			id="${param.id}"
-			value="${param.value}"
+			id="${field.id}"
+			value="${field.value}"
 			@sl-change="${handler}"
 		>
-			${param.options.map((option) => {
+			${field.options.map((option) => {
 				const value = typeof option === 'string' ? option : option.value;
 				const label = typeof option === 'string' ? option : option.label;
 
-				if (param.variant === 'button') {
+				if (field.variant === 'button') {
 					return html`<sl-radio-button value="${value}">${label}</sl-radio-button>`;
 				}
 
