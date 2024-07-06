@@ -6,7 +6,7 @@ export function renderSearchDialog(reader: LibreReader) {
 
 	return html`
 		<sl-dialog
-			id="search-dialog"
+			data-libre-reader-element="search-dialog"
 			label="Search"
 			class="dialog-header-actions"
 		>

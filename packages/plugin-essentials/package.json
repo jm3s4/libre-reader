@@ -1,7 +1,7 @@
 {
 	"name": "@libre-reader/plugin-essentials",
 	"version": "0.0.0",
-	"description": "Essential settings, parameters, shortcuts, media controls, and actions for LibreReader",
+	"description": "Essential settings, shortcuts, media controls, and actions for LibreReader",
 	"keywords": ["libre-reader", "reader", "speed-reader", "text-to-speech", "pdf", "epub", "mobi", "docx"],
 	"homepage": "https://github.com/jm2097/libre-reader/tree/main/packages/plugin-essential-actions#readme",
 	"bugs": {

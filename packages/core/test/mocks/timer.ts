@@ -8,6 +8,6 @@ import type { LibreReaderTimer } from '../../src/timer.ts';
  */
 // biome-ignore lint/nursery/noUnusedFunctionParameters: <explanation>
 // biome-ignore lint/correctness/noUnusedVariables: <explanation>
-export const mockLibreReaderTimer: LibreReaderTimer = ({ wpm, wpc }) => {
+export const mockLibreReaderTimer: LibreReaderTimer = ({ reader }) => {
 	return new Promise((resolve) => setTimeout(resolve, 0));
 };

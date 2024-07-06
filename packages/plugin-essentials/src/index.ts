@@ -3,14 +3,14 @@ import {
 	DEFAULT_WPC,
 	DEFAULT_WPM,
 	type LibreReader,
-	type Parameter,
+	type Setting,
 	WPC_ID,
 	WPM_ID,
 	definePlugin,
 } from '@libre-reader/core';
 import consola from 'consola';
 
-const DEFAULT_PARAMETERS: Parameter[] = [
+const DEFAULT_SETTINGS: Setting[] = [
 	{
 		id: WPM_ID,
 		type: 'range',
@@ -110,8 +110,8 @@ export default definePlugin('essentials', (reader) => {
 		return;
 	}
 
-	for (const parameter of DEFAULT_PARAMETERS) {
-		reader.api.parameters?.addParameter(parameter);
+	for (const setting of DEFAULT_SETTINGS) {
+		reader.api.settings?.addSetting(setting);
 	}
 
 	for (const control of DEFAULT_CONTROLS) {

@@ -31,7 +31,7 @@ export function mountDisplay(reader: LibreReader, container: HTMLElement) {
 	};
 
 	ctx.subscribe(updateValue);
-	reader.eventManager.on('provider:parameters:update', updateValue);
+	reader.eventManager.on('provider:settings:update', updateValue);
 
 	render(
 		container,

@@ -1,17 +1,17 @@
-import { DEFAULT_WPC, DEFAULT_WPM, WPC_ID, WPM_ID } from './constants';
-import { LibreReaderContext } from './context';
-import { defineGoBackFunction } from './core/go-back';
-import { defineGoNextFunction } from './core/go-next';
-import { defineGoToEndFunction } from './core/go-to-end';
-import { defineGoToStartFunction } from './core/go-to-start';
-import { definePauseFunction } from './core/pause';
-import { definePlayFunction } from './core/play';
-import { LibreReaderEventManager } from './event';
-import type { LibreReaderNode } from './node';
-import type { LibreReaderParser } from './parser';
-import { type LibreReaderPlugin, LibreReaderPluginManager } from './plugin';
-import type { LibreReaderProvider, LibreReaderProviderAPI } from './provider';
-import { type LibreReaderTheme, LibreReaderThemeManager } from './theme';
+import { DEFAULT_WPC, DEFAULT_WPM, WPC_ID, WPM_ID } from './constants.ts';
+import { LibreReaderContext } from './context.ts';
+import { defineGoBackFunction } from './core/go-back.ts';
+import { defineGoNextFunction } from './core/go-next.ts';
+import { defineGoToEndFunction } from './core/go-to-end.ts';
+import { defineGoToStartFunction } from './core/go-to-start.ts';
+import { definePauseFunction } from './core/pause.ts';
+import { definePlayFunction } from './core/play.ts';
+import { LibreReaderEventManager } from './event.ts';
+import type { LibreReaderNode } from './node.ts';
+import type { LibreReaderParser } from './parser.ts';
+import { type LibreReaderPlugin, LibreReaderPluginManager } from './plugin.ts';
+import type { LibreReaderProvider, LibreReaderProviderAPI } from './provider.ts';
+import { type LibreReaderTheme, LibreReaderThemeManager } from './theme.ts';
 
 export type LibreReaderBaseOptions = {
 	plugins?: LibreReaderPlugin[];
@@ -66,12 +66,12 @@ export class LibreReader {
 	 * Can be overridden by other plugins.
 	 */
 	get wpm() {
-		const parameter = this.api.parameters?.getParameter(WPM_ID)?.value;
-		if (typeof parameter === 'number') {
-			return parameter;
+		const setting = this.api.settings?.getSetting(WPM_ID)?.value;
+		if (typeof setting === 'number') {
+			return setting;
 		}
-		if (typeof parameter === 'object' && Array.isArray(parameter) && typeof parameter[0] === 'number') {
-			return parameter[0];
+		if (typeof setting === 'object' && Array.isArray(setting) && typeof setting[0] === 'number') {
+			return setting[0];
 		}
 
 		return DEFAULT_WPM;
@@ -83,12 +83,12 @@ export class LibreReader {
 	 * Can be overridden by other plugins.
 	 */
 	get wpc() {
-		const parameter = this.api.parameters?.getParameter(WPC_ID)?.value;
-		if (typeof parameter === 'number') {
-			return parameter;
+		const setting = this.api.settings?.getSetting(WPC_ID)?.value;
+		if (typeof setting === 'number') {
+			return setting;
 		}
-		if (typeof parameter === 'object' && Array.isArray(parameter) && typeof parameter[0] === 'number') {
-			return parameter[0];
+		if (typeof setting === 'object' && Array.isArray(setting) && typeof setting[0] === 'number') {
+			return setting[0];
 		}
 
 		return DEFAULT_WPC;

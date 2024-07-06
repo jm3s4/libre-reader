@@ -2,11 +2,11 @@ import type { LibreReader } from './index.ts';
 import type { ControlsProvider } from './providers/controls.ts';
 import type { DisplayMutationsProvider } from './providers/display-mutations.ts';
 import type { KeyboardShortcutsProvider } from './providers/keyboard-shortcuts.ts';
-import type { ParametersProvider } from './providers/parameters.ts';
+import type { SettingsProvider } from './providers/settings.ts';
 import type { TimerMutationsProvider } from './providers/timer-mutations.ts';
 
 export type LibreReaderProviderAPI = {
-	parameters?: ParametersProvider;
+	settings?: SettingsProvider;
 	controls?: ControlsProvider;
 	displayMutations?: DisplayMutationsProvider;
 	timerMutations?: TimerMutationsProvider;

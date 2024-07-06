@@ -10,7 +10,7 @@ export * from './tokenizer.ts';
 export * from './providers/controls.ts';
 export * from './providers/display-mutations.ts';
 export * from './providers/keyboard-shortcuts.ts';
-export * from './providers/parameters.ts';
+export * from './providers/settings.ts';
 export * from './providers/timer-mutations.ts';
 
 export * from './accessors/chunks.ts';

@@ -22,7 +22,6 @@ describe('ControlsProvider', () => {
 		control1 = {
 			id: testControl1Id,
 			type: 'button',
-			variant: 'ghost',
 			position: 'left',
 			text: 'Test 1',
 			onClick: () => vi.fn(),
@@ -31,7 +30,6 @@ describe('ControlsProvider', () => {
 		control2 = {
 			id: testControl2Id,
 			type: 'button',
-			variant: 'ghost',
 			position: 'left',
 			text: 'Test 2',
 			onClick: () => vi.fn(),
@@ -40,7 +38,6 @@ describe('ControlsProvider', () => {
 		control3 = {
 			id: testControl3Id,
 			type: 'button',
-			variant: 'ghost',
 			position: 'left',
 			text: 'Test 3',
 			onClick: () => vi.fn(),
@@ -99,7 +96,7 @@ describe('ControlsProvider', () => {
 		expect(() => provider.addControl(control1).after(testControl1Id)).toThrowError(/already exists/gi);
 	});
 
-	it('should update a parameter', () => {
+	it('should update a setting', () => {
 		provider.addControl(control1);
 		provider.updateControl(testControl1Id, { text: 'Updated Control Text' });
 		expect(provider.getControl(testControl1Id)?.text).toBe('Updated Control Text');

@@ -2,14 +2,18 @@ import type { LibreReader } from '@libre-reader/core';
 import { mountControls } from './controls.ts';
 import { mountDisplay } from './display.ts';
 import { mountProgress } from './progress.ts';
+import { mountSettings } from './settings/settings.ts';
 import { mountToolbar } from './toolbar/toolbar.ts';
 
+import 'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/components/button-group/button-group.js';
 import 'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/components/button/button.js';
 import 'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/components/checkbox/checkbox.js';
 import 'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/components/color-picker/color-picker.js';
 import 'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/components/dialog/dialog.js';
 import 'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/components/drawer/drawer.js';
 import 'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/components/dropdown/dropdown.js';
+import 'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/components/icon-button/icon-button.js';
+import 'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/components/icon/icon.js';
 import 'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/components/input/input.js';
 import 'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/components/menu/menu.js';
 import 'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/components/option/option.js';
@@ -19,8 +23,10 @@ import 'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/compone
 import 'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/components/range/range.js';
 import 'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/components/select/select.js';
 import 'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/components/switch/switch.js';
+import 'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/components/tab-group/tab-group.js';
+import 'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/components/tab-panel/tab-panel.js';
+import 'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/components/tab/tab.js';
 import 'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/components/tooltip/tooltip.js';
-import { mountParameters } from './parameters.ts';
 
 type LibreReaderMountOptions = {
 	attachTo: Element | null | undefined;
@@ -51,10 +57,10 @@ export function mountReader(reader: LibreReader, options: LibreReaderMountOption
 
 	attachTo.setAttribute('data-libre-reader-element', 'reader');
 
-	const parametersContainer = document.createElement('div');
-	parametersContainer.setAttribute('data-libre-reader-element', 'parameters');
-	attachTo.append(parametersContainer);
-	mountParameters(reader, parametersContainer);
+	const settingsContainer = document.createElement('div');
+	settingsContainer.setAttribute('data-libre-reader-element', 'settings');
+	attachTo.append(settingsContainer);
+	mountSettings(reader, settingsContainer);
 
 	const toolbarContainer = document.createElement('div');
 	toolbarContainer.setAttribute('data-libre-reader-element', 'toolbar');

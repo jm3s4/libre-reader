@@ -5,14 +5,14 @@ export function mountToolbar(reader: LibreReader, container: HTMLElement) {
 	const handleSearch = () => {
 		reader.ctx.update(() => ({ isFocused: false }));
 		// biome-ignore lint/suspicious/noExplicitAny: <explanation>
-		const dialog = document.querySelector('#search-dialog') as any;
+		const dialog = document.querySelector('data-libre-reader-element="search-dialog"') as any;
 		dialog?.show();
 	};
 
-	const handleParameters = () => {
+	const handleSettings = () => {
 		reader.ctx.update(() => ({ isFocused: false }));
 		// biome-ignore lint/suspicious/noExplicitAny: <explanation>
-		const drawer = document.querySelector('#parameters-drawer') as any;
+		const drawer = document.querySelector('[data-libre-reader-element="settings-drawer"]') as any;
 		drawer?.show();
 	};
 
@@ -35,10 +35,10 @@ export function mountToolbar(reader: LibreReader, container: HTMLElement) {
 
 					<sl-button
 						size="small"
-						@click=${handleParameters}
+						@click=${handleSettings}
 					>
 						<iconify-icon icon="carbon:settings-adjust"></iconify-icon>
-						Parameters
+						Settings
 					</sl-button>
 				</div>
 			</div>
