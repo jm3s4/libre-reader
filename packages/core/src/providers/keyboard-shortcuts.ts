@@ -57,6 +57,11 @@ export class KeyboardShortcutsProvider {
 		}
 
 		hotkeys(normalizedKey, (event) => {
+			console.log(this.#reader.ctx.snapshot.isFocused);
+			if (!this.#reader.ctx.snapshot.isFocused) {
+				return;
+			}
+
 			event.preventDefault();
 			event.stopPropagation();
 			shortcut.runFn(this.#reader);

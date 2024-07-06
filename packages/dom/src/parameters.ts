@@ -1,30 +1,25 @@
-import {
-	type LibreReader,
-	type Parameter,
-	type ParameterColor,
-	type ParameterNumber,
-	type ParameterRadioGroup,
-	type ParameterRange,
-	type ParameterSelect,
-	type ParameterText,
-	isParameterCheckbox,
-	isParameterColor,
-	isParameterInputNumber,
-	isParameterInputText,
-	isParameterRadioGroup,
-	isParameterRange,
-	isParameterSelect,
-	isParameterSwitch,
+import type {
+	LibreReader,
+	Parameter,
+	ParameterColor,
+	ParameterNumber,
+	ParameterRadioGroup,
+	ParameterRange,
+	ParameterSelect,
+	ParameterText,
 } from '@libre-reader/core';
 import DOMPurify from 'dompurify';
-import { type Hole, effect, html, signal } from 'uhtml/preactive';
+import { type Hole, effect, html, render, signal } from 'uhtml/preactive';
 
-export function renderParametersDrawer(reader: LibreReader) {
+export function mountParameters(reader: LibreReader, container: HTMLElement) {
 	const { ctx, api } = reader;
 
 	function Label(param: Parameter) {
 		return html`
-			<label for="${param.id}">
+			<label
+				data-libre-reader-element="parameter-label"
+				for="${param.id}"
+			>
 				${param.label}
 				${
 					param.htmlLabelHint
@@ -32,7 +27,7 @@ export function renderParametersDrawer(reader: LibreReader) {
 							<sl-tooltip>
 								<div
 									slot="content"
-									.innerHTML=${DOMPurify.sanitize(param.htmlLabelHint)}
+									.innerHTML=${DOMPurify.sanitize(param.htmlLabelHint ?? '')}
 								></div>
 								<iconify-icon icon="carbon:help"></iconify-icon>
 							</sl-tooltip>
@@ -40,6 +35,15 @@ export function renderParametersDrawer(reader: LibreReader) {
 						: ''
 				}
 			</label>
+		`;
+	}
+
+	function HelpText(param: Parameter) {
+		return html`
+			<p
+				data-libre-reader-element="parameter-help-text"
+				.innerHTML=${DOMPurify.sanitize(param.htmlHelpText ?? '')}
+			></p>
 		`;
 	}
 
@@ -83,7 +87,7 @@ export function renderParametersDrawer(reader: LibreReader) {
 
 	function Range(param: ParameterRange) {
 		const handler = (event: Event) => {
-			const value = (event.target as HTMLInputElement).valueAsNumber;
+			const value = (event.target as HTMLInputElement).value;
 			api.parameters?.updateParameter(param.id, { value });
 		};
 
@@ -159,8 +163,6 @@ export function renderParametersDrawer(reader: LibreReader) {
 		return html`
 			<sl-checkbox
 				id="${param.id}"
-				value="${param.value}"
-				checked="${param.value}"
 				@sl-change="${handler}"
 			>
 			</sl-checkbox>
@@ -177,8 +179,6 @@ export function renderParametersDrawer(reader: LibreReader) {
 		return html`
 			<sl-switch
 				id="${param.id}"
-				value="${param.value}"
-				checked="${param.value}"
 				@sl-change="${handler}"
 			>
 			</sl-switch>
@@ -214,49 +214,56 @@ export function renderParametersDrawer(reader: LibreReader) {
 	reader.eventManager.on('provider:parameters:remove', updateParameters);
 	reader.eventManager.on('provider:parameters:clear', updateParameters);
 
-	let holes: Hole[] = [];
+	const dynamicParameters = signal<Hole[]>([]);
+
+	const getComponent = (param: Parameter): Hole | null => {
+		switch (param.type) {
+			case 'input-text':
+				return InputText(param);
+			case 'input-number':
+				return InputNumber(param);
+			case 'range':
+				return Range(param);
+			case 'select':
+				return Select(param);
+			case 'radio-group':
+				return RadioGroup(param);
+			case 'checkbox':
+				return Checkbox(param);
+			case 'switch':
+				return Switch(param);
+			case 'color':
+				return Color(param);
+			default:
+				return null;
+		}
+	};
 
 	effect(() => {
-		holes = parameters.value
-			.map((param) => {
-				let hole: Hole | null = null;
-
-				if (isParameterInputText(param)) {
-					hole = InputText(param);
-				} else if (isParameterInputNumber(param)) {
-					hole = InputNumber(param);
-				} else if (isParameterRange(param)) {
-					hole = Range(param);
-				} else if (isParameterSelect(param)) {
-					hole = Select(param);
-				} else if (isParameterRadioGroup(param)) {
-					hole = RadioGroup(param);
-				} else if (isParameterCheckbox(param)) {
-					hole = Checkbox(param);
-				} else if (isParameterSwitch(param)) {
-					hole = Switch(param);
-				} else if (isParameterColor(param)) {
-					hole = Color(param);
-				}
-
-				return html`
+		dynamicParameters.value = parameters.value
+			.filter((param) => !param.if || param.if(reader))
+			.map(
+				(param) => html`
 					<div
 						data-libre-reader-element="parameter"
 						data-libre-reader-parameter-type="${param.type}"
 					>
-						${hole}
+						${getComponent(param)} ${param.htmlHelpText ? HelpText(param) : ''}
 					</div>
-				`;
-			})
+				`,
+			)
 			.filter(Boolean) as Hole[];
 	});
 
-	return html`
-		<sl-drawer
-			id="parameters-drawer"
-			label="Reader parameters"
-		>
-			<div data-libre-reader-element="parameters">${holes}</div>
-		</sl-drawer>
-	`;
+	render(
+		container,
+		() => html`
+			<sl-drawer
+				id="parameters-drawer"
+				label="Reader parameters"
+			>
+				<div data-libre-reader-element="parameters-layout">${dynamicParameters.value}</div>
+			</sl-drawer>
+		`,
+	);
 }

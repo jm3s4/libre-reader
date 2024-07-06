@@ -85,7 +85,7 @@ export function precedingChunks({ ctx }: LibreReader, options?: PrecedingChunksO
  * @param options The options for the following chunks.
  * @return An array of `LibreReaderNode` chunks following the current checkpoint.
  */
-export function followingChunks({ ctx }: LibreReader, options?: FollowingChunksOptions): LibreReaderNode[] {
+export function followingChunks({ ctx, wpc }: LibreReader, options?: FollowingChunksOptions): LibreReaderNode[] {
 	const checkpoint = options?.fromCheckpoint ?? ctx.snapshot.checkpoint;
 
 	let checkpointLookup = checkpoint;
@@ -98,7 +98,7 @@ export function followingChunks({ ctx }: LibreReader, options?: FollowingChunksO
 
 	const followingNodes: LibreReaderNode[] = [];
 
-	for (let i = 1; i <= (options?.size ?? 0); i++) {
+	for (let i = wpc; i <= (options?.size ?? 0); i++) {
 		const node = ctx.nodesList.get(checkpointLookup + i);
 		if (!node) {
 			break;

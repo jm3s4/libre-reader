@@ -1,0 +1,50 @@
+[data-libre-reader-element='plugin-orp'] {
+	height: 100%;
+	display: flex;
+	align-items: center;
+	white-space: pre-wrap;
+
+	border-style: solid;
+	border-top-width: var(--libre-reader-plugin-orp-focal-ruler-size);
+	border-bottom-width: var(--libre-reader-plugin-orp-focal-ruler-size);
+	border-color: var(--libre-reader-plugin-orp-focal-ruler-color);
+}
+
+[data-libre-reader-plugin-orp-before] {
+	flex: 1;
+	text-align: right;
+}
+
+[data-libre-reader-plugin-orp-after] {
+	flex: 1;
+}
+
+[data-libre-reader-plugin-orp-highlight] {
+	height: 100%;
+	display: flex;
+	align-items: center;
+}
+
+[data-libre-reader-plugin-orp-highlight] {
+	position: relative;
+	padding: var(--libre-reader-plugin-orp-focal-ruler-padding) 0;
+
+	&::before,
+	&::after {
+		content: '';
+		position: absolute;
+		height: 20px;
+		left: 50%;
+		transform: translateX(-50%);
+		width: var(--libre-reader-plugin-orp-focal-guides-size);
+		background-color: var(--libre-reader-plugin-orp-focal-guides-color);
+	}
+
+	&::before {
+		top: 0;
+	}
+
+	&::after {
+		bottom: 0;
+	}
+}

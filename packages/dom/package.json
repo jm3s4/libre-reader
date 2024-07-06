@@ -34,13 +34,13 @@
 		"access": "public"
 	},
 	"dependencies": {
-		"@floating-ui/dom": "^1.6.6",
+		"@floating-ui/dom": "^1.6.7",
 		"@libre-reader/core": "workspace:*",
 		"@microsoft/fast-components": "^2.30.6",
 		"uhtml": "^4.5.9"
 	},
 	"devDependencies": {
-		"dompurify": "^3.1.5",
+		"dompurify": "^3.1.6",
 		"iconify-icon": "^2.1.0"
 	}
 }

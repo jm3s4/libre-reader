@@ -1,4 +1,4 @@
-import type { LibreReader } from './reader';
+import type { LibreReader } from './reader.ts';
 
 /**
  * Defines the interface for the timer used by LibreReader. The timer is responsible

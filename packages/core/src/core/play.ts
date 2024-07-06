@@ -54,8 +54,7 @@ export const definePlayFunction = (reader: LibreReader) => {
 		const next = goNext();
 
 		if (next?.id === lastNode(reader)?.id) {
-			ctx.update((state) => ({
-				...state,
+			ctx.update(() => ({
 				isFinished: true,
 				isPlaying: false,
 			}));
@@ -91,7 +90,6 @@ export const definePlayFunction = (reader: LibreReader) => {
 		let skipTimer = ctx.snapshot.checkpoint === 0 || !ctx.snapshot.isFinished;
 
 		ctx.update((state) => ({
-			...state,
 			isFinished: false,
 			isPlaying: true,
 			checkpoint: state.isFinished ? 0 : state.checkpoint,

@@ -44,7 +44,7 @@ describe('play', () => {
 	});
 
 	it('should set `isPlaying` to `false` at the start and set `isFinished` to true at end', async () => {
-		reader.ctx.update((state) => ({ ...state, isPlaying: true }));
+		reader.ctx.update(() => ({ isPlaying: true }));
 
 		await reader.play({
 			timer: mockLibreReaderTimer,
@@ -61,7 +61,7 @@ describe('play', () => {
 	});
 
 	it('should exit if the reader is already playing', () => {
-		reader.ctx.update((state) => ({ ...state, isPlaying: true }));
+		reader.ctx.update(() => ({ isPlaying: true }));
 
 		const playPromise = reader.play({
 			timer: mockLibreReaderTimer,
@@ -135,7 +135,7 @@ describe('play', () => {
 		await reader.play({
 			timer: mockLibreReaderTimer,
 			onPlayStart: () => {
-				reader.ctx.update((state) => ({ ...state, checkpoint: 3 }));
+				reader.ctx.update(() => ({ checkpoint: 3 }));
 
 				expect(reader.ctx.snapshot.checkpoint).toBe(3);
 			},
@@ -187,14 +187,14 @@ describe('play', () => {
 		beforeEach(() => {
 			wpcParameter = {
 				id: WPC_ID,
-				type: 'number',
+				type: 'input-number',
 				label: 'WPC',
 				htmlLabelHint: 'Test WPC',
 				value: DEFAULT_WPC,
 			};
 			wpmParameter = {
 				id: WPM_ID,
-				type: 'number',
+				type: 'input-number',
 				label: 'WPM',
 				htmlLabelHint: 'Test WPM',
 				value: DEFAULT_WPM,

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DEFAULT_WPC, type LibreReader, type LibreReaderNode, WPC_ID, createReader } from '../../src';
-import { type Parameter, withParameters } from '../../src/providers/parameters';
+import type { Parameter } from '../../src/providers/parameters';
 
 describe('goNext', () => {
 	let nodes: LibreReaderNode[];
@@ -21,12 +21,12 @@ describe('goNext', () => {
 		];
 		wpcParameter = {
 			id: WPC_ID,
-			type: 'number',
+			type: 'input-number',
 			label: 'WPC',
 			htmlLabelHint: 'Test WPC',
 			value: DEFAULT_WPC,
 		};
-		reader = createReader({ nodes, providers: [withParameters()] });
+		reader = createReader({ nodes });
 	});
 
 	it('should go forward and not go beyond the last node', () => {
@@ -53,25 +53,25 @@ describe('goNext', () => {
 		reader.api.parameters?.updateParameter(WPC_ID, { value: 3 });
 		reader.goNext();
 		expect(reader.ctx.snapshot.checkpoint).toBe(3);
-		reader.ctx.update((state) => ({ ...state, checkpoint: 0 }));
+		reader.ctx.update(() => ({ checkpoint: 0 }));
 
 		// Test with WPC = 4
 		reader.api.parameters?.updateParameter(WPC_ID, { value: 4 });
 		reader.goNext();
 		expect(reader.ctx.snapshot.checkpoint).toBe(4);
-		reader.ctx.update((state) => ({ ...state, checkpoint: 0 }));
+		reader.ctx.update(() => ({ checkpoint: 0 }));
 
 		// Test with WPC = 5
 		reader.api.parameters?.updateParameter(WPC_ID, { value: 5 });
 		reader.goNext();
 		expect(reader.ctx.snapshot.checkpoint).toBe(5);
-		reader.ctx.update((state) => ({ ...state, checkpoint: 0 }));
+		reader.ctx.update(() => ({ checkpoint: 0 }));
 
 		// Test with WPC = 8
 		reader.api.parameters?.updateParameter(WPC_ID, { value: 8 });
 		reader.goNext();
 		expect(reader.ctx.snapshot.checkpoint).toBe(8);
-		reader.ctx.update((state) => ({ ...state, checkpoint: 0 }));
+		reader.ctx.update(() => ({ checkpoint: 0 }));
 	});
 
 	it('should handle edge case with WPC larger than remaining nodes', () => {

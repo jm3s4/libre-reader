@@ -1,1 +1,5 @@
-@import './vendors/shoelace.css';
+@import './_base.css';
+
+[data-libre-reader-element='reader'] {
+	--libre-reader-brand: blue;
+}

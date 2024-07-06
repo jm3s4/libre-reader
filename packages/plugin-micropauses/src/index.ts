@@ -1,4 +1,4 @@
-import { definePlugin, value } from '@libre-reader/core';
+import { currentValue, definePlugin } from '@libre-reader/core';
 
 const COMMA_REGEX = /,/;
 const PERIOD_REGEX = /\./;
@@ -20,12 +20,12 @@ export default definePlugin('micropauses', (reader) => {
 	];
 
 	reader.api.timerMutations?.registerMutationCallback((waitTime) => {
-		const currentValue = value(reader);
+		const value = currentValue(reader);
 
 		let finalWaitTime = waitTime;
 
 		if (
-			currentValue
+			value
 				.trim()
 				.split(' ')
 				.some((word) => word.length >= 10)
@@ -34,7 +34,7 @@ export default definePlugin('micropauses', (reader) => {
 		}
 
 		for (const { regex, increasePercentage } of waitTimeDefinitions) {
-			if (regex.test(currentValue)) {
+			if (regex.test(value)) {
 				finalWaitTime += increaseWaitTime(waitTime, increasePercentage);
 				break;
 			}

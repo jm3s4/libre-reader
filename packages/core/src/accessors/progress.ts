@@ -13,5 +13,5 @@ export function progress({ ctx }: LibreReader) {
 		return 0;
 	}
 
-	return (checkpoint / totalNodes) * 100;
+	return (checkpoint / (totalNodes - 1)) * 100;
 }

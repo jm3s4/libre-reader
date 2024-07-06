@@ -12,10 +12,7 @@ export const defineGoToStartFunction = (reader: LibreReader) => {
 			return;
 		}
 
-		ctx.update((state) => ({
-			...state,
-			checkpoint: 0,
-		}));
+		ctx.update(() => ({ checkpoint: 0 }));
 
 		return ctx.nodesList.get(ctx.snapshot.checkpoint);
 	};

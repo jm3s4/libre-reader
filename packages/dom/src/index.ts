@@ -20,6 +20,7 @@ import 'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/compone
 import 'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/components/select/select.js';
 import 'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/components/switch/switch.js';
 import 'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.15.1/cdn/components/tooltip/tooltip.js';
+import { mountParameters } from './parameters.ts';
 
 type LibreReaderMountOptions = {
 	attachTo: Element | null | undefined;
@@ -49,6 +50,11 @@ export function mountReader(reader: LibreReader, options: LibreReaderMountOption
 	}
 
 	attachTo.setAttribute('data-libre-reader-element', 'reader');
+
+	const parametersContainer = document.createElement('div');
+	parametersContainer.setAttribute('data-libre-reader-element', 'parameters');
+	attachTo.append(parametersContainer);
+	mountParameters(reader, parametersContainer);
 
 	const toolbarContainer = document.createElement('div');
 	toolbarContainer.setAttribute('data-libre-reader-element', 'toolbar');

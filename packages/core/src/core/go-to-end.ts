@@ -12,10 +12,7 @@ export const defineGoToEndFunction = (reader: LibreReader) => {
 			return;
 		}
 
-		ctx.update((state) => ({
-			...state,
-			checkpoint: ctx.nodesList.size - 1,
-		}));
+		ctx.update(() => ({ checkpoint: ctx.nodesList.size - 1 }));
 
 		return ctx.nodesList.get(ctx.snapshot.checkpoint);
 	};

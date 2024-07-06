@@ -1,4 +1,10 @@
-import { type LibreReader, type LibreReaderNode, followingChunks, precedingChunks, value } from '@libre-reader/core';
+import {
+	type LibreReader,
+	type LibreReaderNode,
+	currentValue,
+	followingChunks,
+	precedingChunks,
+} from '@libre-reader/core';
 import DOMPurify from 'dompurify';
 import { html, render, signal } from 'uhtml/preactive';
 
@@ -20,9 +26,8 @@ export function mountDisplay(reader: LibreReader, container: HTMLElement) {
 			following: followingChunks(reader, { size: FOLLOWING_NODES_SIZE }),
 		};
 
-		const v = value(reader);
-		const sanitized = DOMPurify.sanitize(reader.api.displayMutations?.applyMutations(v) ?? v);
-		current.value = sanitized;
+		const sanitizedValue = DOMPurify.sanitize(currentValue(reader));
+		current.value = sanitizedValue;
 	};
 
 	ctx.subscribe(updateValue);

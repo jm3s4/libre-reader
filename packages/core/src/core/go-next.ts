@@ -12,10 +12,7 @@ export const defineGoNextFunction = (reader: LibreReader) => {
 			return;
 		}
 
-		ctx.update((state) => ({
-			...state,
-			checkpoint: Math.min(ctx.snapshot.checkpoint + wpc, ctx.nodesList.size - 1),
-		}));
+		ctx.update(() => ({ checkpoint: Math.min(ctx.snapshot.checkpoint + wpc, ctx.nodesList.size - 1) }));
 
 		return ctx.nodesList.get(ctx.snapshot.checkpoint);
 	};

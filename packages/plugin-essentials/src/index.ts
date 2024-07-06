@@ -17,6 +17,7 @@ const DEFAULT_PARAMETERS: Parameter[] = [
 		label: 'WPM',
 		htmlLabelHint:
 			'This control lets you set your desired reading speed, ranging from a leisurely 25 words to an accelerated 1500 words per minute. Find the pace that suits you best for an enjoyable reading experience.',
+		htmlHelpText: '<a href="#">Find your reading pace</a>',
 		min: 25,
 		max: 1500,
 		step: 25,

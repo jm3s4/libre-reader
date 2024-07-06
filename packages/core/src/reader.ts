@@ -141,12 +141,12 @@ export class LibreReader {
 			this.ctx.nodesList.set(node.id, node);
 
 			if (!this.ctx.snapshot.hasLoadedFirstNodes && this.ctx.nodesList.size % this.wpc === 0) {
-				this.ctx.update((state) => ({ ...state, hasLoadedFirstNodes: true }));
+				this.ctx.update(() => ({ hasLoadedFirstNodes: true }));
 				this.eventManager.emit('loadFirstNodes');
 			}
 		}
 
-		this.ctx.update((state) => ({ ...state, hasLoadedAllNodes: true }));
+		this.ctx.update(() => ({ hasLoadedAllNodes: true }));
 		this.eventManager.emit('loadAllNodes');
 	}
 
@@ -186,12 +186,12 @@ export class LibreReader {
 			nodeId++;
 
 			if (!this.ctx.snapshot.hasLoadedFirstNodes && this.ctx.nodesList.size % this.wpc === 0) {
-				this.ctx.update((state) => ({ ...state, hasLoadedFirstNodes: true }));
+				this.ctx.update(() => ({ hasLoadedFirstNodes: true }));
 				this.eventManager.emit('loadFirstNodes');
 			}
 		}
 
-		this.ctx.update((state) => ({ ...state, hasLoadedAllNodes: true }));
+		this.ctx.update(() => ({ hasLoadedAllNodes: true }));
 		this.eventManager.emit('loadAllNodes');
 	}
 

@@ -1,0 +1,7 @@
+@import './components/toolbar.css';
+@import './components/parameters.css';
+@import './components/display.css';
+@import './components/progress.css';
+@import './components/controls.css';
+
+@import './vendors/shoelace.css';

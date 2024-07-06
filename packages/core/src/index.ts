@@ -15,12 +15,12 @@ export * from './providers/timer-mutations.ts';
 
 export * from './accessors/chunks.ts';
 export * from './accessors/current-node.ts';
+export * from './accessors/current-value.ts';
 export * from './accessors/first-node.ts';
 export * from './accessors/last-node.ts';
 export * from './accessors/progress.ts';
 export * from './accessors/reading-time.ts';
 export * from './accessors/remaining-nodes.ts';
-export * from './accessors/value.ts';
 
 export { createReader } from './factory.ts';
 export type { LibreReaderNodesOptions, LibreReaderOptions, LibreReaderParserOptions } from './reader.ts';

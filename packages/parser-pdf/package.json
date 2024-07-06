@@ -35,6 +35,6 @@
 	},
 	"dependencies": {
 		"@libre-reader/core": "workspace:*",
-		"pdfjs-dist": "^4.3.136"
+		"pdfjs-dist": "^4.4.168"
 	}
 }

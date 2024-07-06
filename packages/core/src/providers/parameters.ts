@@ -6,6 +6,7 @@ type ParameterCommon<ValueType> = {
 	id: string;
 	label: string;
 	htmlLabelHint?: string;
+	htmlHelpText?: string;
 	value: ValueType;
 	metadata?: Record<string, string>;
 	if?: (reader: LibreReader) => boolean;

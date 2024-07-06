@@ -1,21 +1,60 @@
-import type { LibreReaderNode } from './node';
+import type { LibreReaderNode } from './node.ts';
 
 /**
- * Defines the complete state of a `LibreReaderContext`.
+ * Represents the comprehensive state of the LibreReaderContext, encapsulating information
+ * about the reader's progress, status, and user interaction state.
  */
 export type LibreReaderContextState = {
+	/**
+	 * The current checkpoint within the content being read.
+	 *
+	 * Typically represents the word index that can be used to resume
+	 * reading from a previous point.
+	 */
 	checkpoint: number;
+
+	/**
+	 * Indicates whether the user has finished reading the entire content.
+	 */
 	isFinished: boolean;
+
+	/**
+	 * Indicates whether the reader is currently in "play" mode,
+	 * automatically advancing through the content.
+	 */
 	isPlaying: boolean;
+
+	/**
+	 * Specifies whether the reader is currently the primary focus of the user's interaction.
+	 *
+	 * This is typically used to determine if keyboard shortcuts should be active
+	 * or if other UI elements (e.g., settings menus) are taking precedence.
+	 *
+	 * @remarks
+	 * - The value is automatically set to `true` whenever there's an interaction with the reader.
+	 */
+	isFocused: boolean;
+
+	/**
+	 * Indicates whether the first set of content nodes has been loaded into the reader.
+	 *
+	 * This is often used to manage initial loading states and display placeholders
+	 * while the reader is preparing the content for display.
+	 */
 	hasLoadedFirstNodes: boolean;
+
+	/**
+	 * Indicates whether all content nodes have been fully loaded into the reader.
+	 *
+	 * This is usually used to determine when to remove loading indicators and
+	 * enable full interaction with the entire content.
+	 */
 	hasLoadedAllNodes: boolean;
 };
 
-/**
- * Default values for the `LibreReaderContextState`.
- */
 const defaultState = (): LibreReaderContextState => ({
 	checkpoint: 0,
+	isFocused: true,
 	isFinished: true,
 	isPlaying: false,
 	hasLoadedFirstNodes: false,
@@ -23,6 +62,15 @@ const defaultState = (): LibreReaderContextState => ({
 });
 
 export type LibreReaderContextSubscriber = (state: LibreReaderContextState) => void;
+
+type LibreReaderContextUpdateOptions = {
+	/**
+	 * If `true`, the context will be forced to update even if the state hasn't changed.
+	 * This can be useful when you want to trigger an update in response to an external event
+	 * and notify subscribers to trigger a change detection.
+	 */
+	forceUpdate?: boolean;
+};
 
 /**
  * The central global context object that stores the state, nodes, and configuration for a LibreReader instance.
@@ -63,16 +111,25 @@ export class LibreReaderContext {
 	/**
 	 * Updates the context state based on the provided updater function.
 	 * @param updater A function that receives the current state and returns the new state.
+	 * @param options.forceUpdate {@link LibreReaderContextUpdateOptions.forceUpdate}
 	 */
-	update(updater: (state: LibreReaderContextState) => LibreReaderContextState) {
+	update(
+		updater: (state: LibreReaderContextState) => Partial<LibreReaderContextState>,
+		options?: LibreReaderContextUpdateOptions,
+	) {
 		const newPartialState = updater(this.#state);
 		const newState = { ...this.#state, ...newPartialState };
+
+		if (!('isFocused' in newPartialState)) {
+			newState.isFocused = true;
+		}
 
 		if (newState.checkpoint !== this.#state.checkpoint) {
 			newState.isFinished = newState.checkpoint === this.#nodesList.size - 1;
 		}
 
-		if (JSON.stringify(this.#state) !== JSON.stringify(newState)) {
+		const isStateChanged = JSON.stringify(this.#state) !== JSON.stringify(newState);
+		if (options?.forceUpdate || isStateChanged) {
 			this.#state = newState;
 			this.#notifySubscribers();
 		}

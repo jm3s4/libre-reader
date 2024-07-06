@@ -1,16 +1,16 @@
 import type { LibreReader } from '@libre-reader/core';
 import { html, render } from 'uhtml/preactive';
-import { renderParametersDrawer } from './toolbar-parameters.ts';
-import { renderSearchDialog } from './toolbar-search.ts';
 
 export function mountToolbar(reader: LibreReader, container: HTMLElement) {
 	const handleSearch = () => {
+		reader.ctx.update(() => ({ isFocused: false }));
 		// biome-ignore lint/suspicious/noExplicitAny: <explanation>
 		const dialog = document.querySelector('#search-dialog') as any;
 		dialog?.show();
 	};
 
 	const handleParameters = () => {
+		reader.ctx.update(() => ({ isFocused: false }));
 		// biome-ignore lint/suspicious/noExplicitAny: <explanation>
 		const drawer = document.querySelector('#parameters-drawer') as any;
 		drawer?.show();
@@ -19,8 +19,6 @@ export function mountToolbar(reader: LibreReader, container: HTMLElement) {
 	render(
 		container,
 		() => html`
-			${renderSearchDialog(reader)} ${renderParametersDrawer(reader)}
-
 			<div data-libre-reader-element="toolbar-container">
 				<div data-libre-reader-element="toolbar-left"></div>
 

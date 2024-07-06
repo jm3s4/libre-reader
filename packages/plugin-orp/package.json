@@ -1,7 +1,7 @@
 {
 	"name": "@libre-reader/plugin-orp",
 	"version": "0.0.0",
-	"description": "Plugin to highlight the optimal recognition point (ORP) of a word or sentence",
+	"description": "Plugin to highlight the optimal recognition point (ORP) of a word or sentence and center the adjacent text around it",
 	"keywords": ["libre-reader", "reader", "speed-reader", "text-to-speech", "pdf", "epub", "mobi", "docx"],
 	"homepage": "https://github.com/jm2097/libre-reader/tree/main/packages/plugin-orp#readme",
 	"bugs": {
@@ -20,7 +20,8 @@
 		".": {
 			"types": "./dist/index.d.ts",
 			"default": "./dist/index.mjs"
-		}
+		},
+		"./styles": "./src/styles.css"
 	},
 	"main": "./dist/index.mjs",
 	"module": "./dist/index.mjs",

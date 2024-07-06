@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { cn } from '$lib/utils';
 	import {
-		value as currentValue,
+		currentValue,
 		followingChunks,
 		precedingChunks,
 		type LibreReader,
@@ -24,7 +24,7 @@
 	let updateTrigger = $state(0);
 
 	function updateCheckpoint(nodeId: LibreReaderNodeId) {
-		reader.ctx.update((state) => ({ ...state, checkpoint: nodeId }));
+		reader.ctx.update(() => ({ checkpoint: nodeId }));
 	}
 
 	function updateValue() {

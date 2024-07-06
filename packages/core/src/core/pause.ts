@@ -7,9 +7,6 @@ export const definePauseFunction = (reader: LibreReader) => {
 	return (): void => {
 		const { ctx } = reader;
 
-		ctx.update((state) => ({
-			...state,
-			isPlaying: false,
-		}));
+		ctx.update(() => ({ isPlaying: false }));
 	};
 };

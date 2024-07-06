@@ -29,7 +29,7 @@ const DEFAULT_KEYBOARD_SHORTCUTS: KeyboardShortcut[] = [
 		},
 	},
 	{
-		key: 'home',
+		key: 'home,0',
 		name: 'Go to start',
 		runFn: (reader: LibreReader) => {
 			reader.pause();

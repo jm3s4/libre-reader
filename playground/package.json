@@ -19,9 +19,9 @@
 		"@libre-reader/themes": "workspace:*"
 	},
 	"devDependencies": {
-		"typescript": "^5.2.2",
-		"vite": "^5.3.1",
 		"@unocss/reset": "0.61.0",
-		"unocss": "^0.61.0"
+		"typescript": "^5.5.3",
+		"unocss": "^0.61.2",
+		"vite": "^5.3.3"
 	}
 }

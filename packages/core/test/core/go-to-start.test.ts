@@ -21,7 +21,7 @@ describe('goToStart', () => {
 	it('should go to the start of the node list', () => {
 		const reader = createReader({ nodes });
 
-		reader.ctx.update((state) => ({ ...state, checkpoint: 8 }));
+		reader.ctx.update(() => ({ checkpoint: 8 }));
 
 		reader.goToStart();
 		expect(reader.ctx.snapshot.checkpoint).toBe(0);
