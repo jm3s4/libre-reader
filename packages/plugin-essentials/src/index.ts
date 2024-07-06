@@ -14,7 +14,7 @@ const DEFAULT_SETTINGS: Setting[] = [
 	{
 		id: WPM_ID,
 		type: 'range',
-		label: 'WPM',
+		label: 'Words per minute',
 		htmlLabelHint:
 			'This control lets you set your desired reading speed, ranging from a leisurely 25 words to an accelerated 1500 words per minute. Find the pace that suits you best for an enjoyable reading experience.',
 		htmlHelpText: '<a href="#">Find your reading pace</a>',
@@ -26,7 +26,7 @@ const DEFAULT_SETTINGS: Setting[] = [
 	{
 		id: WPC_ID,
 		type: 'range',
-		label: 'WPC',
+		label: 'Words per cycle',
 		htmlLabelHint:
 			'With this control, you can set the chunk of words you see at once during each reading cycle. Set it from a focused single word to a broader view of up to five words.',
 		min: 1,

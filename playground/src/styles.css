@@ -104,6 +104,10 @@ body {
 	@apply max-w-xl mx-auto;
 }
 
+[data-libre-reader-element='settings-tab'] {
+	@apply px-4;
+}
+
 [data-libre-reader-element='settings-group'] {
 	background-color: var(--libre-reader-surface-2);
 	@apply px-4 py-8 rounded-xl mt-4;
