@@ -1,3 +1,4 @@
+import type { LibreReaderContextState } from './context.ts';
 import type { SettingsField } from './providers/settings.ts';
 
 export const DB_NAME = 'libreReader';
@@ -9,7 +10,8 @@ export const DB_STORE_CONTEXT_KEY = 'currentContextState';
 export const DB_STORE_SETTINGS = 'settings';
 export const DB_STORE_SETTINGS_KEY = 'currentProviderSettings';
 
-export type StoredSettingsField = Pick<SettingsField, 'id' | 'value' | 'metadata'>;
+export type StoredContextState = Pick<LibreReaderContextState, 'checkpoint'>;
+export type StoredSettingsField = Pick<SettingsField, 'id' | 'value'>;
 
 type StoreName = 'context' | 'settings';
 

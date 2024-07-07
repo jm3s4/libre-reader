@@ -1,8 +1,9 @@
 import type { LibreReader, SettingsFieldRange } from '@libre-reader/core';
-import { html } from 'uhtml/preactive';
+import memoize from 'micro-memoize';
+import { type Hole, html } from 'uhtml/preactive';
 import { FieldLabel } from './field-label.ts';
 
-export function FieldRange(field: SettingsFieldRange, reader: LibreReader) {
+export function FieldRange(field: SettingsFieldRange, reader: LibreReader): Hole {
 	const handler = (event: Event) => {
 		const value = (event.target as HTMLInputElement).value;
 		reader.api.settings?.updateField(field.id, { value });
@@ -21,3 +22,5 @@ export function FieldRange(field: SettingsFieldRange, reader: LibreReader) {
 		></sl-range>
 	`;
 }
+
+export const FieldRangeMemo = memoize(FieldRange);

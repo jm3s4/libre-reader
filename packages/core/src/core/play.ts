@@ -2,7 +2,7 @@ import { lastNode } from '../accessors/last-node.ts';
 import type { LibreReaderNode } from '../node.ts';
 import type { LibreReader } from '../reader.ts';
 import { type LibreReaderTimer, libreReaderTimer } from '../timer.ts';
-import { defineGoNextFunction } from './go-next.ts';
+import { defineGoForwardFunction } from './go-forward.ts';
 
 export type PlayHooks = {
 	/**
@@ -30,7 +30,7 @@ export type PlayOptions = {
 } & PlayHooks;
 
 export const definePlayFunction = (reader: LibreReader) => {
-	const goNext = defineGoNextFunction(reader);
+	const goForward = defineGoForwardFunction(reader);
 
 	/**
 	 * Play the next node in the reader and return whether the reader has reached the end or not.
@@ -56,7 +56,7 @@ export const definePlayFunction = (reader: LibreReader) => {
 			return undefined;
 		}
 
-		const next = goNext();
+		const next = goForward();
 
 		if (next?.id === lastNode(reader)?.id) {
 			ctx.update(() => ({

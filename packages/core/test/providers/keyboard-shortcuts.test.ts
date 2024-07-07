@@ -26,13 +26,13 @@ describe('KeyboardShortcutsProvider', () => {
 		shortcut1 = {
 			key: 'a',
 			name: 'Test Shortcut',
-			runFn: () => vi.fn(),
+			cmd: () => vi.fn(),
 		};
 
 		shortcut2 = {
 			key: 'b',
 			name: 'Test Shortcut 2',
-			runFn: () => vi.fn(),
+			cmd: () => vi.fn(),
 		};
 	});
 
@@ -52,7 +52,7 @@ describe('KeyboardShortcutsProvider', () => {
 		provider.bindShortcut({
 			key: '',
 			name: 'Test Shortcut',
-			runFn: () => vi.fn(),
+			cmd: () => vi.fn(),
 		});
 		expect(provider.isShortcutBound('')).toBe(false);
 	});
@@ -61,16 +61,16 @@ describe('KeyboardShortcutsProvider', () => {
 		provider.bindShortcut({
 			key: 'a',
 			name: '',
-			runFn: () => vi.fn(),
+			cmd: () => vi.fn(),
 		});
 		expect(provider.isShortcutBound('a')).toBe(false);
 	});
 
-	it('should not bind a keyboard shortcut if the runFn is not a function', () => {
+	it('should not bind a keyboard shortcut if the cmd is not a function', () => {
 		provider.bindShortcut({
 			key: 'a',
 			name: 'Test Shortcut',
-			runFn: null,
+			cmd: null,
 		} as unknown as KeyboardShortcut);
 		expect(provider.isShortcutBound('a')).toBe(false);
 	});
@@ -92,35 +92,35 @@ describe('KeyboardShortcutsProvider', () => {
 		shortcut1 = {
 			key: 'a',
 			name: 'Test Shortcut 1',
-			runFn: () => vi.fn(),
+			cmd: () => vi.fn(),
 		};
 		provider.bindShortcut(shortcut1);
 
 		shortcut2 = {
 			key: 'a',
 			name: 'Test Shortcut 2',
-			runFn: () => vi.fn(),
+			cmd: () => vi.fn(),
 		};
 		provider.bindShortcut(shortcut2);
 
-		expect(provider.keyboardShortcuts.find((s) => s.key === 'a')?.name).toBe('Test Shortcut 1');
+		expect(provider.getShortcuts().find((s) => s.key === 'a')?.name).toBe('Test Shortcut 1');
 	});
 
 	it('should overwrite an existing shortcut if overwrite is set to true', () => {
 		shortcut1 = {
 			key: 'a',
 			name: 'Test Shortcut 1',
-			runFn: () => vi.fn(),
+			cmd: () => vi.fn(),
 		};
 		provider.bindShortcut(shortcut1);
 
 		shortcut2 = {
 			key: 'b',
 			name: 'Test Shortcut 2',
-			runFn: () => vi.fn(),
+			cmd: () => vi.fn(),
 		};
 		provider.bindShortcut(shortcut2, { overwrite: true });
 
-		expect(provider.keyboardShortcuts.find((s) => s.key === 'b')?.name).toBe('Test Shortcut 2');
+		expect(provider.getShortcuts().find((s) => s.key === 'b')?.name).toBe('Test Shortcut 2');
 	});
 });

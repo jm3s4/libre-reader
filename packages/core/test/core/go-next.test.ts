@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { DEFAULT_WPC, type LibreReader, type LibreReaderNode, WPC_ID, createReader } from '../../src/index.ts';
 import type { SettingsField } from '../../src/providers/settings.ts';
 
-describe('goNext', () => {
+describe('goForward', () => {
 	let nodes: LibreReaderNode[];
 	let wpcSetting: SettingsField;
 	let reader: LibreReader;
@@ -32,16 +32,16 @@ describe('goNext', () => {
 	it('should go forward and not go beyond the last node', () => {
 		for (const node of nodes) {
 			expect(reader.ctx.snapshot.checkpoint).toBe(node.id);
-			reader.goNext();
+			reader.goForward();
 		}
 
 		// Try to go forward again (checkpoint should not change)
-		reader.goNext();
+		reader.goForward();
 		expect(reader.ctx.snapshot.checkpoint).toBe(8);
 
 		// Try to go forward multiple times (checkpoint should not change)
 		for (let i = 0; i < 10; i++) {
-			reader.goNext();
+			reader.goForward();
 		}
 		expect(reader.ctx.snapshot.checkpoint).toBe(8);
 	});
@@ -51,25 +51,25 @@ describe('goNext', () => {
 
 		// Test with WPC = 3
 		reader.api.settings?.updateField(WPC_ID, { value: 3 });
-		reader.goNext();
+		reader.goForward();
 		expect(reader.ctx.snapshot.checkpoint).toBe(3);
 		reader.ctx.update(() => ({ checkpoint: 0 }));
 
 		// Test with WPC = 4
 		reader.api.settings?.updateField(WPC_ID, { value: 4 });
-		reader.goNext();
+		reader.goForward();
 		expect(reader.ctx.snapshot.checkpoint).toBe(4);
 		reader.ctx.update(() => ({ checkpoint: 0 }));
 
 		// Test with WPC = 5
 		reader.api.settings?.updateField(WPC_ID, { value: 5 });
-		reader.goNext();
+		reader.goForward();
 		expect(reader.ctx.snapshot.checkpoint).toBe(5);
 		reader.ctx.update(() => ({ checkpoint: 0 }));
 
 		// Test with WPC = 8
 		reader.api.settings?.updateField(WPC_ID, { value: 8 });
-		reader.goNext();
+		reader.goForward();
 		expect(reader.ctx.snapshot.checkpoint).toBe(8);
 		reader.ctx.update(() => ({ checkpoint: 0 }));
 	});
@@ -79,20 +79,20 @@ describe('goNext', () => {
 
 		// Move to node 6
 		for (let i = 0; i < 6; i++) {
-			reader.goNext();
+			reader.goForward();
 		}
 		expect(reader.ctx.snapshot.checkpoint).toBe(6);
 
 		// Set WPC to 10 (larger than remaining nodes)
 		reader.api.settings?.updateField(WPC_ID, { value: 10 });
-		reader.goNext();
+		reader.goForward();
 		expect(reader.ctx.snapshot.checkpoint).toBe(8);
 	});
 
 	it('should work with an empty node list', () => {
 		nodes = [];
 		reader = createReader({ nodes });
-		reader.goNext();
+		reader.goForward();
 
 		expect(reader.ctx.snapshot.checkpoint).toBe(0);
 	});
@@ -101,10 +101,10 @@ describe('goNext', () => {
 		nodes = [{ id: 0, kind: 'text', value: 'Single' }];
 		reader = createReader({ nodes });
 
-		reader.goNext();
+		reader.goForward();
 		expect(reader.ctx.snapshot.checkpoint).toBe(0);
 
-		reader.goNext();
+		reader.goForward();
 		expect(reader.ctx.snapshot.checkpoint).toBe(0);
 	});
 });

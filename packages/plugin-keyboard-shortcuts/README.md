@@ -1,6 +1,6 @@
 # @libre-reader/plugin-keyboard-shortcuts
 
-Control de reader's behavior with keyboard shortcuts
+Enhances the reader with sensible keyboard shortcuts that allow to control the reader's behavior and allow the user to modify them.
 
 ## Changelog
 

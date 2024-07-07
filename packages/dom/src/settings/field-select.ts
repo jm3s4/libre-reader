@@ -1,8 +1,9 @@
 import type { LibreReader, SettingsFieldSelect } from '@libre-reader/core';
-import { html } from 'uhtml/preactive';
+import memoize from 'micro-memoize';
+import { type Hole, html } from 'uhtml/preactive';
 import { FieldLabel } from './field-label.ts';
 
-export function FieldSelect(field: SettingsFieldSelect, reader: LibreReader) {
+export function FieldSelect(field: SettingsFieldSelect, reader: LibreReader): Hole {
 	const handler = (event: Event) => {
 		const value = (event.target as HTMLInputElement).value;
 		reader.api.settings?.updateField(field.id, { value });
@@ -23,3 +24,5 @@ export function FieldSelect(field: SettingsFieldSelect, reader: LibreReader) {
 		</sl-select>
 	`;
 }
+
+export const FieldSelectMemo = memoize(FieldSelect);

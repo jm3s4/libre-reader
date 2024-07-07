@@ -8,11 +8,10 @@ type SettingsFieldCommon<ValueType> = {
 	htmlLabelHint?: string;
 	htmlHelpText?: string;
 	value: ValueType;
-	metadata?: Record<string, string>;
+	metadata?: Record<string, unknown>;
 	tab?: string;
 	group?: string;
 	if?: (reader: LibreReader) => boolean;
-	onChange?: (event: Event, reader: LibreReader) => void;
 };
 
 export type SettingsFieldText = SettingsFieldCommon<string> & {
@@ -58,6 +57,12 @@ export type SettingsFieldColor = SettingsFieldCommon<string> & {
 	type: 'color';
 };
 
+export type SettingsFieldCustom<ValueType = unknown> = SettingsFieldCommon<ValueType> & {
+	type: 'custom';
+	render: (reader: LibreReader) => string;
+	onMount?: (reader: LibreReader, element: HTMLElement) => void;
+};
+
 export type SettingsField =
 	| SettingsFieldText
 	| SettingsFieldNumber
@@ -66,7 +71,8 @@ export type SettingsField =
 	| SettingsFieldRadioGroup
 	| SettingsFieldCheckbox
 	| SettingsFieldSwitch
-	| SettingsFieldColor;
+	| SettingsFieldColor
+	| SettingsFieldCustom;
 
 export type SettingsFieldPositioning = {
 	before: (beforeId: string) => void;
@@ -94,7 +100,10 @@ export class SettingsProvider {
 			throw new Error(`A field with the id "${field.id}" already exists. Please use a unique id for your field.`);
 		}
 
-		this.#settings.set(field.id, field);
+		const value = this.#getSafeValue(field);
+
+		this.#settings.set(field.id, { ...field, value } as SettingsField);
+
 		this.#reassignMap();
 
 		this.#reader.eventManager.emit('provider:settings:add', field);
@@ -117,13 +126,21 @@ export class SettingsProvider {
 		};
 	}
 
-	updateField(id: string, field: Partial<Omit<SettingsField, 'id'>>) {
+	updateField(id: string, partialField: Partial<Omit<SettingsField, 'id'>>) {
 		const fieldToUpdate = this.#settings.get(id);
 		if (!fieldToUpdate) {
 			return;
 		}
 
-		this.#settings.set(id, { ...fieldToUpdate, ...field } as SettingsField);
+		const field = {
+			...fieldToUpdate,
+			...partialField,
+		} as SettingsField;
+
+		const value = this.#getSafeValue(field);
+
+		this.#settings.set(id, { ...field, value } as SettingsField);
+
 		this.#reassignMap();
 
 		this.#reader.eventManager.emit('provider:settings:update', field);
@@ -161,6 +178,22 @@ export class SettingsProvider {
 		this.#reassignMap();
 
 		this.#reader.eventManager.emit('provider:settings:clear');
+	}
+
+	#getSafeValue(field: SettingsField): SettingsField['value'] {
+		let value = field.value;
+
+		if (field.type === 'input-number' || field.type === 'range') {
+			if ('min' in field && field.value < (field.min ?? 0)) {
+				value = field.min ?? 0;
+			}
+
+			if ('max' in field && field.value > (field.max ?? 0)) {
+				value = field.max ?? 0;
+			}
+		}
+
+		return value;
 	}
 
 	#reassignMap() {

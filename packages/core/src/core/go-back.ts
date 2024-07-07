@@ -1,7 +1,7 @@
 import type { LibreReaderNode } from '../node.ts';
 import type { LibreReader } from '../reader.ts';
 
-export const defineGoBackFunction = (reader: LibreReader) => {
+export const defineGoBackwardFunction = (reader: LibreReader) => {
 	/**
 	 * Moves the reader checkpoint backwards by the configured number of words per cycle.
 	 */

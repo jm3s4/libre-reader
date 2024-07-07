@@ -3,14 +3,14 @@ import {
 	DEFAULT_WPC,
 	DEFAULT_WPM,
 	type LibreReader,
-	type Setting,
+	type SettingsField,
 	WPC_ID,
 	WPM_ID,
 	definePlugin,
 } from '@libre-reader/core';
 import consola from 'consola';
 
-const DEFAULT_SETTINGS: Setting[] = [
+const DEFAULT_SETTINGS: SettingsField[] = [
 	{
 		id: WPM_ID,
 		type: 'range',
@@ -59,7 +59,7 @@ const DEFAULT_CONTROLS: Control[] = [
 		hint: 'Go to the previous word',
 		onClick: (_, reader: LibreReader) => {
 			reader.pause();
-			reader.goBack();
+			reader.goBackward();
 		},
 	},
 	{
@@ -88,7 +88,7 @@ const DEFAULT_CONTROLS: Control[] = [
 		hint: 'Go to the next word',
 		onClick: (_, reader: LibreReader) => {
 			reader.pause();
-			reader.goNext();
+			reader.goForward();
 		},
 	},
 	{

@@ -1,11 +1,11 @@
 import type { SettingsField } from '@libre-reader/core';
 import DOMPurify from 'dompurify';
-import { html } from 'uhtml/preactive';
+import { type Hole, html } from 'uhtml/preactive';
 
-export function FieldLabel(field: SettingsField) {
+export function FieldLabel(field: SettingsField): Hole {
 	return html`
 		<label
-			data-libre-reader-element="setting-label"
+			data-libre-reader-element="field-label"
 			for="${field.id}"
 		>
 			${field.label}

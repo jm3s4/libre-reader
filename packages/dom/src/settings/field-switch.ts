@@ -1,8 +1,9 @@
 import type { LibreReader, SettingsFieldSwitch } from '@libre-reader/core';
-import { html } from 'uhtml/preactive';
+import memoize from 'micro-memoize';
+import { type Hole, html } from 'uhtml/preactive';
 import { FieldLabel } from './field-label.ts';
 
-export function FieldSwitch(field: SettingsFieldSwitch, reader: LibreReader) {
+export function FieldSwitch(field: SettingsFieldSwitch, reader: LibreReader): Hole {
 	const handler = (event: Event) => {
 		const value = (event.target as HTMLInputElement).checked;
 		reader.api.settings?.updateField(field.id, { value });
@@ -17,3 +18,5 @@ export function FieldSwitch(field: SettingsFieldSwitch, reader: LibreReader) {
 		${FieldLabel(field)}
 	`;
 }
+
+export const FieldSwitchMemo = memoize(FieldSwitch);

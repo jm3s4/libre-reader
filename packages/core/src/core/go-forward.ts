@@ -1,7 +1,7 @@
 import type { LibreReaderNode } from '../node.ts';
 import type { LibreReader } from '../reader.ts';
 
-export const defineGoNextFunction = (reader: LibreReader) => {
+export const defineGoForwardFunction = (reader: LibreReader) => {
 	/**
 	 * Moves the reader checkpoint forward by the configured number of words per cycle.
 	 */

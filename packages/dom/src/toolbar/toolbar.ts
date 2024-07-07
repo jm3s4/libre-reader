@@ -5,11 +5,13 @@ import { html, render } from 'uhtml/preactive';
 
 export function mountToolbar(reader: LibreReader, container: HTMLElement) {
 	const handleSearch = () => {
+		reader.pause();
 		reader.ctx.update(() => ({ isFocused: false }));
 		document.querySelector<SlDialog>('data-libre-reader-element="search-dialog"')?.show();
 	};
 
 	const handleSettings = () => {
+		reader.pause();
 		reader.ctx.update(() => ({ isFocused: false }));
 		document.querySelector<SlDrawer>('[data-libre-reader-element="settings-drawer"]')?.show();
 	};

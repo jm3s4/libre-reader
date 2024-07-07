@@ -1,8 +1,8 @@
 import { debounce } from 'perfect-debounce';
 import { DEFAULT_WPC, DEFAULT_WPM, WPC_ID, WPM_ID } from './constants.ts';
 import { LibreReaderContext, type LibreReaderContextState } from './context.ts';
-import { defineGoBackFunction } from './core/go-back.ts';
-import { defineGoNextFunction } from './core/go-next.ts';
+import { defineGoBackwardFunction } from './core/go-back.ts';
+import { defineGoForwardFunction } from './core/go-forward.ts';
 import { defineGoToEndFunction } from './core/go-to-end.ts';
 import { defineGoToStartFunction } from './core/go-to-start.ts';
 import { definePauseFunction } from './core/pause.ts';
@@ -18,6 +18,7 @@ import {
 	DB_STORE_SETTINGS,
 	DB_STORE_SETTINGS_KEY,
 	LibreReaderStorageManager,
+	type StoredContextState,
 	type StoredSettingsField,
 } from './storage.ts';
 import { type LibreReaderTheme, LibreReaderThemeManager } from './theme.ts';
@@ -111,8 +112,8 @@ export class LibreReader {
 	pause: ReturnType<typeof definePauseFunction>;
 	goToStart: ReturnType<typeof defineGoToStartFunction>;
 	goToEnd: ReturnType<typeof defineGoToEndFunction>;
-	goBack: ReturnType<typeof defineGoBackFunction>;
-	goNext: ReturnType<typeof defineGoNextFunction>;
+	goForward: ReturnType<typeof defineGoForwardFunction>;
+	goBackward: ReturnType<typeof defineGoBackwardFunction>;
 
 	constructor(options: LibreReaderEnhancedOptions) {
 		if ('parser' in options) {
@@ -139,8 +140,8 @@ export class LibreReader {
 		this.pause = definePauseFunction(this).bind(this);
 		this.goToStart = defineGoToStartFunction(this).bind(this);
 		this.goToEnd = defineGoToEndFunction(this).bind(this);
-		this.goBack = defineGoBackFunction(this).bind(this);
-		this.goNext = defineGoNextFunction(this).bind(this);
+		this.goForward = defineGoForwardFunction(this).bind(this);
+		this.goBackward = defineGoBackwardFunction(this).bind(this);
 	}
 
 	/**
@@ -266,19 +267,13 @@ export class LibreReader {
 	 */
 	async #loadStoredContext() {
 		try {
-			const storedContext = await this.storageManager?.get<LibreReaderContextState>({
+			const storedContext = await this.storageManager?.get<StoredContextState>({
 				store: DB_STORE_CONTEXT,
 				key: DB_STORE_CONTEXT_KEY,
 			});
 
 			if (storedContext) {
-				this.ctx.set({
-					...storedContext,
-					// Since the nodes are not peristed in the database, it's not
-					// safe to assume their load state.
-					hasLoadedFirstNodes: this.#context.snapshot.hasLoadedFirstNodes,
-					hasLoadedAllNodes: this.#context.snapshot.hasLoadedAllNodes,
-				});
+				this.ctx.update(() => ({ ...storedContext }));
 			}
 		} catch (error) {
 			throw new Error('Failed to load context from storage:', { cause: error });
@@ -295,10 +290,12 @@ export class LibreReader {
 	#setupPersistenceForContext() {
 		const debouncedSet = debounce(async (state: LibreReaderContextState) => {
 			try {
-				await this.storageManager?.put<LibreReaderContextState>({
+				await this.storageManager?.put<StoredContextState>({
 					store: DB_STORE_CONTEXT,
 					key: DB_STORE_CONTEXT_KEY,
-					value: state,
+					value: {
+						checkpoint: state.checkpoint,
+					},
 				});
 			} catch (error) {
 				throw new Error('Failed to set context:', { cause: error });

@@ -5,7 +5,7 @@ import type { LibreReaderProvider } from '../provider.ts';
 export type KeyboardShortcut = {
 	key: string;
 	name: string;
-	runFn: (reader: LibreReader) => void;
+	cmd: (reader: LibreReader) => void;
 };
 
 const normalizeKey = (key: string) =>
@@ -20,12 +20,16 @@ export class KeyboardShortcutsProvider {
 	#reader: LibreReader;
 	#keyboardShortcuts = new Map<string, KeyboardShortcut>();
 
-	get keyboardShortcuts() {
-		return Array.from(this.#keyboardShortcuts.values());
-	}
-
 	constructor(reader: LibreReader) {
 		this.#reader = reader;
+	}
+
+	isShortcutBound(key: string) {
+		return this.#keyboardShortcuts.has(normalizeKey(key));
+	}
+
+	getShortcuts() {
+		return Array.from(this.#keyboardShortcuts.values());
 	}
 
 	bindShortcut(shortcut: KeyboardShortcut, options?: { overwrite?: boolean }) {
@@ -37,7 +41,7 @@ export class KeyboardShortcutsProvider {
 			console.warn('Cannot add a keyboard shortcut without a name.');
 			return;
 		}
-		if (typeof shortcut.runFn !== 'function') {
+		if (typeof shortcut.cmd !== 'function') {
 			console.warn('Cannot add a keyboard shortcut without a valid function.');
 			return;
 		}
@@ -63,7 +67,7 @@ export class KeyboardShortcutsProvider {
 
 			event.preventDefault();
 			event.stopPropagation();
-			shortcut.runFn(this.#reader);
+			shortcut.cmd(this.#reader);
 		});
 
 		this.#keyboardShortcuts.set(normalizedKey, shortcut);
@@ -75,8 +79,10 @@ export class KeyboardShortcutsProvider {
 		this.#keyboardShortcuts.delete(normalizedKey);
 	}
 
-	isShortcutBound(key: string) {
-		return this.#keyboardShortcuts.has(normalizeKey(key));
+	clearShortcuts() {
+		for (const shortcut of this.#keyboardShortcuts.values()) {
+			this.unbindShortcut(shortcut.key);
+		}
 	}
 }
 

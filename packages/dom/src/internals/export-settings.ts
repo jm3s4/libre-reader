@@ -21,7 +21,6 @@ export async function exportSettings(reader: LibreReader) {
 			settingsToExport = (reader.api.settings?.getFields() ?? []).map((field) => ({
 				id: field.id,
 				value: field.value,
-				metadata: field.metadata,
 			}));
 		}
 

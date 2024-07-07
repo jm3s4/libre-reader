@@ -38,6 +38,7 @@
 		"@libre-reader/core": "workspace:*",
 		"@microsoft/fast-components": "^2.30.6",
 		"@shoelace-style/shoelace": "^2.15.1",
+		"micro-memoize": "^4.1.2",
 		"uhtml": "^4.5.9"
 	},
 	"devDependencies": {

@@ -29,12 +29,12 @@ export type HighlightOptions = {
 };
 
 export default definePlugin('orp', (reader) => {
-	setupsettings(reader);
+	setupSettings(reader);
 	setupCallbacks(reader);
 });
 
-function setupsettings({ api }: LibreReader) {
-	const settings: SettingsField[] = [
+function setupSettings({ api }: LibreReader) {
+	const settingsFields: SettingsField[] = [
 		{
 			tab: 'ORP',
 			type: 'switch',
@@ -106,8 +106,8 @@ function setupsettings({ api }: LibreReader) {
 		},
 	];
 
-	for (const setting of settings) {
-		api.settings?.addField(setting);
+	for (const field of settingsFields) {
+		api.settings?.addField(field);
 	}
 }
 

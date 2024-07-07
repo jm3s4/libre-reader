@@ -24,12 +24,11 @@ export function mountSettings(reader: LibreReader, container: HTMLElement) {
 	reader.eventManager.on('provider:settings:clear', updateFields);
 
 	const createSettingsTemplate = (field: SettingsField): Hole | null => {
+		const elementType = `field-${field.type || ''}`;
+
 		return html`
-			<div
-				data-libre-reader-element="setting"
-				data-libre-reader-Setting-type="${field.type}"
-			>
-				${resolveField(field, reader)} ${field.htmlHelpText ? FieldHelpText(field) : ''}
+			<div data-libre-reader-element="${elementType}">
+				${resolveField(field, reader)} ${'htmlHelpText' in field ? FieldHelpText(field) : ''}
 			</div>
 		`;
 	};
@@ -109,7 +108,7 @@ export function mountSettings(reader: LibreReader, container: HTMLElement) {
 				data-libre-reader-settings-mode="${isFullScreen.value ? 'fullscreen' : 'overlay'}"
 				label="Reader Settings"
 				style=${isFullScreen.value ? '--size: 100%;' : '--size: 25rem;'}
-				@sl-after-hide="${() => {
+				@sl-hide="${() => {
 					isFullScreen.value = false;
 					reader.ctx.update(() => ({ isFocused: true }));
 				}}"

@@ -1,7 +1,7 @@
 {
 	"name": "@libre-reader/plugin-keyboard-shortcuts",
 	"version": "0.0.0",
-	"description": "Control de reader's behavior with keyboard shortcuts",
+	"description": "Enhances the reader with sensible keyboard shortcuts that allow to control the reader's behavior and allow the user to modify them.",
 	"keywords": ["libre-reader", "reader", "speed-reader", "text-to-speech", "pdf", "epub", "mobi", "docx"],
 	"homepage": "https://github.com/jm2097/libre-reader/tree/main/packages/plugin-keyboard-shortcuts#readme",
 	"bugs": {
@@ -32,5 +32,9 @@
 	},
 	"publishConfig": {
 		"access": "public"
+	},
+	"dependencies": {
+		"@libre-reader/core": "workspace:*",
+		"@libre-reader/dom": "workspace:*"
 	}
 }

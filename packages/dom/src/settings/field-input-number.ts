@@ -1,8 +1,9 @@
 import type { LibreReader, SettingsFieldNumber } from '@libre-reader/core';
-import { html } from 'uhtml/preactive';
+import memoize from 'micro-memoize';
+import { type Hole, html } from 'uhtml/preactive';
 import { FieldLabel } from './field-label.ts';
 
-export function FieldInputNumber(field: SettingsFieldNumber, reader: LibreReader) {
+export function FieldInputNumber(field: SettingsFieldNumber, reader: LibreReader): Hole {
 	const handler = (event: Event) => {
 		const value = (event.target as HTMLInputElement).valueAsNumber;
 		reader.api.settings?.updateField(field.id, { value });
@@ -21,3 +22,5 @@ export function FieldInputNumber(field: SettingsFieldNumber, reader: LibreReader
 		></sl-input>
 	`;
 }
+
+export const FieldInputNumberMemo = memoize(FieldInputNumber);

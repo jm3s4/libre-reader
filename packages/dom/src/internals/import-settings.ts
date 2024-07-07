@@ -37,7 +37,7 @@ export async function importSettings(reader: LibreReader) {
 			window.location.reload();
 		} else {
 			for (const field of importedSettings) {
-				reader.api.settings?.updateField(field.id, { value: field.value, metadata: field.metadata });
+				reader.api.settings?.updateField(field.id, { value: field.value });
 			}
 		}
 	} catch (error) {

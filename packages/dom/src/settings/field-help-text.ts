@@ -1,8 +1,8 @@
 import type { SettingsField } from '@libre-reader/core';
 import DOMPurify from 'dompurify';
-import { html } from 'uhtml/preactive';
+import { type Hole, html } from 'uhtml/preactive';
 
-export function FieldHelpText(field: SettingsField) {
+export function FieldHelpText(field: SettingsField): Hole {
 	return html`
 		<p
 			data-libre-reader-element="setting-help-text"

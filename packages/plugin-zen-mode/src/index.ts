@@ -12,7 +12,7 @@ export default definePlugin<PluginConfig>('zen-mode', (reader, config) => {
 	keyboardShortcuts?.bindShortcut({
 		key: 'z',
 		name: 'Toggle Zen Mode',
-		runFn: () => handleZenModeChange(reader, element),
+		cmd: () => handleZenModeChange(reader, element),
 	});
 
 	controls?.addControl({
