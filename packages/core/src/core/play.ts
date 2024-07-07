@@ -43,12 +43,17 @@ export const definePlayFunction = (reader: LibreReader) => {
 		const { ctx } = reader;
 
 		if (!options.skipTimer) {
-			await timer({ reader });
+			try {
+				await timer({ reader });
+			} catch (error) {
+				ctx.update(() => ({ isPlaying: false }));
+				throw new Error('Timer failed to execute', { cause: error });
+			}
 		}
 
 		if (!(ctx.snapshot.isPlaying || ctx.snapshot.isFinished)) {
-			// If the reader was paused during the timer's sleep interval, we don't want to show the next node.
-			return;
+			// If the reader was paused during the timer's wait time, we don't want to show the next node.
+			return undefined;
 		}
 
 		const next = goNext();
@@ -58,10 +63,6 @@ export const definePlayFunction = (reader: LibreReader) => {
 				isFinished: true,
 				isPlaying: false,
 			}));
-
-			reader.eventManager.emit('finish');
-
-			return next;
 		}
 
 		return next;

@@ -77,12 +77,12 @@ export class SettingsProvider {
 	#reader: LibreReader;
 	#settings: Map<string, SettingsField> = new Map();
 
-	get settings() {
-		return Array.from(this.#settings.values());
-	}
-
 	constructor(reader: LibreReader) {
 		this.#reader = reader;
+	}
+
+	getFields(): SettingsField[] {
+		return Array.from(this.#settings.values());
 	}
 
 	getField<T = SettingsField>(id: string): T | undefined {

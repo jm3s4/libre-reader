@@ -16,5 +16,5 @@ export default defineBuildConfig({
 			outDir: './dist/utils',
 		},
 	],
-	externals: ['hotkeys-js'],
+	externals: ['hotkeys-js', 'perfect-debounce'],
 });

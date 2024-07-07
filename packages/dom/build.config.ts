@@ -3,5 +3,5 @@ import preset from '../../build.preset';
 
 export default defineBuildConfig({
 	preset,
-	externals: ['@microsoft/fast-components', 'uhtml', 'dompurify', 'iconify-icon'],
+	externals: ['@shoelace-style/shoelace', 'uhtml', 'dompurify', 'iconify-icon'],
 });

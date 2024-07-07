@@ -1,4 +1,4 @@
-import { type LibreReader, type Setting, definePlugin } from '@libre-reader/core';
+import { type LibreReader, type SettingsField, definePlugin } from '@libre-reader/core';
 import Graphemer from 'graphemer';
 
 const WHITESPACE_AND_PUNCTUATION_REGEX = /^[\s\p{P}]$/u;
@@ -34,7 +34,7 @@ export default definePlugin('orp', (reader) => {
 });
 
 function setupsettings({ api }: LibreReader) {
-	const settings: Setting[] = [
+	const settings: SettingsField[] = [
 		{
 			tab: 'ORP',
 			type: 'switch',

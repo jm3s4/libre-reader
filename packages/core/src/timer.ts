@@ -16,19 +16,22 @@ export type LibreReaderTimer = (options: { reader: LibreReader }) => Promise<voi
  * @return A promise that resolves after a certain period of time.
  */
 export const libreReaderTimer: LibreReaderTimer = ({ reader }) => {
-	const baseWaitTimeInMs = calculateBaseWaitTime(reader.wpm, reader.wpc);
+	const baseWaitTimeInMs = calculateWaitTimeInMs(reader.wpm, reader.wpc);
 	const waitTimeInMs = reader.api.timerMutations?.applyMutations(baseWaitTimeInMs) ?? baseWaitTimeInMs;
 	return new Promise((resolve) => setTimeout(resolve, waitTimeInMs));
 };
 
 /**
- * Calculate the wait time for the reader based on words per minute and words per cycle.
+ * Calculates the wait time for the reader based on words per minute and words per cycle.
  *
  * @param wpm Words per minute
  * @param wpc Words per cycle
- * @return The calculated base wait time in milliseconds
+ * @return The calculated wait time between each cycle in milliseconds
  */
-export function calculateBaseWaitTime(wpm: number, wpc: number) {
-	const baseWaitTimeInMs = (60 / wpm) * 1000 * wpc;
-	return baseWaitTimeInMs;
+export function calculateWaitTimeInMs(wpm: number, wpc: number) {
+	const minutesPerCycle = wpc / wpm;
+	const secondsPerCycle = minutesPerCycle * 60;
+	const millisecondsPerCycle = secondsPerCycle * 1000;
+
+	return millisecondsPerCycle;
 }

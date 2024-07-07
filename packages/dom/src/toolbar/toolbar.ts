@@ -1,19 +1,17 @@
 import type { LibreReader } from '@libre-reader/core';
+import type SlDialog from '@shoelace-style/shoelace/dist/components/dialog/dialog.component.js';
+import type SlDrawer from '@shoelace-style/shoelace/dist/components/drawer/drawer.component.js';
 import { html, render } from 'uhtml/preactive';
 
 export function mountToolbar(reader: LibreReader, container: HTMLElement) {
 	const handleSearch = () => {
 		reader.ctx.update(() => ({ isFocused: false }));
-		// biome-ignore lint/suspicious/noExplicitAny: <explanation>
-		const dialog = document.querySelector('data-libre-reader-element="search-dialog"') as any;
-		dialog?.show();
+		document.querySelector<SlDialog>('data-libre-reader-element="search-dialog"')?.show();
 	};
 
 	const handleSettings = () => {
 		reader.ctx.update(() => ({ isFocused: false }));
-		// biome-ignore lint/suspicious/noExplicitAny: <explanation>
-		const drawer = document.querySelector('[data-libre-reader-element="settings-drawer"]') as any;
-		drawer?.show();
+		document.querySelector<SlDrawer>('[data-libre-reader-element="settings-drawer"]')?.show();
 	};
 
 	render(

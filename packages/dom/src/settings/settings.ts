@@ -1,16 +1,19 @@
 import type { LibreReader, SettingsField } from '@libre-reader/core';
+import type SlDialog from '@shoelace-style/shoelace/dist/components/dialog/dialog.component.d.ts';
 import { type Hole, html, render, signal } from 'uhtml/preactive';
+import { exportSettings } from '../internals/export-settings.ts';
+import { importSettings } from '../internals/import-settings.ts';
+import { resetSettings } from '../internals/reset-settings.ts';
 import { FieldHelpText } from './field-help-text.ts';
 import { resolveField } from './settings-field-resolver.ts';
-
 export function mountSettings(reader: LibreReader, container: HTMLElement) {
 	const { ctx, api } = reader;
 
-	const settings = signal(api.settings?.settings ?? []);
+	const settings = signal(api.settings?.getFields() ?? []);
 	const isFullScreen = signal(false);
 
 	const updateFields = () => {
-		settings.value = api.settings?.settings ?? [];
+		settings.value = api.settings?.getFields() ?? [];
 	};
 
 	ctx.subscribe(updateFields);
@@ -76,6 +79,31 @@ export function mountSettings(reader: LibreReader, container: HTMLElement) {
 	render(
 		container,
 		() => html`
+			<sl-dialog
+				data-libre-reader-element="settings-reset-dialog"
+				label="Reset Settings"
+			>
+				Resetting all settings will permanently delete your current preferences. If you'd like to keep a copy of
+				your current settings, choose the "Export Settings" option before resetting. Otherwise, proceed with
+				caution as this action cannot be undone
+
+				<sl-button
+					slot="footer"
+					@click="${() => {
+						document.querySelector<SlDialog>('[data-libre-reader-element="settings-reset-dialog"]')?.hide();
+					}}"
+				>
+					Cancel
+				</sl-button>
+				<sl-button
+					slot="footer"
+					variant="primary"
+					@click="${() => resetSettings(reader)}"
+				>
+					Reset all settings
+				</sl-button>
+			</sl-dialog>
+
 			<sl-drawer
 				data-libre-reader-element="settings-drawer"
 				data-libre-reader-settings-mode="${isFullScreen.value ? 'fullscreen' : 'overlay'}"
@@ -110,15 +138,28 @@ export function mountSettings(reader: LibreReader, container: HTMLElement) {
 
 				<div data-libre-reader-element="settings-actions">
 					<sl-button-group label="Settings actions">
-						<sl-button size="small">
+						<sl-button
+							size="small"
+							@click="${() => importSettings(reader)}"
+						>
 							<iconify-icon icon="carbon:document-import"></iconify-icon>
 							Import
 						</sl-button>
-						<sl-button size="small">
+						<sl-button
+							size="small"
+							@click="${() => exportSettings(reader)}"
+						>
 							<iconify-icon icon="carbon:export"></iconify-icon>
 							Export
 						</sl-button>
-						<sl-button size="small">
+						<sl-button
+							size="small"
+							@click="${() => {
+								document
+									.querySelector<SlDialog>('[data-libre-reader-element="settings-reset-dialog"]')
+									?.show();
+							}}"
+						>
 							<iconify-icon icon="carbon:reset"></iconify-icon>
 							Reset
 						</sl-button>
@@ -131,8 +172,9 @@ export function mountSettings(reader: LibreReader, container: HTMLElement) {
 							<sl-tab
 								slot="nav"
 								panel="${tabName.toLowerCase().replace(/\s+/g, '-')}"
-								>${tabName}</sl-tab
 							>
+								${tabName}
+							</sl-tab>
 						`,
 					)}
 					${Object.entries(groupSettingsFieldsByTab(settings.value)).map(([tabName, tabSettings]) =>

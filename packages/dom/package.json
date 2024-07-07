@@ -37,6 +37,7 @@
 		"@floating-ui/dom": "^1.6.7",
 		"@libre-reader/core": "workspace:*",
 		"@microsoft/fast-components": "^2.30.6",
+		"@shoelace-style/shoelace": "^2.15.1",
 		"uhtml": "^4.5.9"
 	},
 	"devDependencies": {

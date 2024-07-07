@@ -20,7 +20,6 @@
 				"useFilenamingConvention": "off",
 				"noDefaultExport": "off",
 				"useNamingConvention": "off",
-				"useBlockStatements": "off",
 				"noNamespaceImport": "off"
 			},
 			"performance": {

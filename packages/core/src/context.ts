@@ -109,6 +109,15 @@ export class LibreReaderContext {
 	}
 
 	/**
+	 * Sets a new context state to the provided value and notifies subscribers.
+	 * @param state The new context state.
+	 */
+	set(state: LibreReaderContextState) {
+		this.#state = state;
+		this.#notifySubscribers();
+	}
+
+	/**
 	 * Updates the context state based on the provided updater function.
 	 * @param updater A function that receives the current state and returns the new state.
 	 * @param options.forceUpdate {@link LibreReaderContextUpdateOptions.forceUpdate}

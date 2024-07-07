@@ -50,10 +50,12 @@ const Button = (control: Control, handler: (event: MouseEvent) => void) => html`
 	>
 		${
 			control.icon
-				? html`<iconify-icon
-					data-libre-reader-element="control-icon"
-					icon="${control.icon}"
-				></iconify-icon>`
+				? html`
+					<iconify-icon
+						data-libre-reader-element="control-icon"
+						icon="${control.icon}"
+					></iconify-icon>
+				`
 				: ''
 		}
 		${control.text ?? ''}

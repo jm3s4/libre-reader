@@ -25,3 +25,13 @@ export * from './accessors/remaining-nodes.ts';
 export { createReader } from './factory.ts';
 export type { LibreReaderNodesOptions, LibreReaderOptions, LibreReaderParserOptions } from './reader.ts';
 export type LibreReader = ReturnType<typeof createReader>;
+
+export {
+	DB_NAME,
+	DB_STORE_CONTEXT,
+	DB_STORE_CONTEXT_KEY,
+	DB_STORE_SETTINGS,
+	DB_STORE_SETTINGS_KEY,
+	DB_VERSION,
+	type StoredSettingsField,
+} from './storage.ts';

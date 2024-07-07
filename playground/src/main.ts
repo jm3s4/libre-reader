@@ -23,6 +23,7 @@ const parser = new Parser(DEFAULT_WELCOME_MESSAGE);
 const reader = createReader({
 	parser,
 	plugins: [pluginEssentials(), pluginKeyboardShortcuts(), pluginOrp()],
+	withStorage: true,
 });
 
 mountReader(reader, {

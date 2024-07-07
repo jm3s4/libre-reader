@@ -136,8 +136,10 @@ describe('SettingsProvider', () => {
 		provider.addField(SettingsFieldText);
 		provider.addField(SettingsFieldNumber).before(testSettingsFieldTextId);
 
-		const SettingsFieldTextIndex = provider.settings.findIndex((ctrl) => ctrl.id === testSettingsFieldTextId);
-		const SettingsFieldNumberIndex = provider.settings.findIndex((ctrl) => ctrl.id === testSettingsFieldNumberId);
+		const SettingsFieldTextIndex = provider.getFields().findIndex((ctrl) => ctrl.id === testSettingsFieldTextId);
+		const SettingsFieldNumberIndex = provider
+			.getFields()
+			.findIndex((ctrl) => ctrl.id === testSettingsFieldNumberId);
 
 		expect(SettingsFieldNumberIndex).toBeLessThan(SettingsFieldTextIndex);
 	});
@@ -154,8 +156,10 @@ describe('SettingsProvider', () => {
 		provider.addField(SettingsFieldText);
 		provider.addField(SettingsFieldNumber).after(testSettingsFieldTextId);
 
-		const SettingsFieldTextIndex = provider.settings.findIndex((ctrl) => ctrl.id === testSettingsFieldTextId);
-		const SettingsFieldNumberIndex = provider.settings.findIndex((ctrl) => ctrl.id === testSettingsFieldNumberId);
+		const SettingsFieldTextIndex = provider.getFields().findIndex((ctrl) => ctrl.id === testSettingsFieldTextId);
+		const SettingsFieldNumberIndex = provider
+			.getFields()
+			.findIndex((ctrl) => ctrl.id === testSettingsFieldNumberId);
 
 		expect(SettingsFieldNumberIndex).toBeGreaterThan(SettingsFieldTextIndex);
 	});
@@ -188,7 +192,7 @@ describe('SettingsProvider', () => {
 		provider.addField(SettingsFieldSelect).after(testSettingsFieldNumberId);
 		provider.removeField(testSettingsFieldNumberId);
 
-		const settings = Array.from(provider.settings.values());
+		const settings = Array.from(provider.getFields().values());
 		const SettingsFieldTextIndex = settings.findIndex((ctrl) => ctrl.id === testSettingsFieldTextId);
 		const SettingsFieldSelectIndex = settings.findIndex((ctrl) => ctrl.id === testSettingsFieldSelectId);
 
@@ -200,8 +204,10 @@ describe('SettingsProvider', () => {
 		provider.addField(SettingsFieldNumber);
 		provider.moveField(testSettingsFieldNumberId).before(testSettingsFieldTextId);
 
-		const SettingsFieldTextIndex = provider.settings.findIndex((ctrl) => ctrl.id === testSettingsFieldTextId);
-		const SettingsFieldNumberIndex = provider.settings.findIndex((ctrl) => ctrl.id === testSettingsFieldNumberId);
+		const SettingsFieldTextIndex = provider.getFields().findIndex((ctrl) => ctrl.id === testSettingsFieldTextId);
+		const SettingsFieldNumberIndex = provider
+			.getFields()
+			.findIndex((ctrl) => ctrl.id === testSettingsFieldNumberId);
 
 		expect(SettingsFieldNumberIndex).toBeLessThan(SettingsFieldTextIndex);
 	});
@@ -211,8 +217,10 @@ describe('SettingsProvider', () => {
 		provider.addField(SettingsFieldNumber);
 		provider.moveField(testSettingsFieldTextId).after(testSettingsFieldNumberId);
 
-		const SettingsFieldTextIndex = provider.settings.findIndex((ctrl) => ctrl.id === testSettingsFieldTextId);
-		const SettingsFieldNumberIndex = provider.settings.findIndex((ctrl) => ctrl.id === testSettingsFieldNumberId);
+		const SettingsFieldTextIndex = provider.getFields().findIndex((ctrl) => ctrl.id === testSettingsFieldTextId);
+		const SettingsFieldNumberIndex = provider
+			.getFields()
+			.findIndex((ctrl) => ctrl.id === testSettingsFieldNumberId);
 
 		expect(SettingsFieldTextIndex).toBeGreaterThan(SettingsFieldNumberIndex);
 	});
@@ -228,7 +236,7 @@ describe('SettingsProvider', () => {
 		provider.addField(SettingsFieldNumber);
 		provider.addField(SettingsFieldSelect);
 
-		const settings = provider.settings;
+		const settings = provider.getFields();
 
 		expect(settings).toHaveLength(3);
 		expect(settings).toContain(SettingsFieldText);
@@ -245,9 +253,9 @@ describe('SettingsProvider', () => {
 		provider.addField(SettingsFieldCheckbox);
 		provider.addField(SettingsFieldSwitch);
 		provider.addField(SettingsFieldColor);
-		expect(provider.settings).toHaveLength(8);
+		expect(provider.getFields()).toHaveLength(8);
 
 		provider.clearFields();
-		expect(provider.settings).toHaveLength(0);
+		expect(provider.getFields()).toHaveLength(0);
 	});
 });

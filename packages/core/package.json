@@ -42,6 +42,10 @@
 		"access": "public"
 	},
 	"dependencies": {
-		"hotkeys-js": "^3.13.7"
+		"hotkeys-js": "^3.13.7",
+		"perfect-debounce": "^1.0.0"
+	},
+	"devDependencies": {
+		"fake-indexeddb": "^6.0.0"
 	}
 }
