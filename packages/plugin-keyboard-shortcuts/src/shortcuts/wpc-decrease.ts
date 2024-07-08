@@ -20,8 +20,8 @@ export const WPC_DECREASE: SettingsFieldCustom<string> = {
 		scope: 'keyboard-shortcuts',
 		cmdName: 'Decrease words per cycle',
 		cmd: ({ api }: LibreReader) => {
-			const current = api.settings?.getField<SettingsFieldNumber>(WPC_ID)?.value ?? DEFAULT_WPC;
-			api.settings?.updateField(WPC_ID, { value: current - DEFAULT_DECREASE });
+			const current = settings.getField<SettingsFieldNumber>(WPC_ID)?.value ?? DEFAULT_WPC;
+			settings.updateField(WPC_ID, { value: current - DEFAULT_DECREASE });
 		},
 	},
 	render(reader: LibreReader) {

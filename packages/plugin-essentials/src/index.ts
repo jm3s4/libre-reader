@@ -63,7 +63,7 @@ const DEFAULT_CONTROLS: Control[] = [
 		},
 	},
 	{
-		if: (reader: LibreReader) => reader.ctx.snapshot.isPlaying,
+		if: (reader: LibreReader) => reader.context.snapshot.isPlaying,
 		id: 'control-pause',
 		type: 'button',
 		position: 'center',
@@ -72,7 +72,7 @@ const DEFAULT_CONTROLS: Control[] = [
 		onClick: (_, reader: LibreReader) => reader.pause(),
 	},
 	{
-		if: (reader: LibreReader) => !reader.ctx.snapshot.isPlaying,
+		if: (reader: LibreReader) => !reader.context.snapshot.isPlaying,
 		id: 'control-play',
 		type: 'button',
 		position: 'center',
@@ -111,7 +111,7 @@ export default definePlugin('essentials', (reader) => {
 	}
 
 	for (const setting of DEFAULT_SETTINGS) {
-		reader.api.settings?.addField(setting);
+		reader.settings.addField(setting);
 	}
 
 	for (const control of DEFAULT_CONTROLS) {

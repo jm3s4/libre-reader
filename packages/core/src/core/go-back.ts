@@ -6,17 +6,17 @@ export const defineGoBackwardFunction = (reader: LibreReader) => {
 	 * Moves the reader checkpoint backwards by the configured number of words per cycle.
 	 */
 	return (): LibreReaderNode | undefined => {
-		const { ctx, wpc } = reader;
+		const { context, wpc } = reader;
 
-		if (ctx.nodesList.size === 0 || wpc < 0) {
+		if (context.nodesList.size === 0 || wpc < 0) {
 			return;
 		}
 
-		ctx.update((state) => ({
+		context.update((state) => ({
 			...state,
-			checkpoint: Math.max(ctx.snapshot.checkpoint - wpc, 0),
+			checkpoint: Math.max(context.snapshot.checkpoint - wpc, 0),
 		}));
 
-		return ctx.nodesList.get(ctx.snapshot.checkpoint);
+		return context.nodesList.get(context.snapshot.checkpoint);
 	};
 };

@@ -10,7 +10,7 @@ export async function exportSettings(reader: LibreReader) {
 	let settingsToExport: StoredSettingsField[] = [];
 
 	try {
-		const stored = await reader.storageManager?.get<StoredSettingsField[]>({
+		const stored = await reader.storage?.get<StoredSettingsField[]>({
 			store: DB_STORE_SETTINGS,
 			key: DB_STORE_SETTINGS_KEY,
 		});
@@ -18,7 +18,7 @@ export async function exportSettings(reader: LibreReader) {
 		if (stored) {
 			settingsToExport = stored;
 		} else {
-			settingsToExport = (reader.api.settings?.getFields() ?? []).map((field) => ({
+			settingsToExport = (reader.settings.getFields() ?? []).map((field) => ({
 				id: field.id,
 				value: field.value,
 			}));

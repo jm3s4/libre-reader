@@ -4,7 +4,7 @@ import { html, render, signal } from 'uhtml/preactive';
 import 'iconify-icon';
 
 export function mountControls(reader: LibreReader, container: HTMLElement) {
-	const { ctx, api } = reader;
+	const { context, api } = reader;
 
 	const controlsLeft = signal<Control[]>([]);
 	const controlsCenter = signal<Control[]>([]);
@@ -16,12 +16,12 @@ export function mountControls(reader: LibreReader, container: HTMLElement) {
 		controlsRight.value = api.controls?.controlsRight ?? [];
 	};
 
-	ctx.subscribe(updateControls);
-	reader.eventManager.on('provider:controls:add', updateControls);
-	reader.eventManager.on('provider:controls:update', updateControls);
-	reader.eventManager.on('provider:controls:move', updateControls);
-	reader.eventManager.on('provider:controls:remove', updateControls);
-	reader.eventManager.on('provider:controls:clear', updateControls);
+	context.subscribe(updateControls);
+	reader.on('provider:controls:add', updateControls);
+	reader.on('provider:controls:update', updateControls);
+	reader.on('provider:controls:move', updateControls);
+	reader.on('provider:controls:remove', updateControls);
+	reader.on('provider:controls:clear', updateControls);
 
 	render(
 		container,

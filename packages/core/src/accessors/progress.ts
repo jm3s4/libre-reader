@@ -6,9 +6,9 @@ import type { LibreReader } from '../reader.ts';
  * @param reader The LibreReader instance.
  * @return The current reader progress as a percentage.
  */
-export function progress({ ctx }: LibreReader) {
-	const { checkpoint } = ctx.snapshot;
-	const totalNodes = ctx.nodesList.size;
+export function progress({ context }: LibreReader) {
+	const { checkpoint } = context.snapshot;
+	const totalNodes = context.nodesList.size;
 	if (totalNodes === 0) {
 		return 0;
 	}

@@ -40,18 +40,18 @@ export const definePlayFunction = (reader: LibreReader) => {
 	 * @return Indicates whether the reader has finished playing
 	 */
 	async function playNext(timer: LibreReaderTimer, options: PlayNextOptions): Promise<LibreReaderNode | undefined> {
-		const { ctx } = reader;
+		const { context } = reader;
 
 		if (!options.skipTimer) {
 			try {
 				await timer({ reader });
 			} catch (error) {
-				ctx.update(() => ({ isPlaying: false }));
+				context.update(() => ({ isPlaying: false }));
 				throw new Error('Timer failed to execute', { cause: error });
 			}
 		}
 
-		if (!(ctx.snapshot.isPlaying || ctx.snapshot.isFinished)) {
+		if (!(context.snapshot.isPlaying || context.snapshot.isFinished)) {
 			// If the reader was paused during the timer's wait time, we don't want to show the next node.
 			return undefined;
 		}
@@ -59,10 +59,12 @@ export const definePlayFunction = (reader: LibreReader) => {
 		const next = goForward();
 
 		if (next?.id === lastNode(reader)?.id) {
-			ctx.update(() => ({
+			context.update(() => ({
 				isFinished: true,
 				isPlaying: false,
 			}));
+
+			reader.emit('play:finish');
 		}
 
 		return next;
@@ -82,15 +84,15 @@ export const definePlayFunction = (reader: LibreReader) => {
 		onPlayIteration,
 		onPlayEnd,
 	}: PlayOptions = {}): Promise<void> => {
-		const { ctx } = reader;
+		const { context } = reader;
 
-		if (ctx.snapshot.isPlaying) {
+		if (context.snapshot.isPlaying) {
 			return;
 		}
 
-		let skipTimer = ctx.snapshot.checkpoint === 0 || !ctx.snapshot.isFinished;
+		let skipTimer = context.snapshot.checkpoint === 0 || !context.snapshot.isFinished;
 
-		ctx.update((state) => ({
+		context.update((state) => ({
 			isFinished: false,
 			isPlaying: true,
 			checkpoint: state.isFinished ? 0 : state.checkpoint,
@@ -106,7 +108,7 @@ export const definePlayFunction = (reader: LibreReader) => {
 				onPlayIteration?.(next);
 			}
 			skipTimer = false;
-		} while (next && ctx.snapshot.isPlaying);
+		} while (next && context.snapshot.isPlaying);
 
 		onPlayEnd?.();
 	};

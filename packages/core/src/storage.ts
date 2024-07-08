@@ -1,5 +1,5 @@
 import type { LibreReaderContextState } from './context.ts';
-import type { SettingsField } from './providers/settings.ts';
+import type { SettingsField } from './settings.ts';
 
 export const DB_NAME = 'libreReader';
 export const DB_VERSION = 1;

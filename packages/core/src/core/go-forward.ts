@@ -6,14 +6,14 @@ export const defineGoForwardFunction = (reader: LibreReader) => {
 	 * Moves the reader checkpoint forward by the configured number of words per cycle.
 	 */
 	return (): LibreReaderNode | undefined => {
-		const { ctx, wpc } = reader;
+		const { context, wpc } = reader;
 
-		if (ctx.nodesList.size === 0) {
+		if (context.nodesList.size === 0) {
 			return;
 		}
 
-		ctx.update(() => ({ checkpoint: Math.min(ctx.snapshot.checkpoint + wpc, ctx.nodesList.size - 1) }));
+		context.update(() => ({ checkpoint: Math.min(context.snapshot.checkpoint + wpc, context.nodesList.size - 1) }));
 
-		return ctx.nodesList.get(ctx.snapshot.checkpoint);
+		return context.nodesList.get(context.snapshot.checkpoint);
 	};
 };

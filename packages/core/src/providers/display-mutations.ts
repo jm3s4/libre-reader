@@ -1,5 +1,3 @@
-import type { LibreReaderProvider } from '../provider.ts';
-
 export type DisplayMutationCallback = (text: string) => string;
 
 export class DisplayMutationsProvider {
@@ -31,9 +29,3 @@ export class DisplayMutationsProvider {
 		return mutatedText;
 	}
 }
-
-export const provideDisplayMutations = (): LibreReaderProvider => {
-	return (reader) => {
-		reader.api.displayMutations = new DisplayMutationsProvider();
-	};
-};

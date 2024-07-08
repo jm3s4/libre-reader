@@ -1,5 +1,5 @@
-import type { LibreReader } from '../reader';
-import { remainingNodes } from './remaining-nodes';
+import type { LibreReader } from '../reader.ts';
+import { remainingNodes } from './remaining-nodes.ts';
 
 /**
  * Calculates the reader reading time based on the current checkpoint and total nodes.

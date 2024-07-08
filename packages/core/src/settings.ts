@@ -1,6 +1,5 @@
-import type { LibreReader } from '../index.ts';
-import { insertAfter, insertBefore } from '../internals/map.ts';
-import type { LibreReaderProvider } from '../provider.ts';
+import { insertAfter, insertBefore } from './internals/map.ts';
+import type { LibreReader } from './reader.ts';
 
 type SettingsFieldCommon<ValueType> = {
 	id: string;
@@ -59,7 +58,7 @@ export type SettingsFieldColor = SettingsFieldCommon<string> & {
 
 export type SettingsFieldCustom<ValueType = unknown> = SettingsFieldCommon<ValueType> & {
 	type: 'custom';
-	render: (reader: LibreReader) => string;
+	render?: (reader: LibreReader) => string;
 	onMount?: (reader: LibreReader, element: HTMLElement) => void;
 };
 
@@ -79,7 +78,7 @@ export type SettingsFieldPositioning = {
 	after: (afterId: string) => void;
 };
 
-export class SettingsProvider {
+export class LibreReaderSettingsManager {
 	#reader: LibreReader;
 	#settings: Map<string, SettingsField> = new Map();
 
@@ -106,7 +105,7 @@ export class SettingsProvider {
 
 		this.#reassignMap();
 
-		this.#reader.eventManager.emit('provider:settings:add', field);
+		this.#reader.emit('provider:settings:add', field);
 
 		return {
 			before: (beforeKey: string) => {
@@ -143,14 +142,14 @@ export class SettingsProvider {
 
 		this.#reassignMap();
 
-		this.#reader.eventManager.emit('provider:settings:update', field);
+		this.#reader.emit('provider:settings:update', field);
 	}
 
 	removeField(id: string) {
 		this.#settings.delete(id);
 		this.#reassignMap();
 
-		this.#reader.eventManager.emit('provider:settings:remove', id);
+		this.#reader.emit('provider:settings:remove', id);
 	}
 
 	moveField(id: string) {
@@ -159,7 +158,7 @@ export class SettingsProvider {
 			throw new Error(`Cannot find field with id "${id}".`);
 		}
 
-		this.#reader.eventManager.emit('provider:settings:move', field);
+		this.#reader.emit('provider:settings:move', field);
 
 		return {
 			before: (beforeId: string) => {
@@ -177,7 +176,7 @@ export class SettingsProvider {
 		this.#settings.clear();
 		this.#reassignMap();
 
-		this.#reader.eventManager.emit('provider:settings:clear');
+		this.#reader.emit('provider:settings:clear');
 	}
 
 	#getSafeValue(field: SettingsField): SettingsField['value'] {
@@ -200,9 +199,3 @@ export class SettingsProvider {
 		this.#settings = new Map([...this.#settings.entries()]);
 	}
 }
-
-export const provideSettings = (): LibreReaderProvider => {
-	return (reader) => {
-		reader.api.settings = new SettingsProvider(reader);
-	};
-};

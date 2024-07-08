@@ -19,12 +19,12 @@
 		controls.right = reader.api.controls?.controlsRight ?? [];
 	};
 
-	reader.eventManager.on('context:update', updateControls);
-	reader.eventManager.on('provider:controls:add', updateControls);
-	reader.eventManager.on('provider:controls:update', updateControls);
-	reader.eventManager.on('provider:controls:move', updateControls);
-	reader.eventManager.on('provider:controls:remove', updateControls);
-	reader.eventManager.on('provider:controls:clear', updateControls);
+	reader.on('context:update', updateControls);
+	reader.on('provider:controls:add', updateControls);
+	reader.on('provider:controls:update', updateControls);
+	reader.on('provider:controls:move', updateControls);
+	reader.on('provider:controls:remove', updateControls);
+	reader.on('provider:controls:clear', updateControls);
 </script>
 
 {#if controls.left?.length || controls.center?.length || controls.right?.length}

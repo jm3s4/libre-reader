@@ -1,12 +1,7 @@
 import { JSDOM } from 'jsdom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createReader } from '../../src/factory.ts';
-import {
-	type KeyboardShortcut,
-	KeyboardShortcutsProvider,
-	provideKeyboardShortcuts,
-} from '../../src/providers/keyboard-shortcuts.ts';
-import type { LibreReader } from '../../src/reader.ts';
+import { type KeyboardShortcut, KeyboardShortcutsProvider } from '../../src/providers/keyboard-shortcuts.ts';
+import { type LibreReader, createReader } from '../../src/reader.ts';
 
 describe('KeyboardShortcutsProvider', () => {
 	let reader: LibreReader;
@@ -41,11 +36,6 @@ describe('KeyboardShortcutsProvider', () => {
 		(global as any).window = undefined;
 		// biome-ignore lint/suspicious/noExplicitAny: <explanation>
 		(global as any).document = undefined;
-	});
-
-	it("should create a KeyboardShortcutsProvider instance in the reader's API when the provider is used", () => {
-		provideKeyboardShortcuts()(reader);
-		expect(reader.api.keyboardShortcuts).toBeInstanceOf(KeyboardShortcutsProvider);
 	});
 
 	it('should not bind a keyboard shortcut if the key is empty', () => {

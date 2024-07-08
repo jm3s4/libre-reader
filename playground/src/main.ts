@@ -52,7 +52,7 @@ mountReader(reader, {
 	attachTo: document.querySelector('#app'),
 });
 
-reader.pluginManager.load(
+reader.plugins.load(
 	pluginZenMode({
 		fullscreenElement: element.querySelector('[data-libre-reader-element="display"]'),
 	}),

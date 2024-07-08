@@ -41,7 +41,10 @@ export function handleRender({ field }: HandleRenderOptions) {
             </sl-button>
         </sl-dialog>
 
-        <sl-button id="${RENDER_RECORD_BUTTON_ID}">
+        <sl-button 
+            id="${RENDER_RECORD_BUTTON_ID}"
+            style="width: 100%;"
+        >
             ${field.value}
         </sl-button>
     `;

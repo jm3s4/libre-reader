@@ -27,8 +27,8 @@ export async function importSettings(reader: LibreReader) {
 		const fileContents = await file.text();
 		const importedSettings: StoredSettingsField[] = JSON.parse(fileContents);
 
-		if (reader.storageManager) {
-			reader.storageManager.put({
+		if (reader.storage) {
+			reader.storage.put({
 				store: DB_STORE_SETTINGS,
 				key: DB_STORE_SETTINGS_KEY,
 				value: importedSettings,
@@ -37,7 +37,7 @@ export async function importSettings(reader: LibreReader) {
 			window.location.reload();
 		} else {
 			for (const field of importedSettings) {
-				reader.api.settings?.updateField(field.id, { value: field.value });
+				reader.settings.updateField(field.id, { value: field.value });
 			}
 		}
 	} catch (error) {

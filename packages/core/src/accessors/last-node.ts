@@ -6,6 +6,6 @@ import type { LibreReader } from '../reader.ts';
  * @param reader The LibreReader instance.
  * @return The last `LibreReaderNode`.
  */
-export function lastNode({ ctx }: LibreReader) {
-	return ctx.nodesList.get(ctx.nodesList.size - 1);
+export function lastNode({ context }: LibreReader) {
+	return context.nodesList.get(context.nodesList.size - 1);
 }

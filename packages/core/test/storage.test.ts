@@ -11,14 +11,14 @@ import {
 } from '../src/storage.ts';
 
 describe('LibreReaderStorageManager', () => {
-	let storageManager: LibreReaderStorageManager;
+	let storage: LibreReaderStorageManager;
 
 	beforeEach(() => {
-		storageManager = new LibreReaderStorageManager(fakeIndexedDB);
+		storage = new LibreReaderStorageManager(fakeIndexedDB);
 	});
 
 	afterEach(() => {
-		storageManager.dispose();
+		storage.dispose();
 	});
 
 	describe('constructor', () => {
@@ -37,14 +37,14 @@ describe('LibreReaderStorageManager', () => {
 	describe('put and get', () => {
 		it('should store a value in the store and retrieve it', async () => {
 			const testValue = { id: 'test', value: 'testValue' };
-			await storageManager.put({ store: DB_STORE_SETTINGS, key: DB_STORE_SETTINGS_KEY, value: testValue });
-			const result = await storageManager.get({ store: DB_STORE_SETTINGS, key: DB_STORE_SETTINGS_KEY });
+			await storage.put({ store: DB_STORE_SETTINGS, key: DB_STORE_SETTINGS_KEY, value: testValue });
+			const result = await storage.get({ store: DB_STORE_SETTINGS, key: DB_STORE_SETTINGS_KEY });
 
 			expect(result).toEqual(testValue);
 		});
 
 		it('should return undefined for non-existent key', async () => {
-			const result = await storageManager.get({ store: DB_STORE_CONTEXT, key: 'nonexistent' });
+			const result = await storage.get({ store: DB_STORE_CONTEXT, key: 'nonexistent' });
 
 			expect(result).toBeUndefined();
 		});
@@ -53,9 +53,9 @@ describe('LibreReaderStorageManager', () => {
 	describe('delete', () => {
 		it('should delete a value from the store', async () => {
 			const testValue = { id: 'test', value: 'testValue' };
-			await storageManager.put({ store: DB_STORE_CONTEXT, key: DB_STORE_CONTEXT_KEY, value: testValue });
-			await storageManager.delete({ store: DB_STORE_CONTEXT, key: DB_STORE_CONTEXT_KEY });
-			const result = await storageManager.get({ store: DB_STORE_CONTEXT, key: DB_STORE_CONTEXT_KEY });
+			await storage.put({ store: DB_STORE_CONTEXT, key: DB_STORE_CONTEXT_KEY, value: testValue });
+			await storage.delete({ store: DB_STORE_CONTEXT, key: DB_STORE_CONTEXT_KEY });
+			const result = await storage.get({ store: DB_STORE_CONTEXT, key: DB_STORE_CONTEXT_KEY });
 
 			expect(result).toBeUndefined();
 		});
@@ -65,13 +65,13 @@ describe('LibreReaderStorageManager', () => {
 		it('should clear all values from the store', async () => {
 			const testValue1 = { id: 'test1', value: 'testValue1' };
 			const testValue2 = { id: 'test2', value: 'testValue2' };
-			await storageManager.put({ store: DB_STORE_SETTINGS, key: 'key1', value: testValue1 });
-			await storageManager.put({ store: DB_STORE_SETTINGS, key: 'key2', value: testValue2 });
+			await storage.put({ store: DB_STORE_SETTINGS, key: 'key1', value: testValue1 });
+			await storage.put({ store: DB_STORE_SETTINGS, key: 'key2', value: testValue2 });
 
-			await storageManager.clear({ store: DB_STORE_SETTINGS });
+			await storage.clear({ store: DB_STORE_SETTINGS });
 
-			const result1 = await storageManager.get({ store: DB_STORE_SETTINGS, key: 'key1' });
-			const result2 = await storageManager.get({ store: DB_STORE_SETTINGS, key: 'key2' });
+			const result1 = await storage.get({ store: DB_STORE_SETTINGS, key: 'key1' });
+			const result2 = await storage.get({ store: DB_STORE_SETTINGS, key: 'key2' });
 			expect(result1).toBeUndefined();
 			expect(result2).toBeUndefined();
 		});

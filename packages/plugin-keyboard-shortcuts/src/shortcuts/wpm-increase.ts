@@ -20,8 +20,8 @@ export const WPM_INCREASE: SettingsFieldCustom<string> = {
 		scope: 'keyboard-shortcuts',
 		cmdName: 'Increase words per minute',
 		cmd: ({ api }: LibreReader) => {
-			const current = api.settings?.getField<SettingsFieldNumber>(WPM_ID)?.value ?? DEFAULT_WPM;
-			api.settings?.updateField(WPM_ID, { value: current + DEFAULT_INCREASE });
+			const current = settings.getField<SettingsFieldNumber>(WPM_ID)?.value ?? DEFAULT_WPM;
+			settings.updateField(WPM_ID, { value: current + DEFAULT_INCREASE });
 		},
 	},
 	render(reader: LibreReader) {

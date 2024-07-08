@@ -6,14 +6,14 @@ export const defineGoToEndFunction = (reader: LibreReader) => {
 	 * Moves the reader checkpoint to the end.
 	 */
 	return (): LibreReaderNode | undefined => {
-		const { ctx } = reader;
+		const { context } = reader;
 
-		if (ctx.nodesList.size === 0) {
+		if (context.nodesList.size === 0) {
 			return;
 		}
 
-		ctx.update(() => ({ checkpoint: ctx.nodesList.size - 1 }));
+		context.update(() => ({ checkpoint: context.nodesList.size - 1 }));
 
-		return ctx.nodesList.get(ctx.snapshot.checkpoint);
+		return context.nodesList.get(context.snapshot.checkpoint);
 	};
 };

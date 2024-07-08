@@ -1,5 +1,3 @@
-import type { LibreReaderProvider } from '../provider.ts';
-
 export type TimerMutationCallback = (waitTimeInMs: number) => number;
 
 export class TimerMutationsProvider {
@@ -31,9 +29,3 @@ export class TimerMutationsProvider {
 		return mutatedTime;
 	}
 }
-
-export const provideTimerMutations = (): LibreReaderProvider => {
-	return (reader) => {
-		reader.api.timerMutations = new TimerMutationsProvider();
-	};
-};

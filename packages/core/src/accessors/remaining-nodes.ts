@@ -1,4 +1,4 @@
-import type { LibreReader } from '../reader';
+import type { LibreReader } from '../reader.ts';
 
 /**
  * Gets the number of nodes remaining to be read based on the current checkpoint.
@@ -6,8 +6,8 @@ import type { LibreReader } from '../reader';
  * @param reader The LibreReader instance.
  * @return The number of nodes remaining to be read.
  */
-export function remainingNodes({ ctx }: LibreReader) {
-	const { checkpoint } = ctx.snapshot;
-	const totalNodes = ctx.nodesList.size;
+export function remainingNodes({ context }: LibreReader) {
+	const { checkpoint } = context.snapshot;
+	const totalNodes = context.nodesList.size;
 	return totalNodes - checkpoint;
 }

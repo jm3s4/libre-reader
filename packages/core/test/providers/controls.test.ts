@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createReader } from '../../src/factory.ts';
-import { type Control, ControlsProvider, provideControls } from '../../src/providers/controls.ts';
-import type { LibreReader } from '../../src/reader.ts';
+import { type Control, ControlsProvider } from '../../src/providers/controls.ts';
+import { type LibreReader, createReader } from '../../src/reader.ts';
 
 const testControl1Id = 'test-control-1';
 const testControl2Id = 'test-control-2';
@@ -42,12 +41,6 @@ describe('ControlsProvider', () => {
 			text: 'Test 3',
 			onClick: () => vi.fn(),
 		};
-	});
-
-	it('should create an ControlsProvider instance in the reader when the provider is used', () => {
-		provideControls()(reader);
-
-		expect(reader.api.controls).toBeInstanceOf(ControlsProvider);
 	});
 
 	it('should add a control', () => {

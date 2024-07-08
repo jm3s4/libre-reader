@@ -6,7 +6,7 @@ import { FieldLabel } from './field-label.ts';
 export function FieldColor(field: SettingsFieldColor, reader: LibreReader): Hole {
 	const handler = (event: CustomEvent) => {
 		const value = (event.target as HTMLInputElement).value;
-		reader.api.settings?.updateField(field.id, { value });
+		reader.settings.updateField(field.id, { value });
 	};
 
 	return html`

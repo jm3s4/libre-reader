@@ -5,8 +5,8 @@ export const definePauseFunction = (reader: LibreReader) => {
 	 * Pauses the reader play state.
 	 */
 	return (): void => {
-		const { ctx } = reader;
+		const { context } = reader;
 
-		ctx.update(() => ({ isPlaying: false }));
+		context.update(() => ({ isPlaying: false }));
 	};
 };

@@ -11,7 +11,7 @@ import {
 	firstNode,
 	lastNode,
 } from '../../src/index.ts';
-import type { SettingsField } from '../../src/providers/settings.ts';
+import type { SettingsField } from '../../src/settings.ts';
 import { mockLibreReaderTimer } from '../mocks/timer.ts';
 
 describe('play', () => {
@@ -38,37 +38,37 @@ describe('play', () => {
 		await reader.play({
 			timer: mockLibreReaderTimer,
 			onPlayIteration: (node) => {
-				node.id === 0 && expect(reader.ctx.snapshot.isPlaying).toBe(true);
+				node.id === 0 && expect(reader.context.snapshot.isPlaying).toBe(true);
 			},
 		});
 	});
 
 	it('should set `isPlaying` to `false` at the start and set `isFinished` to true at end', async () => {
-		reader.ctx.update(() => ({ isPlaying: true }));
+		reader.context.update(() => ({ isPlaying: true }));
 
 		await reader.play({
 			timer: mockLibreReaderTimer,
 			onPlayStart: () => {
-				expect(reader.ctx.snapshot.isFinished).toBe(false);
+				expect(reader.context.snapshot.isFinished).toBe(false);
 			},
 			onPlayIteration: (node) => {
-				node.id === 0 && expect(reader.ctx.snapshot.isFinished).toBe(false);
+				node.id === 0 && expect(reader.context.snapshot.isFinished).toBe(false);
 			},
 			onPlayEnd: () => {
-				expect(reader.ctx.snapshot.isFinished).toBe(true);
+				expect(reader.context.snapshot.isFinished).toBe(true);
 			},
 		});
 	});
 
 	it('should exit if the reader is already playing', () => {
-		reader.ctx.update(() => ({ isPlaying: true }));
+		reader.context.update(() => ({ isPlaying: true }));
 
 		const playPromise = reader.play({
 			timer: mockLibreReaderTimer,
 		});
 
 		expect(playPromise).resolves.toBeUndefined();
-		expect(reader.ctx.snapshot.checkpoint).toBe(0);
+		expect(reader.context.snapshot.checkpoint).toBe(0);
 	});
 
 	it('should traverse all nodes in the correct order', async () => {
@@ -96,9 +96,9 @@ describe('play', () => {
 
 		await reader.play({ timer: mockLibreReaderTimer });
 
-		expect(reader.ctx.snapshot.isPlaying).toBe(false);
-		expect(reader.ctx.snapshot.isFinished).toBe(true);
-		expect(reader.ctx.snapshot.checkpoint).toBe(0);
+		expect(reader.context.snapshot.isPlaying).toBe(false);
+		expect(reader.context.snapshot.isFinished).toBe(true);
+		expect(reader.context.snapshot.checkpoint).toBe(0);
 	});
 
 	it('should handle a single node correctly', async () => {
@@ -108,9 +108,9 @@ describe('play', () => {
 
 		await reader.play({ timer: mockLibreReaderTimer });
 
-		expect(reader.ctx.snapshot.isPlaying).toBe(false);
-		expect(reader.ctx.snapshot.isFinished).toBe(true);
-		expect(reader.ctx.snapshot.checkpoint).toBe(0);
+		expect(reader.context.snapshot.isPlaying).toBe(false);
+		expect(reader.context.snapshot.isFinished).toBe(true);
+		expect(reader.context.snapshot.checkpoint).toBe(0);
 	});
 
 	it('should stop playing if `isPlaying` becomes false abruptly during the loop', async () => {
@@ -123,8 +123,8 @@ describe('play', () => {
 			},
 		});
 
-		expect(reader.ctx.snapshot.isPlaying).toBe(false);
-		expect(reader.ctx.snapshot.checkpoint).toBe(4);
+		expect(reader.context.snapshot.isPlaying).toBe(false);
+		expect(reader.context.snapshot.checkpoint).toBe(4);
 		expect(currentNode(reader)).toBe(nodes[4]);
 		expect(lastNode(reader)).not.toBe(currentNode(reader));
 	});
@@ -135,17 +135,17 @@ describe('play', () => {
 		await reader.play({
 			timer: mockLibreReaderTimer,
 			onPlayStart: () => {
-				reader.ctx.update(() => ({ checkpoint: 3 }));
+				reader.context.update(() => ({ checkpoint: 3 }));
 
-				expect(reader.ctx.snapshot.checkpoint).toBe(3);
+				expect(reader.context.snapshot.checkpoint).toBe(3);
 			},
 			onPlayIteration: (node) => {
 				traversedNodes.push(node);
 			},
 		});
 
-		expect(reader.ctx.snapshot.isFinished).toBe(true);
-		expect(reader.ctx.snapshot.checkpoint).toBe(nodes.length - 1);
+		expect(reader.context.snapshot.isFinished).toBe(true);
+		expect(reader.context.snapshot.checkpoint).toBe(nodes.length - 1);
 		expect(traversedNodes.length).toBe(5);
 		expect(traversedNodes).not.toContain(nodes[0]);
 		expect(traversedNodes).not.toContain(nodes[1]);
@@ -165,8 +165,8 @@ describe('play', () => {
 			},
 		});
 		expect(traversedNodes.length).toBe(3);
-		expect(reader.ctx.snapshot.isPlaying).toBe(false);
-		expect(reader.ctx.snapshot.checkpoint).toBe(3);
+		expect(reader.context.snapshot.isPlaying).toBe(false);
+		expect(reader.context.snapshot.checkpoint).toBe(3);
 
 		const resumedNodes: LibreReaderNode[] = [];
 		await reader.play({
@@ -176,8 +176,8 @@ describe('play', () => {
 
 		expect(resumedNodes.length).toBe(5);
 		expect(resumedNodes[0].id).toBe(4);
-		expect(reader.ctx.snapshot.isPlaying).toBe(false);
-		expect(reader.ctx.snapshot.checkpoint).toBe(nodes.length - 1);
+		expect(reader.context.snapshot.isPlaying).toBe(false);
+		expect(reader.context.snapshot.checkpoint).toBe(nodes.length - 1);
 	});
 
 	describe('WPM and WPC settings', () => {
@@ -202,7 +202,7 @@ describe('play', () => {
 		});
 
 		it('should adjust play speed based on WPM setting', async () => {
-			reader.api.settings?.addField(wpmSetting);
+			reader.settings.addField(wpmSetting);
 
 			const timerSpy = vi.fn(mockLibreReaderTimer);
 
@@ -215,7 +215,7 @@ describe('play', () => {
 			);
 
 			// Test with 600 WPM
-			reader.api.settings?.updateField(WPM_ID, { value: 600 });
+			reader.settings.updateField(WPM_ID, { value: 600 });
 			timerSpy.mockClear();
 			await reader.play({ timer: timerSpy });
 			expect(timerSpy).toHaveBeenCalledWith(
@@ -226,7 +226,7 @@ describe('play', () => {
 		});
 
 		it('should adjust cycle behavior based on WPC setting', async () => {
-			reader.api.settings?.addField(wpcSetting);
+			reader.settings.addField(wpcSetting);
 
 			const timerSpy = vi.fn(mockLibreReaderTimer);
 			const onPlayIterationSpy = vi.fn();
@@ -241,7 +241,7 @@ describe('play', () => {
 			expect(onPlayIterationSpy).toHaveBeenCalledTimes(nodes.length - 1);
 
 			// Test with 2 WPC
-			reader.api.settings?.updateField(WPC_ID, { value: 2 });
+			reader.settings.updateField(WPC_ID, { value: 2 });
 			timerSpy.mockClear();
 			onPlayIterationSpy.mockClear();
 			await reader.play({ timer: timerSpy, onPlayIteration: onPlayIterationSpy });
@@ -254,14 +254,14 @@ describe('play', () => {
 		});
 
 		it('should handle WPC larger than the number of nodes', async () => {
-			reader.api.settings?.addField(wpcSetting);
+			reader.settings.addField(wpcSetting);
 
 			const timerSpy = vi.fn(mockLibreReaderTimer);
 			const onPlayIterationSpy = vi.fn();
 			const onPlayEndSpy = vi.fn();
 
 			// Set WPC larger than the number of nodes
-			reader.api.settings?.updateField(WPC_ID, { value: nodes.length + 1 });
+			reader.settings.updateField(WPC_ID, { value: nodes.length + 1 });
 
 			await reader.play({
 				timer: timerSpy,
@@ -273,21 +273,21 @@ describe('play', () => {
 			expect(onPlayEndSpy).toHaveBeenCalledTimes(1);
 			// The timer should not be called if WPC is larger than the number of nodes
 			expect(timerSpy).toHaveBeenCalledTimes(0);
-			expect(reader.ctx.snapshot.isFinished).toBe(true);
-			expect(reader.ctx.snapshot.isPlaying).toBe(false);
+			expect(reader.context.snapshot.isFinished).toBe(true);
+			expect(reader.context.snapshot.isPlaying).toBe(false);
 		});
 
 		it('should adjust both WPM and WPC simultaneously', async () => {
-			reader.api.settings?.addField(wpmSetting);
-			reader.api.settings?.addField(wpcSetting);
+			reader.settings.addField(wpmSetting);
+			reader.settings.addField(wpcSetting);
 
 			const timerSpy = vi.fn(mockLibreReaderTimer);
 
 			// Test with custom WPM and WPC
 			const customWPM = 450;
 			const customWPC = 3;
-			reader.api.settings?.updateField(WPM_ID, { value: customWPM });
-			reader.api.settings?.updateField(WPC_ID, { value: customWPC });
+			reader.settings.updateField(WPM_ID, { value: customWPM });
+			reader.settings.updateField(WPC_ID, { value: customWPC });
 
 			await reader.play({ timer: timerSpy });
 
@@ -304,8 +304,8 @@ describe('play', () => {
 			const expectedCalls = Math.ceil(nodes.length / customWPC) - 1;
 			expect(timerSpy).toHaveBeenCalledTimes(expectedCalls);
 
-			expect(reader.ctx.snapshot.isFinished).toBe(true);
-			expect(reader.ctx.snapshot.isPlaying).toBe(false);
+			expect(reader.context.snapshot.isFinished).toBe(true);
+			expect(reader.context.snapshot.isPlaying).toBe(false);
 		});
 	});
 });

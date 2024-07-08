@@ -2,8 +2,6 @@ import type { LibreReader } from '@libre-reader/core';
 import { html } from 'uhtml/preactive';
 
 export function renderSearchDialog(reader: LibreReader) {
-	const { ctx, api } = reader;
-
 	return html`
 		<sl-dialog
 			data-libre-reader-element="search-dialog"

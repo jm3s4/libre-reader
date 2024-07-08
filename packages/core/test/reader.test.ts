@@ -30,9 +30,9 @@ describe('LibreReader', () => {
 			],
 		});
 
-		expect(reader.ctx.nodesList.size).toBe(2);
+		expect(reader.context.nodesList.size).toBe(2);
 		setTimeout(() => {
-			expect(reader.ctx.snapshot.hasLoadedAllNodes).toBe(true);
+			expect(reader.context.snapshot.hasLoadedAllNodes).toBe(true);
 		});
 	});
 
@@ -42,14 +42,14 @@ describe('LibreReader', () => {
 		await vi.runAllTimersAsync();
 
 		expect(mockParser.getNode).toHaveBeenCalled();
-		expect(reader.ctx.nodesList.size).toBe(5);
+		expect(reader.context.nodesList.size).toBe(5);
 
-		for (const node of reader.ctx.nodesList.values()) {
+		for (const node of reader.context.nodesList.values()) {
 			expect(node.id).toBeDefined();
 		}
 
 		setTimeout(() => {
-			expect(reader.ctx.snapshot.hasLoadedAllNodes).toBe(true);
+			expect(reader.context.snapshot.hasLoadedAllNodes).toBe(true);
 		});
 	});
 
@@ -70,8 +70,8 @@ describe('LibreReader', () => {
 		await vi.runAllTimersAsync();
 
 		expect(mockParser.getNode).toHaveBeenCalled();
-		expect(reader.ctx.nodesList.size).toBe(6);
-		expect(reader.ctx.nodesList.get(0)?.value).toBe('partial');
-		expect(reader.ctx.nodesList.get(1)?.value).toBe('word');
+		expect(reader.context.nodesList.size).toBe(6);
+		expect(reader.context.nodesList.get(0)?.value).toBe('partial');
+		expect(reader.context.nodesList.get(1)?.value).toBe('word');
 	});
 });

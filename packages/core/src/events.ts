@@ -3,7 +3,7 @@ type ListenerCallbackArg = any;
 
 type ListenerCallback = (...args: ListenerCallbackArg[]) => void;
 
-export class LibreReaderEventManager {
+export class LibreReaderEvents {
 	#events = new Map<string, ListenerCallback[]>();
 
 	on(eventName: string, listenerCallback: ListenerCallback) {

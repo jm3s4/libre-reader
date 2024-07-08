@@ -10,10 +10,10 @@ import {
 import { html, render, signal } from 'uhtml/preactive';
 
 export function mountProgress(reader: LibreReader, container: HTMLElement) {
-	const { ctx } = reader;
+	const { context } = reader;
 
-	const totalNodes = signal(reader.ctx.nodesList.size - 1);
-	const currentCheckpoint = signal(reader.ctx.snapshot.checkpoint);
+	const totalNodes = signal(reader.context.nodesList.size - 1);
+	const currentCheckpoint = signal(reader.context.snapshot.checkpoint);
 
 	const previewVisible = signal(false);
 	const previewPosition = signal(0);
@@ -34,12 +34,12 @@ export function mountProgress(reader: LibreReader, container: HTMLElement) {
 	// TODO: make this dynamic
 	const CHAPTERS = ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5'];
 
-	reader.eventManager.on('loadAllNodes', () => {
-		totalNodes.value = reader.ctx.nodesList.size - 1;
+	reader.on('loadAllNodes', () => {
+		totalNodes.value = reader.context.nodesList.size - 1;
 	});
 
-	ctx.subscribe(() => {
-		currentCheckpoint.value = reader.ctx.snapshot.checkpoint;
+	context.subscribe(() => {
+		currentCheckpoint.value = reader.context.snapshot.checkpoint;
 	});
 
 	/**
@@ -129,7 +129,7 @@ export function mountProgress(reader: LibreReader, container: HTMLElement) {
 			reader.pause();
 			isDragging = true;
 			previewVisible.value = false;
-			reader.ctx.update((state) => ({
+			reader.context.update((state) => ({
 				...state,
 				checkpoint: preview.value.nodeId,
 			}));
@@ -160,7 +160,7 @@ export function mountProgress(reader: LibreReader, container: HTMLElement) {
 
 		if (isDragging) {
 			reader.pause();
-			reader.ctx.update((state) => ({
+			reader.context.update((state) => ({
 				...state,
 				checkpoint,
 			}));

@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import type { LibreReaderProviderAPI } from '../src/provider.ts';
+import type { LibreReaderProviderAPI } from '../src/providers/provider.ts';
 import type { LibreReader } from '../src/reader.ts';
 import { calculateWaitTimeInMs, libreReaderTimer } from '../src/timer.ts';
 

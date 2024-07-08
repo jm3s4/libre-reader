@@ -1,6 +1,5 @@
 import hotkeys from 'hotkeys-js';
-import type { LibreReader } from '../index.ts';
-import type { LibreReaderProvider } from '../provider.ts';
+import type { LibreReader } from '../reader.ts';
 
 export type KeyboardShortcut = {
 	key: string;
@@ -61,7 +60,7 @@ export class KeyboardShortcutsProvider {
 		}
 
 		hotkeys(normalizedKey, (event) => {
-			if (!this.#reader.ctx.snapshot.isFocused) {
+			if (!this.#reader.context.snapshot.isFocused) {
 				return;
 			}
 
@@ -85,9 +84,3 @@ export class KeyboardShortcutsProvider {
 		}
 	}
 }
-
-export const provideKeyboardShortcuts = (): LibreReaderProvider => {
-	return (reader) => {
-		reader.api.keyboardShortcuts = new KeyboardShortcutsProvider(reader);
-	};
-};

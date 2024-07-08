@@ -1,4 +1,4 @@
-import type { LibreReader } from '../reader';
+import type { LibreReader } from '../reader.ts';
 
 /**
  * Gets the first `LibreReaderNode`.
@@ -6,6 +6,6 @@ import type { LibreReader } from '../reader';
  * @param reader The LibreReader instance.
  * @return The first `LibreReaderNode`.
  */
-export function firstNode({ ctx }: LibreReader) {
-	return ctx.nodesList.get(0);
+export function firstNode({ context }: LibreReader) {
+	return context.nodesList.get(0);
 }

@@ -1,6 +1,5 @@
-import type { LibreReader } from '../index.ts';
 import { insertAfter, insertBefore } from '../internals/map.ts';
-import type { LibreReaderProvider } from '../provider.ts';
+import type { LibreReader } from '../reader.ts';
 
 export type ControlPosition = 'left' | 'center' | 'right';
 
@@ -66,7 +65,7 @@ export class ControlsProvider {
 		this.#controls.set(control.id, control);
 		this.#reassignMap();
 
-		this.#reader.eventManager.emit('provider:controls:add', control);
+		this.#reader.emit('provider:controls:add', control);
 
 		return {
 			before: (beforeKey: string) => {
@@ -95,14 +94,14 @@ export class ControlsProvider {
 		this.#controls.set(id, { ...controlToUpdate, ...control } as Control);
 		this.#reassignMap();
 
-		this.#reader.eventManager.emit('provider:controls:update', control);
+		this.#reader.emit('provider:controls:update', control);
 	}
 
 	removeControl(id: string) {
 		this.#controls.delete(id);
 		this.#reassignMap();
 
-		this.#reader.eventManager.emit('provider:controls:remove', id);
+		this.#reader.emit('provider:controls:remove', id);
 	}
 
 	moveControl(id: string) {
@@ -111,7 +110,7 @@ export class ControlsProvider {
 			throw new Error(`Cannot find control with id "${id}".`);
 		}
 
-		this.#reader.eventManager.emit('provider:controls:move', control);
+		this.#reader.emit('provider:controls:move', control);
 
 		return {
 			before: (beforeId: string, options: { newPosition?: ControlPosition } = {}) => {
@@ -129,16 +128,10 @@ export class ControlsProvider {
 		this.#controls.clear();
 		this.#reassignMap();
 
-		this.#reader.eventManager.emit('provider:controls:clear');
+		this.#reader.emit('provider:controls:clear');
 	}
 
 	#reassignMap() {
 		this.#controls = new Map([...this.#controls.entries()]);
 	}
 }
-
-export const provideControls = (): LibreReaderProvider => {
-	return (reader) => {
-		reader.api.controls = new ControlsProvider(reader);
-	};
-};

@@ -122,9 +122,9 @@ body {
 	}
 }
 
-[data-libre-reader-setting-type='checkbox'],
-[data-libre-reader-setting-type='switch'],
-[data-libre-reader-setting-type='color'] {
+[data-libre-reader-element='field-checkbox'],
+[data-libre-reader-element='field-switch'],
+[data-libre-reader-element='field-color'] {
 	@apply grid grid-cols-6 gap-4 items-center;
 
 	label {

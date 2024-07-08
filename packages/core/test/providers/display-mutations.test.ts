@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { createReader } from '../../src/factory.ts';
-import { DisplayMutationsProvider, provideDisplayMutations } from '../../src/providers/display-mutations.ts';
-import type { LibreReader } from '../../src/reader.ts';
+import { provideDisplayMutations } from '../../dist/providers/display-mutations.ts';
+import { DisplayMutationsProvider } from '../../src/index.ts';
+import { type LibreReader, createReader } from '../../src/reader.ts';
 
 describe('DisplayMutationsProvider', () => {
 	let reader: LibreReader;

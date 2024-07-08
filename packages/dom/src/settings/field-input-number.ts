@@ -6,7 +6,7 @@ import { FieldLabel } from './field-label.ts';
 export function FieldInputNumber(field: SettingsFieldNumber, reader: LibreReader): Hole {
 	const handler = (event: Event) => {
 		const value = (event.target as HTMLInputElement).valueAsNumber;
-		reader.api.settings?.updateField(field.id, { value });
+		reader.settings.updateField(field.id, { value });
 	};
 
 	return html`

@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { cn } from '$lib/utils';
 	import {
-		currentValue,
-		followingChunks,
-		precedingChunks,
 		type LibreReader,
 		type LibreReaderNode,
 		type LibreReaderNodeId,
+		currentValue,
+		followingChunks,
+		precedingChunks,
 	} from '@libre-reader/core';
 	import DOMPurify from 'dompurify';
 	import { getContext } from 'svelte';
@@ -19,16 +19,16 @@
 	let value = $state(currentValue(reader));
 	let precedingNodes = $state<LibreReaderNode[]>([]);
 	let followingNodes = $state<LibreReaderNode[]>(
-		followingChunks(reader, { fromCheckpoint: reader.ctx.snapshot.checkpoint, size: PRECEDING_NODES_SIZE }),
+		followingChunks(reader, { fromCheckpoint: reader.context.snapshot.checkpoint, size: PRECEDING_NODES_SIZE }),
 	);
 	let updateTrigger = $state(0);
 
 	function updateCheckpoint(nodeId: LibreReaderNodeId) {
-		reader.ctx.update(() => ({ checkpoint: nodeId }));
+		reader.context.update(() => ({ checkpoint: nodeId }));
 	}
 
 	function updateValue() {
-		const checkpoint = reader.ctx.snapshot.checkpoint;
+		const checkpoint = reader.context.snapshot.checkpoint;
 
 		value = currentValue(reader);
 
@@ -44,8 +44,8 @@
 		updateTrigger++;
 	}
 
-	reader.eventManager.on('context:update', updateValue);
-	reader.eventManager.on('provider:parameters:update', updateValue);
+	reader.on('context:update', updateValue);
+	reader.on('provider:parameters:update', updateValue);
 </script>
 
 <section class="radial-background grid place-items-center w-full h-full rounded overflow-hidden">

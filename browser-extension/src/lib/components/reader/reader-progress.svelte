@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { computePosition, shift, type VirtualElement } from '@floating-ui/dom';
+	import { type VirtualElement, computePosition, shift } from '@floating-ui/dom';
 	import {
+		type LibreReader,
+		type LibreReaderNode,
 		currentChunks,
 		followingChunks,
 		precedingChunks,
-		type LibreReader,
-		type LibreReaderNode,
 	} from '@libre-reader/core';
 	import { getContext } from 'svelte';
 
@@ -14,8 +14,8 @@
 	let snapshotElement = $state<HTMLElement>();
 	let progressElement = $state<HTMLElement>();
 
-	let totalNodes = $state(reader.ctx.nodesList.size - 1);
-	let currentCheckpoint = $state(reader.ctx.snapshot.checkpoint);
+	let totalNodes = $state(reader.context.nodesList.size - 1);
+	let currentCheckpoint = $state(reader.context.snapshot.checkpoint);
 	let currentProgress = $derived((currentCheckpoint / totalNodes) * 100);
 
 	let snapshotVisible = $state(false);
@@ -35,12 +35,12 @@
 	// TODO: make this dynamic
 	const CHAPTERS = ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5'];
 
-	reader.eventManager.on('loadAllNodes', () => {
-		totalNodes = reader.ctx.nodesList.size - 1;
+	reader.on('loadAllNodes', () => {
+		totalNodes = reader.context.nodesList.size - 1;
 	});
 
-	reader.eventManager.on('context:update', () => {
-		currentCheckpoint = reader.ctx.snapshot.checkpoint;
+	reader.on('context:update', () => {
+		currentCheckpoint = reader.context.snapshot.checkpoint;
 	});
 
 	/**
@@ -131,7 +131,7 @@
 
 			isDragging = true;
 			snapshotVisible = false;
-			reader.ctx.update((state) => ({
+			reader.context.update((state) => ({
 				...state,
 				checkpoint: snapshot.nodeId,
 			}));
@@ -161,7 +161,7 @@
 
 		if (isDragging) {
 			reader.pause();
-			reader.ctx.update((state) => ({
+			reader.context.update((state) => ({
 				...state,
 				checkpoint,
 			}));

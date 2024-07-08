@@ -6,6 +6,6 @@ import type { LibreReader } from '../reader';
  * @param reader The LibreReader instance.
  * @return The current `LibreReaderNode`.
  */
-export function currentNode({ ctx }: LibreReader) {
-	return ctx.nodesList.get(ctx.snapshot.checkpoint);
+export function currentNode({ context }: LibreReader) {
+	return context.nodesList.get(context.snapshot.checkpoint);
 }

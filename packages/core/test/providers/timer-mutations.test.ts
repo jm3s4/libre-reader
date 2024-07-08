@@ -1,20 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { createReader } from '../../src/factory.ts';
-import { TimerMutationsProvider, provideTimerMutations } from '../../src/providers/timer-mutations.ts';
-import type { LibreReader } from '../../src/reader.ts';
+import { TimerMutationsProvider } from '../../src/index.ts';
 
 describe('TimerMutationsProvider', () => {
-	let reader: LibreReader;
 	let provider: TimerMutationsProvider;
 
 	beforeEach(() => {
-		reader = createReader({ nodes: [] });
 		provider = new TimerMutationsProvider();
-	});
-
-	it('should create a TimerMutationsProvider instance in the reader when the provider is used', () => {
-		provideTimerMutations()(reader);
-		expect(reader.api.timerMutations).toBeInstanceOf(TimerMutationsProvider);
 	});
 
 	it('should register a timer mutation callback', () => {

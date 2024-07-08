@@ -1,17 +1,21 @@
 import { debounce } from 'perfect-debounce';
 import { DEFAULT_WPC, DEFAULT_WPM, WPC_ID, WPM_ID } from './constants.ts';
-import { LibreReaderContext, type LibreReaderContextState } from './context.ts';
+import { LibreReaderContextManager, type LibreReaderContextState } from './context.ts';
 import { defineGoBackwardFunction } from './core/go-back.ts';
 import { defineGoForwardFunction } from './core/go-forward.ts';
 import { defineGoToEndFunction } from './core/go-to-end.ts';
 import { defineGoToStartFunction } from './core/go-to-start.ts';
 import { definePauseFunction } from './core/pause.ts';
 import { definePlayFunction } from './core/play.ts';
-import { LibreReaderEventManager } from './event.ts';
+import { LibreReaderEvents } from './events.ts';
 import type { LibreReaderNode } from './node.ts';
 import type { LibreReaderParser } from './parser.ts';
 import { type LibreReaderPlugin, LibreReaderPluginManager } from './plugin.ts';
-import type { LibreReaderProvider, LibreReaderProviderAPI } from './provider.ts';
+import { ControlsProvider } from './providers/controls.ts';
+import { DisplayMutationsProvider } from './providers/display-mutations.ts';
+import { KeyboardShortcutsProvider } from './providers/keyboard-shortcuts.ts';
+import { TimerMutationsProvider } from './providers/timer-mutations.ts';
+import { LibreReaderSettingsManager } from './settings.ts';
 import {
 	DB_STORE_CONTEXT,
 	DB_STORE_CONTEXT_KEY,
@@ -21,14 +25,12 @@ import {
 	type StoredContextState,
 	type StoredSettingsField,
 } from './storage.ts';
-import { type LibreReaderTheme, LibreReaderThemeManager } from './theme.ts';
 
 const DB_WRITE_DEBOUNCED_DELAY = 500;
 
 export type LibreReaderBaseOptions = {
 	withStorage?: boolean;
 	plugins?: LibreReaderPlugin[];
-	themes?: LibreReaderTheme[];
 };
 
 export type LibreReaderParserOptions = {
@@ -52,26 +54,36 @@ export type LibreReaderNodesOptions = {
  */
 export type LibreReaderOptions = LibreReaderBaseOptions & (LibreReaderParserOptions | LibreReaderNodesOptions);
 
-export type LibreReaderEnhancedOptions = LibreReaderOptions & { providers?: LibreReaderProvider[] };
-
 /**
  * Core class that handles nodes loading, plugin management, and provides access to the global reader context.
  */
-export class LibreReader {
-	api: LibreReaderProviderAPI = {};
-	storageManager: LibreReaderStorageManager | undefined;
-	pluginManager = new LibreReaderPluginManager(this);
-	themeManager = new LibreReaderThemeManager();
-	eventManager = new LibreReaderEventManager();
+export class LibreReader extends LibreReaderEvents {
+	api = {
+		controls: new ControlsProvider(this),
+		keyboardShortcuts: new KeyboardShortcutsProvider(this),
+		displayMutations: new DisplayMutationsProvider(),
+		timerMutations: new TimerMutationsProvider(),
+	} as const;
 
-	#context = new LibreReaderContext();
+	#settings: LibreReaderSettingsManager;
+	#context: LibreReaderContextManager;
+	#plugins: LibreReaderPluginManager;
+	#storage: LibreReaderStorageManager | undefined;
 
-	/**
-	 * Public accessor for the LibreReaderContext.
-	 * This allows controlled access to the reader's state, providers, plugins, and nodes.
-	 */
-	get ctx() {
+	get settings() {
+		return this.#settings;
+	}
+
+	get context() {
 		return this.#context;
+	}
+
+	get plugins() {
+		return this.#plugins;
+	}
+
+	get storage() {
+		return this.#storage;
 	}
 
 	/**
@@ -80,7 +92,7 @@ export class LibreReader {
 	 * Can be overridden by other plugins.
 	 */
 	get wpm() {
-		const setting = this.api.settings?.getField(WPM_ID)?.value;
+		const setting = this.#settings?.getField(WPM_ID)?.value;
 		if (typeof setting === 'number') {
 			return setting;
 		}
@@ -97,7 +109,7 @@ export class LibreReader {
 	 * Can be overridden by other plugins.
 	 */
 	get wpc() {
-		const setting = this.api.settings?.getField(WPC_ID)?.value;
+		const setting = this.#settings?.getField(WPC_ID)?.value;
 		if (typeof setting === 'number') {
 			return setting;
 		}
@@ -115,19 +127,15 @@ export class LibreReader {
 	goForward: ReturnType<typeof defineGoForwardFunction>;
 	goBackward: ReturnType<typeof defineGoBackwardFunction>;
 
-	constructor(options: LibreReaderEnhancedOptions) {
-		if ('parser' in options) {
-			this.#loadNodesLazily(options.parser);
-		} else {
-			this.#loadNodesEagerly(options.nodes);
-		}
+	constructor(options: LibreReaderOptions) {
+		super();
 
-		this.#loadProviders(options.providers ?? []);
-		this.#loadPlugins(options.plugins ?? []);
-		this.#loadThemes(options.themes ?? []);
+		this.#settings = new LibreReaderSettingsManager(this);
+		this.#context = new LibreReaderContextManager();
+		this.#plugins = new LibreReaderPluginManager(this);
 
 		if (options.withStorage) {
-			this.storageManager = new LibreReaderStorageManager();
+			this.#storage = new LibreReaderStorageManager();
 
 			this.#loadStoredContext();
 			this.#loadStoredSettings();
@@ -135,6 +143,14 @@ export class LibreReader {
 			this.#setupPersistenceForContext();
 			this.#setupPersistenceForSettings();
 		}
+
+		if ('parser' in options) {
+			this.#loadNodesLazily(options.parser);
+		} else {
+			this.#loadNodesEagerly(options.nodes);
+		}
+
+		this.#loadPlugins(options.plugins ?? []);
 
 		this.play = definePlayFunction(this).bind(this);
 		this.pause = definePauseFunction(this).bind(this);
@@ -151,7 +167,7 @@ export class LibreReader {
 	 * @param parser The new parser instance to use.
 	 */
 	rebootParser(parser: LibreReaderParser) {
-		this.ctx.reset();
+		this.#context.reset();
 
 		this.#loadNodesLazily(parser);
 	}
@@ -160,9 +176,11 @@ export class LibreReader {
 	 * Disposes all the reader associated resources.
 	 */
 	dispose() {
-		this.ctx.dispose();
-		this.storageManager?.dispose();
-		this.pluginManager.dispose();
+		super.dispose();
+
+		this.#context.dispose();
+		this.#storage?.dispose();
+		this.#plugins.dispose();
 	}
 
 	/**
@@ -172,16 +190,16 @@ export class LibreReader {
 	 */
 	#loadNodesEagerly(nodes: LibreReaderNode[]) {
 		for (const node of nodes ?? []) {
-			this.ctx.nodesList.set(node.id, node);
+			this.#context.nodesList.set(node.id, node);
 
-			if (!this.ctx.snapshot.hasLoadedFirstNodes && this.ctx.nodesList.size % this.wpc === 0) {
-				this.ctx.update(() => ({ hasLoadedFirstNodes: true }));
-				this.eventManager.emit('loadFirstNodes');
+			if (!this.#context.snapshot.hasLoadedFirstNodes && this.#context.nodesList.size % this.wpc === 0) {
+				this.#context.update(() => ({ hasLoadedFirstNodes: true }));
+				this.emit('loadFirstNodes');
 			}
 		}
 
-		this.ctx.update(() => ({ hasLoadedAllNodes: true }));
-		this.eventManager.emit('loadAllNodes');
+		this.#context.update(() => ({ hasLoadedAllNodes: true }));
+		this.emit('loadAllNodes');
 	}
 
 	/**
@@ -207,36 +225,26 @@ export class LibreReader {
 			}
 
 			if (partialWord.trim()) {
-				this.ctx.nodesList.set(nodeId, {
+				this.#context.nodesList.set(nodeId, {
 					...node,
 					id: nodeId,
 					value: `${partialWord.slice(0, -1)}${node.value}`,
 				});
 				partialWord = '';
 			} else {
-				this.ctx.nodesList.set(nodeId, { ...node, id: nodeId });
+				this.#context.nodesList.set(nodeId, { ...node, id: nodeId });
 			}
 
 			nodeId++;
 
-			if (!this.ctx.snapshot.hasLoadedFirstNodes && this.ctx.nodesList.size % this.wpc === 0) {
-				this.ctx.update(() => ({ hasLoadedFirstNodes: true }));
-				this.eventManager.emit('loadFirstNodes');
+			if (!this.#context.snapshot.hasLoadedFirstNodes && this.#context.nodesList.size % this.wpc === 0) {
+				this.#context.update(() => ({ hasLoadedFirstNodes: true }));
+				this.emit('loadFirstNodes');
 			}
 		}
 
-		this.ctx.update(() => ({ hasLoadedAllNodes: true }));
-		this.eventManager.emit('loadAllNodes');
-	}
-
-	/**
-	 * Loads an array of providers with the factory function of each provider.
-	 * @param providers Array of LibreReaderProvider instances to load.
-	 */
-	#loadProviders(providers: LibreReaderProvider[]) {
-		for (const enhance of providers) {
-			enhance(this);
-		}
+		this.#context.update(() => ({ hasLoadedAllNodes: true }));
+		this.emit('loadAllNodes');
 	}
 
 	/**
@@ -245,17 +253,7 @@ export class LibreReader {
 	 */
 	#loadPlugins(plugins: LibreReaderPlugin[]) {
 		for (const plugin of plugins) {
-			this.pluginManager.load(plugin);
-		}
-	}
-
-	/**
-	 * Loads an array of themes with the LibreReaderThemeManager.
-	 * @param themes Array of LibreReaderTheme instances to load.
-	 */
-	#loadThemes(themes: LibreReaderTheme[]) {
-		for (const theme of themes) {
-			this.themeManager.load(theme);
+			this.#plugins.load(plugin);
 		}
 	}
 
@@ -267,13 +265,13 @@ export class LibreReader {
 	 */
 	async #loadStoredContext() {
 		try {
-			const storedContext = await this.storageManager?.get<StoredContextState>({
+			const storedContext = await this.#storage?.get<StoredContextState>({
 				store: DB_STORE_CONTEXT,
 				key: DB_STORE_CONTEXT_KEY,
 			});
 
 			if (storedContext) {
-				this.ctx.update(() => ({ ...storedContext }));
+				this.#context.update(() => ({ ...storedContext }));
 			}
 		} catch (error) {
 			throw new Error('Failed to load context from storage:', { cause: error });
@@ -290,7 +288,7 @@ export class LibreReader {
 	#setupPersistenceForContext() {
 		const debouncedSet = debounce(async (state: LibreReaderContextState) => {
 			try {
-				await this.storageManager?.put<StoredContextState>({
+				await this.#storage?.put<StoredContextState>({
 					store: DB_STORE_CONTEXT,
 					key: DB_STORE_CONTEXT_KEY,
 					value: {
@@ -302,7 +300,7 @@ export class LibreReader {
 			}
 		}, DB_WRITE_DEBOUNCED_DELAY);
 
-		this.ctx.subscribe(debouncedSet);
+		this.#context.subscribe(debouncedSet);
 	}
 
 	/**
@@ -312,19 +310,19 @@ export class LibreReader {
 	 */
 	async #loadStoredSettings() {
 		try {
-			const storedSettingsFields = await this.storageManager?.get<StoredSettingsField[]>({
+			const storedSettingsFields = await this.#storage?.get<StoredSettingsField[]>({
 				store: DB_STORE_SETTINGS,
 				key: DB_STORE_SETTINGS_KEY,
 			});
 
 			if (storedSettingsFields?.length) {
 				for (const { id, value } of storedSettingsFields) {
-					const field = this.api.settings?.getField(id);
+					const field = this.#settings?.getField(id);
 					if (!field) {
 						continue;
 					}
 
-					this.api.settings?.updateField(id, { value });
+					this.#settings?.updateField(id, { value });
 				}
 			}
 		} catch (error) {
@@ -342,7 +340,7 @@ export class LibreReader {
 	#setupPersistenceForSettings() {
 		const debouncedSet = debounce(async (fields: StoredSettingsField[]) => {
 			try {
-				await this.storageManager?.put<StoredSettingsField[]>({
+				await this.#storage?.put<StoredSettingsField[]>({
 					store: DB_STORE_SETTINGS,
 					key: DB_STORE_SETTINGS_KEY,
 					value: fields,
@@ -353,7 +351,7 @@ export class LibreReader {
 		}, DB_WRITE_DEBOUNCED_DELAY);
 
 		const updateFields = () => {
-			const fieldsToStore: StoredSettingsField[] = (this.api.settings?.getFields() ?? []).map((field) => ({
+			const fieldsToStore: StoredSettingsField[] = (this.#settings?.getFields() ?? []).map((field) => ({
 				id: field.id,
 				value: field.value,
 			}));
@@ -361,10 +359,14 @@ export class LibreReader {
 			debouncedSet(fieldsToStore);
 		};
 
-		this.eventManager.on('provider:settings:add', updateFields);
-		this.eventManager.on('provider:settings:update', updateFields);
-		this.eventManager.on('provider:settings:move', updateFields);
-		this.eventManager.on('provider:settings:remove', updateFields);
-		this.eventManager.on('provider:settings:clear', updateFields);
+		this.on('provider:settings:add', updateFields);
+		this.on('provider:settings:update', updateFields);
+		this.on('provider:settings:move', updateFields);
+		this.on('provider:settings:remove', updateFields);
+		this.on('provider:settings:clear', updateFields);
 	}
+}
+
+export function createReader(options: LibreReaderOptions) {
+	return new LibreReader(options);
 }

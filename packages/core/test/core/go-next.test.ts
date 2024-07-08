@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DEFAULT_WPC, type LibreReader, type LibreReaderNode, WPC_ID, createReader } from '../../src/index.ts';
-import type { SettingsField } from '../../src/providers/settings.ts';
+import type { SettingsField } from '../../src/settings.ts';
 
 describe('goForward', () => {
 	let nodes: LibreReaderNode[];
@@ -31,62 +31,62 @@ describe('goForward', () => {
 
 	it('should go forward and not go beyond the last node', () => {
 		for (const node of nodes) {
-			expect(reader.ctx.snapshot.checkpoint).toBe(node.id);
+			expect(reader.context.snapshot.checkpoint).toBe(node.id);
 			reader.goForward();
 		}
 
 		// Try to go forward again (checkpoint should not change)
 		reader.goForward();
-		expect(reader.ctx.snapshot.checkpoint).toBe(8);
+		expect(reader.context.snapshot.checkpoint).toBe(8);
 
 		// Try to go forward multiple times (checkpoint should not change)
 		for (let i = 0; i < 10; i++) {
 			reader.goForward();
 		}
-		expect(reader.ctx.snapshot.checkpoint).toBe(8);
+		expect(reader.context.snapshot.checkpoint).toBe(8);
 	});
 
 	it('should handle different wordsPerCycle (WPC) values', () => {
-		reader.api.settings?.addField(wpcSetting);
+		reader.settings.addField(wpcSetting);
 
 		// Test with WPC = 3
-		reader.api.settings?.updateField(WPC_ID, { value: 3 });
+		reader.settings.updateField(WPC_ID, { value: 3 });
 		reader.goForward();
-		expect(reader.ctx.snapshot.checkpoint).toBe(3);
-		reader.ctx.update(() => ({ checkpoint: 0 }));
+		expect(reader.context.snapshot.checkpoint).toBe(3);
+		reader.context.update(() => ({ checkpoint: 0 }));
 
 		// Test with WPC = 4
-		reader.api.settings?.updateField(WPC_ID, { value: 4 });
+		reader.settings.updateField(WPC_ID, { value: 4 });
 		reader.goForward();
-		expect(reader.ctx.snapshot.checkpoint).toBe(4);
-		reader.ctx.update(() => ({ checkpoint: 0 }));
+		expect(reader.context.snapshot.checkpoint).toBe(4);
+		reader.context.update(() => ({ checkpoint: 0 }));
 
 		// Test with WPC = 5
-		reader.api.settings?.updateField(WPC_ID, { value: 5 });
+		reader.settings.updateField(WPC_ID, { value: 5 });
 		reader.goForward();
-		expect(reader.ctx.snapshot.checkpoint).toBe(5);
-		reader.ctx.update(() => ({ checkpoint: 0 }));
+		expect(reader.context.snapshot.checkpoint).toBe(5);
+		reader.context.update(() => ({ checkpoint: 0 }));
 
 		// Test with WPC = 8
-		reader.api.settings?.updateField(WPC_ID, { value: 8 });
+		reader.settings.updateField(WPC_ID, { value: 8 });
 		reader.goForward();
-		expect(reader.ctx.snapshot.checkpoint).toBe(8);
-		reader.ctx.update(() => ({ checkpoint: 0 }));
+		expect(reader.context.snapshot.checkpoint).toBe(8);
+		reader.context.update(() => ({ checkpoint: 0 }));
 	});
 
 	it('should handle edge case with WPC larger than remaining nodes', () => {
-		reader.api.settings?.addField(wpcSetting);
+		reader.settings.addField(wpcSetting);
 
 		// Move to node 6
 		for (let i = 0; i < 6; i++) {
 			reader.goForward();
 		}
-		expect(reader.ctx.snapshot.checkpoint).toBe(6);
+		expect(reader.context.snapshot.checkpoint).toBe(6);
 
 		// Set WPC to 10 (larger than remaining nodes)
-		reader.api.settings?.updateField(WPC_ID, { value: 10 });
+		reader.settings.updateField(WPC_ID, { value: 10 });
 		reader.goForward();
-		expect(reader.ctx.snapshot.checkpoint).toBe(8);
+		expect(reader.context.snapshot.checkpoint).toBe(8);
 	});
 
 	it('should work with an empty node list', () => {
@@ -94,7 +94,7 @@ describe('goForward', () => {
 		reader = createReader({ nodes });
 		reader.goForward();
 
-		expect(reader.ctx.snapshot.checkpoint).toBe(0);
+		expect(reader.context.snapshot.checkpoint).toBe(0);
 	});
 
 	it('should work with a single node', () => {
@@ -102,9 +102,9 @@ describe('goForward', () => {
 		reader = createReader({ nodes });
 
 		reader.goForward();
-		expect(reader.ctx.snapshot.checkpoint).toBe(0);
+		expect(reader.context.snapshot.checkpoint).toBe(0);
 
 		reader.goForward();
-		expect(reader.ctx.snapshot.checkpoint).toBe(0);
+		expect(reader.context.snapshot.checkpoint).toBe(0);
 	});
 });

@@ -41,12 +41,12 @@
 		parameters = reader.api.parameters?.parameters ?? [];
 	};
 
-	reader.eventManager.on('context:update', updateParameters);
-	reader.eventManager.on('provider:parameters:add', updateParameters);
-	reader.eventManager.on('provider:parameters:update', updateParameters);
-	reader.eventManager.on('provider:parameters:move', updateParameters);
-	reader.eventManager.on('provider:parameters:remove', updateParameters);
-	reader.eventManager.on('provider:parameters:clear', updateParameters);
+	reader.on('context:update', updateParameters);
+	reader.on('provider:parameters:add', updateParameters);
+	reader.on('provider:parameters:update', updateParameters);
+	reader.on('provider:parameters:move', updateParameters);
+	reader.on('provider:parameters:remove', updateParameters);
+	reader.on('provider:parameters:clear', updateParameters);
 </script>
 
 <Sheet.Root>

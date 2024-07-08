@@ -7,21 +7,19 @@ import { resetSettings } from '../internals/reset-settings.ts';
 import { FieldHelpText } from './field-help-text.ts';
 import { resolveField } from './settings-field-resolver.ts';
 export function mountSettings(reader: LibreReader, container: HTMLElement) {
-	const { ctx, api } = reader;
-
-	const settings = signal(api.settings?.getFields() ?? []);
+	const settingsFields = signal(reader.settings.getFields() ?? []);
 	const isFullScreen = signal(false);
 
 	const updateFields = () => {
-		settings.value = api.settings?.getFields() ?? [];
+		settingsFields.value = reader.settings.getFields() ?? [];
 	};
 
-	ctx.subscribe(updateFields);
-	reader.eventManager.on('provider:settings:add', updateFields);
-	reader.eventManager.on('provider:settings:update', updateFields);
-	reader.eventManager.on('provider:settings:move', updateFields);
-	reader.eventManager.on('provider:settings:remove', updateFields);
-	reader.eventManager.on('provider:settings:clear', updateFields);
+	reader.context.subscribe(updateFields);
+	reader.on('provider:settings:add', updateFields);
+	reader.on('provider:settings:update', updateFields);
+	reader.on('provider:settings:move', updateFields);
+	reader.on('provider:settings:remove', updateFields);
+	reader.on('provider:settings:clear', updateFields);
 
 	const createSettingsTemplate = (field: SettingsField): Hole | null => {
 		const elementType = `field-${field.type || ''}`;
@@ -110,7 +108,7 @@ export function mountSettings(reader: LibreReader, container: HTMLElement) {
 				style=${isFullScreen.value ? '--size: 100%;' : '--size: 25rem;'}
 				@sl-hide="${() => {
 					isFullScreen.value = false;
-					reader.ctx.update(() => ({ isFocused: true }));
+					reader.context.update(() => ({ isFocused: true }));
 				}}"
 			>
 				${
@@ -166,7 +164,7 @@ export function mountSettings(reader: LibreReader, container: HTMLElement) {
 				</div>
 
 				<sl-tab-group placement="${isFullScreen.value ? 'start' : 'top'}">
-					${Object.keys(groupSettingsFieldsByTab(settings.value)).map(
+					${Object.keys(groupSettingsFieldsByTab(settingsFields.value)).map(
 						(tabName) => html`
 							<sl-tab
 								slot="nav"
@@ -176,7 +174,7 @@ export function mountSettings(reader: LibreReader, container: HTMLElement) {
 							</sl-tab>
 						`,
 					)}
-					${Object.entries(groupSettingsFieldsByTab(settings.value)).map(([tabName, tabSettings]) =>
+					${Object.entries(groupSettingsFieldsByTab(settingsFields.value)).map(([tabName, tabSettings]) =>
 						createTabPanel(tabName, tabSettings ?? []),
 					)}
 				</sl-tab-group>

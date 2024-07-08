@@ -12,7 +12,7 @@ const PRECEDING_NODES_SIZE = 300;
 const FOLLOWING_NODES_SIZE = 300;
 
 export function mountDisplay(reader: LibreReader, container: HTMLElement) {
-	const { ctx } = reader;
+	const { context } = reader;
 
 	const current = signal('');
 	const contextNodes = signal<{ preceding: LibreReaderNode[]; following: LibreReaderNode[] }>({
@@ -30,8 +30,8 @@ export function mountDisplay(reader: LibreReader, container: HTMLElement) {
 		current.value = sanitizedValue;
 	};
 
-	ctx.subscribe(updateValue);
-	reader.eventManager.on('provider:settings:update', updateValue);
+	context.subscribe(updateValue);
+	reader.on('provider:settings:update', updateValue);
 
 	render(
 		container,
@@ -63,7 +63,7 @@ function renderDisplayContext(reader: LibreReader, nodes: LibreReaderNode[]) {
 const ContextNode = (node: LibreReaderNode, reader: LibreReader) => {
 	const updateCheckpoint = (id: number) => {
 		reader.pause();
-		reader.ctx.update((state) => ({
+		reader.context.update((state) => ({
 			...state,
 			checkpoint: id,
 		}));

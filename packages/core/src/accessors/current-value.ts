@@ -15,11 +15,11 @@ export type CurrentValueOptions = {
  * @param options.omitMutations {@link CurrentValueOptions.omitMutations}
  * @return The final trimmed value produced by concatenating the nodes.
  */
-export function currentValue({ ctx, wpc, api }: LibreReader, options?: CurrentValueOptions): string {
+export function currentValue({ context, wpc, api }: LibreReader, options?: CurrentValueOptions): string {
 	let value = '';
 
 	for (let i = 0; i < wpc; i++) {
-		const node = ctx.nodesList.get(ctx.snapshot.checkpoint + i);
+		const node = context.nodesList.get(context.snapshot.checkpoint + i);
 		if (node) {
 			value += `${node.value} `;
 		}

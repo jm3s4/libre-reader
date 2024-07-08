@@ -13,7 +13,7 @@ export const TOGGLE_PLAY: SettingsFieldCustom<string> = {
 		scope: 'keyboard-shortcuts',
 		cmdName: 'Toggle Play',
 		cmd: (reader: LibreReader) => {
-			if (reader.ctx.snapshot.isPlaying) {
+			if (reader.context.snapshot.isPlaying) {
 				reader.pause();
 			} else {
 				reader.play();

@@ -76,7 +76,7 @@ type LibreReaderContextUpdateOptions = {
  * The central global context object that stores the state, nodes, and configuration for a LibreReader instance.
  * It manages the reading progress, and provides access to the reader's providers that can be used to modify the reader's behavior.
  */
-export class LibreReaderContext {
+export class LibreReaderContextManager {
 	#state: LibreReaderContextState = defaultState();
 	#nodesList = new Map<number, LibreReaderNode>();
 	#subscribers = new Set<LibreReaderContextSubscriber>();

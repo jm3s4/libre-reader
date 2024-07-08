@@ -32,7 +32,7 @@ export function handleOnMount({ reader, element, field }: HandleOnMountOptions) 
 	const recordValue = element.querySelector(`#${RENDER_RECORD_VALUE}`);
 
 	if (!(dialog && acceptButton && cancelButton && recordButton && recordValue)) {
-		console.error('Some elements are missing from the settings dialog.', {
+		console.error('Something went wrong with the keyboard-shortcuts plugin.', {
 			dialog,
 			acceptButton,
 			cancelButton,
@@ -92,7 +92,7 @@ export function handleOnMount({ reader, element, field }: HandleOnMountOptions) 
 	});
 
 	acceptButton.addEventListener('click', () => {
-		reader.api.settings?.updateField(field.id, {
+		reader.settings.updateField(field.id, {
 			value: recordValue.textContent,
 		});
 
