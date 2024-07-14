@@ -8,12 +8,14 @@ export const RENDER_RESET_CANCEL_ID = (store: string) => `${store}-reset-cancel`
 export const RENDER_RESET_ACCEPT_ID = (store: string) => `${store}-reset-accept`;
 
 export function handleRender(item: PluginBackupConfigItem) {
+	const itemName = item.label?.toLowerCase() ?? item.store;
+
 	return ` 
         <sl-dialog
             id="${RENDER_RESET_CONFIRM_ID(item.store)}"
-            label="Reset ${item.label.toLowerCase()}"
+            label="Reset ${itemName}"
         >
-            Resetting '${item.label}' will erase your current progress. If you want to save it, please
+            Resetting '${itemName}' will erase your current progress. If you want to save it, please
             click "Export" before proceeding. This action cannot be reversed. Are you sure you want to reset?
 
             <sl-button
