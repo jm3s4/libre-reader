@@ -3,10 +3,6 @@ type Options = {
 };
 
 export function downloadFile(file: File, options?: Options) {
-	if (typeof window === 'undefined') {
-		throw new Error('`download` is only supported in browser environments.');
-	}
-
 	const url = URL.createObjectURL(file);
 	const a = document.createElement('a');
 	a.href = url;

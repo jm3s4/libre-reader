@@ -2,7 +2,7 @@ import {
 	type KeyBinding,
 	type LibreReader,
 	type SettingsEntryCustom,
-	type SettingsEntryStore,
+	type StoreSettingsEntry,
 	definePlugin,
 } from '@libre-reader/core';
 import { handleOnMount } from './handle-onmount.ts';
@@ -10,10 +10,10 @@ import { handleRender } from './handle-render.ts';
 
 const SETTINGS_ENTRY_SCOPE = 'plugin-keybindings-recorder';
 
-export default definePlugin('keybindings-recorder', (reader) => {
-	const updateSettingsEntries = () => generateSettingsEntries(reader, 'update');
+export default definePlugin('keybindings-recorder', async (reader) => {
+	const updateSettingsEntries = async () => await generateSettingsEntries(reader, 'update');
 
-	generateSettingsEntries(reader);
+	await generateSettingsEntries(reader);
 
 	reader.on('settings:sync', updateSettingsEntries);
 	reader.on('provider:keybindings:bind', updateSettingsEntries);
@@ -39,10 +39,10 @@ async function generateSettingsEntries(reader: LibreReader, operation: 'create' 
 	}
 }
 
-async function getStoredEntries(reader: LibreReader): Promise<SettingsEntryStore<string>[]> {
+async function getStoredEntries(reader: LibreReader): Promise<StoreSettingsEntry<string>[]> {
 	const entries = await reader.settings.getEntriesFromStorage();
 	return entries.filter(
-		(entry): entry is SettingsEntryStore<string> => entry.metadata?.scope === SETTINGS_ENTRY_SCOPE,
+		(entry): entry is StoreSettingsEntry<string> => entry.metadata?.scope === SETTINGS_ENTRY_SCOPE,
 	);
 }
 

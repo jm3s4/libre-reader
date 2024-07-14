@@ -16,6 +16,7 @@
 		"@libre-reader/plugin-micropauses": "workspace:*",
 		"@libre-reader/plugin-mouse-gestures": "workspace:*",
 		"@libre-reader/plugin-orp": "workspace:*",
+		"@libre-reader/plugin-backup": "workspace:*",
 		"@libre-reader/themes": "workspace:*"
 	},
 	"devDependencies": {

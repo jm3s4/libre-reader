@@ -1,6 +1,6 @@
 import { DEFAULT_WPM, type LibreReader, type SettingsEntryNumber, WPM_ID } from '@libre-reader/core';
 
-export function increaseWPM(reader: LibreReader) {
+export async function increaseWPM(reader: LibreReader) {
 	const current = reader.settings.getEntry<SettingsEntryNumber>(WPM_ID)?.value ?? DEFAULT_WPM;
-	reader.settings.updateEntry(WPM_ID, { value: current + 25 });
+	await reader.settings.updateEntry(WPM_ID, { value: current + 25 });
 }

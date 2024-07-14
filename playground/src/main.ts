@@ -3,10 +3,17 @@ import '@unocss/reset/tailwind.css';
 import 'virtual:uno.css';
 import './styles.css';
 
-import { createReader } from '@libre-reader/core';
-import { mountReader, withControls, withSettings } from '@libre-reader/dom';
+import {
+	DB_STORE_CONTEXT,
+	DB_STORE_SETTINGS,
+	type StoreContextCheckpoint,
+	type StoreSettingsEntry,
+	createReader,
+} from '@libre-reader/core';
+import { mountReader, withControls, withProgress, withSettings } from '@libre-reader/dom';
 import { Parser } from '@libre-reader/parser-txt';
 
+import pluginBackup, { createBackupItem } from '@libre-reader/plugin-backup';
 import pluginEssentials from '@libre-reader/plugin-essentials';
 import pluginKeybindingsRecorder from '@libre-reader/plugin-keybindings-recorder';
 import pluginOrp from '@libre-reader/plugin-orp';
@@ -42,34 +49,62 @@ const DEFAULT_WELCOME_MESSAGE = `
 
 const parser = new Parser(DEFAULT_WELCOME_MESSAGE);
 
-const reader = createReader({
+createReader({
 	parser,
-	plugins: [pluginEssentials(), pluginKeybindingsRecorder(), pluginOrp()],
-});
-
-mountReader(
-	reader,
-	{
-		attachTo: document.querySelector('#app'),
-	},
-	[
-		withSettings({
-			sortTabsFn: (a, b) => {
-				if (a.normalizedName === 'general') {
-					return -1;
-				}
-				if (b.normalizedName === 'general') {
-					return 1;
-				}
-				return a.normalizedName.localeCompare(b.normalizedName);
-			},
+	plugins: [
+		pluginEssentials(),
+		pluginBackup({
+			items: [
+				createBackupItem<StoreContextCheckpoint>({
+					label: 'Current progress',
+					store: DB_STORE_CONTEXT,
+					importCallback: async (reader, importedCheckpoint) => {
+						reader.context.update(() => ({ checkpoint: importedCheckpoint }));
+					},
+				}),
+				createBackupItem<StoreSettingsEntry>({
+					label: 'Settings',
+					store: DB_STORE_SETTINGS,
+					importCallback: async (reader, importedEntry) => {
+						await reader.settings.updateEntry(importedEntry.id, {
+							value: importedEntry.value,
+							metadata: importedEntry.metadata,
+						});
+					},
+				}),
+			],
 		}),
-		withControls(),
+		pluginKeybindingsRecorder(),
+		pluginOrp(),
 	],
-);
+})
+	.then((reader) => {
+		mountReader(
+			reader,
+			{
+				attachTo: document.querySelector('#app'),
+			},
+			[
+				withSettings({
+					sortTabsFn: (a, b) => {
+						if (a.normalizedName === 'general') {
+							return -1;
+						}
+						if (b.normalizedName === 'general') {
+							return 1;
+						}
+						return a.normalizedName.localeCompare(b.normalizedName);
+					},
+				}),
+				withProgress(),
+				withControls(),
+			],
+		);
 
-reader.plugins.load(
-	pluginZenMode({
-		fullscreenElement: element.querySelector('[data-libre-reader-element="display"]'),
-	}),
-);
+		reader.plugins.load(
+			pluginZenMode({
+				fullscreenElement: element.querySelector('[data-libre-reader-element="display"]'),
+			}),
+		);
+	})
+	.catch(console.error);

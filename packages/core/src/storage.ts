@@ -1,16 +1,16 @@
+import type { LibreReaderContextState } from './context.ts';
+import type { SettingsEntry } from './settings.ts';
+
 export const DB_NAME = 'libreReader';
 export const DB_VERSION = 1;
 
 export const DB_STORE_CONTEXT = 'context';
-export const DB_STORE_CONTEXT_KEY = 'currentContextState';
+export const DB_STORE_CONTEXT_CHECKPOINT_KEY = 'checkpoint';
 
 export const DB_STORE_SETTINGS = 'settings';
-export const DB_STORE_SETTINGS_KEY = 'currentSettingsEntries';
-
-type StoreName = 'context' | 'settings';
 
 type StoreOptions = {
-	store: StoreName;
+	store: string;
 	key: string;
 };
 
@@ -23,6 +23,12 @@ type StorePutOptions<T> = StoreOptions & { value: T };
 type StoreDeleteOptions = StoreOptions;
 
 type StoreClearOptions = Omit<StoreOptions, 'key'>;
+
+export type StoreContextCheckpoint = LibreReaderContextState['checkpoint'];
+
+export type StoreSettingsEntry<ValueType = unknown> = Required<
+	Pick<SettingsEntry, 'id' | 'metadata'> & { value: ValueType }
+>;
 
 /**
  * Manages storage of LibreReader's application state (context and settings) using IndexedDB.
@@ -82,8 +88,8 @@ export class LibreReaderStorageManager {
 	 *
 	 * @returns A promise that resolves with the retrieved value or undefined if not found.
 	 */
-	async put<T>({ store, key, value }: StorePutOptions<T>): Promise<void> {
-		await this.#performOperation<void, T>({
+	put<T>({ store, key, value }: StorePutOptions<T>): Promise<void> {
+		return this.#performOperation<void, T>({
 			store,
 			key,
 			value,
@@ -100,8 +106,8 @@ export class LibreReaderStorageManager {
 	 *
 	 * @returns A promise that resolves when the value is successfully deleted.
 	 */
-	async delete({ store, key }: StoreDeleteOptions): Promise<void> {
-		await this.#performOperation<void, undefined>({
+	delete({ store, key }: StoreDeleteOptions): Promise<void> {
+		return this.#performOperation<void, undefined>({
 			store,
 			key,
 			mode: 'readwrite',
@@ -116,8 +122,8 @@ export class LibreReaderStorageManager {
 	 *
 	 * @returns A promise that resolves when the store is successfully cleared.
 	 */
-	async clear({ store }: StoreClearOptions): Promise<void> {
-		await this.#performOperation<void, undefined>({
+	clear({ store }: StoreClearOptions): Promise<void> {
+		return this.#performOperation<void, undefined>({
 			store,
 			mode: 'readwrite',
 			operation: 'clear',
@@ -204,7 +210,7 @@ export class LibreReaderStorageManager {
 		mode,
 		operation,
 	}: {
-		store: StoreName;
+		store: string;
 		key?: string;
 		value?: ValueType;
 		mode: IDBTransactionMode;

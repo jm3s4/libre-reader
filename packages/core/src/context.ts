@@ -1,4 +1,11 @@
 import type { LibreReaderNode } from './node.ts';
+import type { LibreReader } from './reader.ts';
+import {
+	type ContextStoreCheckpoint,
+	DB_STORE_CONTEXT,
+	DB_STORE_CONTEXT_CHECKPOINT_KEY,
+	type LibreReaderStorageManager,
+} from './storage.ts';
 
 /**
  * Represents the comprehensive state of the LibreReaderContext, encapsulating information
@@ -72,13 +79,16 @@ type LibreReaderContextUpdateOptions = {
 	forceUpdate?: boolean;
 };
 
-export type LibreReaderContextStore = Required<Pick<LibreReaderContextState, 'checkpoint'>>;
+export type LibreReaderContextStoreCheckpoint = Required<Pick<LibreReaderContextState, 'checkpoint'>>;
 
 /**
  * The central global context object that stores the state, nodes, and configuration for a LibreReader instance.
  * It manages the reading progress, and provides access to the reader's providers that can be used to modify the reader's behavior.
  */
 export class LibreReaderContextManager {
+	#reader: LibreReader;
+	#readerStorage: LibreReaderStorageManager;
+
 	#state: LibreReaderContextState = defaultState();
 	#nodesList = new Map<number, LibreReaderNode>();
 	#subscribers = new Set<LibreReaderContextSubscriber>();
@@ -97,6 +107,13 @@ export class LibreReaderContextManager {
 		return this.#nodesList;
 	}
 
+	constructor(reader: LibreReader, readerStorage: LibreReaderStorageManager) {
+		this.#reader = reader;
+		this.#readerStorage = readerStorage;
+
+		this.loadCheckpointFromStorage();
+	}
+
 	/**
 	 * Subscribes to the context state changes.
 	 * @param subscriber A function that will be called whenever the context state changes.
@@ -110,12 +127,30 @@ export class LibreReaderContextManager {
 		};
 	}
 
+	async loadCheckpointFromStorage() {
+		const contextStoreCheckpoint = await this.#readerStorage.get<ContextStoreCheckpoint>({
+			store: DB_STORE_CONTEXT,
+			key: DB_STORE_CONTEXT_CHECKPOINT_KEY,
+		});
+
+		this.update(() => ({
+			checkpoint: contextStoreCheckpoint ?? this.#state.checkpoint,
+		}));
+	}
+
 	/**
 	 * Sets a new context state to the provided value and notifies subscribers.
 	 * @param state The new context state.
 	 */
-	set(state: LibreReaderContextState) {
+	async set(state: LibreReaderContextState) {
 		this.#state = state;
+
+		await this.#readerStorage.put<ContextStoreCheckpoint>({
+			store: DB_STORE_CONTEXT,
+			key: DB_STORE_CONTEXT_CHECKPOINT_KEY,
+			value: state.checkpoint,
+		});
+
 		this.#notifySubscribers();
 	}
 
@@ -124,7 +159,7 @@ export class LibreReaderContextManager {
 	 * @param updater A function that receives the current state and returns the new state.
 	 * @param options.forceUpdate {@link LibreReaderContextUpdateOptions.forceUpdate}
 	 */
-	update(
+	async update(
 		updater: (state: LibreReaderContextState) => Partial<LibreReaderContextState>,
 		options?: LibreReaderContextUpdateOptions,
 	) {
@@ -142,13 +177,27 @@ export class LibreReaderContextManager {
 		const isStateChanged = JSON.stringify(this.#state) !== JSON.stringify(newState);
 		if (options?.forceUpdate || isStateChanged) {
 			this.#state = newState;
+
+			await this.#readerStorage.put<ContextStoreCheckpoint>({
+				store: DB_STORE_CONTEXT,
+				key: DB_STORE_CONTEXT_CHECKPOINT_KEY,
+				value: newState.checkpoint,
+			});
+
 			this.#notifySubscribers();
 		}
 	}
 
 	/** Resets the context to its initial state. */
-	reset() {
+	async reset() {
 		this.#state = defaultState();
+
+		await this.#readerStorage.put<ContextStoreCheckpoint>({
+			store: DB_STORE_CONTEXT,
+			key: DB_STORE_CONTEXT_CHECKPOINT_KEY,
+			value: this.#state.checkpoint,
+		});
+
 		this.#notifySubscribers();
 	}
 

@@ -9,6 +9,7 @@ export * from './providers/display-mutations.ts';
 export * from './providers/keybindings.ts';
 export * from './providers/timer-mutations.ts';
 export * from './settings.ts';
+export * from './storage.ts';
 
 export * from './accessors/chunks.ts';
 export * from './accessors/current-node.ts';
@@ -20,13 +21,3 @@ export * from './accessors/reading-time.ts';
 export * from './accessors/remaining-nodes.ts';
 
 export * from './reader.ts';
-
-export {
-	DB_NAME,
-	DB_STORE_CONTEXT,
-	DB_STORE_CONTEXT_KEY,
-	DB_STORE_SETTINGS,
-	DB_STORE_SETTINGS_KEY,
-	DB_VERSION,
-	type StoredSettingsEntry,
-} from './storage.ts';

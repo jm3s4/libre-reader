@@ -26,8 +26,9 @@ const DEFAULT_SETTINGS_ENTRIES: SettingsEntry[] = [
 	},
 ];
 
-export function setupSettings(reader: LibreReader) {
+export async function setupSettings(reader: LibreReader) {
 	for (const entry of DEFAULT_SETTINGS_ENTRIES) {
-		reader.settings.addEntry(entry);
+		const storedEntry = await reader.settings.getEntryFromStorage(entry.id);
+		await reader.settings.addEntry({ ...entry, value: storedEntry?.value ?? entry.value } as SettingsEntry);
 	}
 }

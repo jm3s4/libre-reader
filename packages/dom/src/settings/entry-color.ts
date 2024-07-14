@@ -4,9 +4,9 @@ import { type Hole, html } from 'uhtml/preactive';
 import { EntryLabel } from './entry-label.ts';
 
 export function EntryColor(entry: SettingsEntryColor, reader: LibreReader): Hole {
-	const handler = (event: CustomEvent) => {
+	const handler = async (event: CustomEvent) => {
 		const value = (event.target as HTMLInputElement).value;
-		reader.settings.updateEntry(entry.id, { value });
+		await reader.settings.updateEntry(entry.id, { value });
 	};
 
 	return html`

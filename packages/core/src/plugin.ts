@@ -7,7 +7,7 @@ import type { LibreReader } from './reader.ts';
  * @param config - Optional configuration object specific to the plugin.
  */
 // biome-ignore lint/suspicious/noExplicitAny: <explanation>
-export type LibreReaderPluginSetupFn<T = any> = (reader: LibreReader, config?: T) => void;
+export type LibreReaderPluginSetupFn<T = any> = (reader: LibreReader, config?: T) => void | Promise<void>;
 
 /**
  * Represents a LibreReader plugin that extends the core functionality of LibreReader.
@@ -64,7 +64,7 @@ export class LibreReaderPluginManager {
 	 * @param plugin The plugin to load.
 	 * @throws Error if attempting to load in a non-browser environment or if a plugin with the same name is already loaded.
 	 */
-	load(plugin: LibreReaderPlugin) {
+	async load(plugin: LibreReaderPlugin) {
 		if (typeof window === 'undefined') {
 			throw new Error(
 				'LibreReader plugins can only be loaded in browser environments. Make sure your components are mounted before registering any plugins.',
@@ -75,7 +75,7 @@ export class LibreReaderPluginManager {
 			throw new Error(`Plugin ${plugin.name} is already loaded.`);
 		}
 
-		plugin.setup(this.#reader);
+		await plugin.setup(this.#reader);
 
 		this.#plugins.set(plugin.name, plugin);
 	}

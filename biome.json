@@ -1,12 +1,7 @@
 {
 	"$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
 	"files": {
-		"ignore": [
-			"docs/.vitepress/cache/",
-			"docs/.vitepress/dist/",
-			"packages/ui/src/components",
-			"browser-extension/src/lib/components/ui"
-		]
+		"ignore": ["docs/.vitepress/cache/", "docs/.vitepress/dist/"]
 	},
 	"vcs": {
 		"enabled": true,
@@ -15,14 +10,15 @@
 	},
 	"linter": {
 		"rules": {
-			"all": true,
 			"style": {
+				"all": true,
 				"useFilenamingConvention": "off",
 				"noDefaultExport": "off",
 				"useNamingConvention": "off",
 				"noNamespaceImport": "off"
 			},
 			"performance": {
+				"all": true,
 				"noBarrelFile": "off",
 				"noReExportAll": "off"
 			},
@@ -34,9 +30,11 @@
 				"useExplicitLengthCheck": "off"
 			},
 			"correctness": {
+				"all": true,
 				"noNodejsModules": "off"
 			},
 			"suspicious": {
+				"all": true,
 				"noConfusingVoidType": "off"
 			}
 		}

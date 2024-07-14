@@ -94,15 +94,15 @@ describe('SettingsProvider', () => {
 		};
 	});
 
-	it('should add a setting of each type', () => {
-		reader.settings.addEntry(entryText);
-		reader.settings.addEntry(entryNumber);
-		reader.settings.addEntry(entryRange);
-		reader.settings.addEntry(entrySelect);
-		reader.settings.addEntry(entryRadioGroup);
-		reader.settings.addEntry(entryCheckbox);
-		reader.settings.addEntry(entrySwitch);
-		reader.settings.addEntry(entryColor);
+	it('should add a setting of each type', async () => {
+		await reader.settings.addEntry(entryText, { persist: false });
+		await reader.settings.addEntry(entryNumber, { persist: false });
+		await reader.settings.addEntry(entryRange, { persist: false });
+		await reader.settings.addEntry(entrySelect, { persist: false });
+		await reader.settings.addEntry(entryRadioGroup, { persist: false });
+		await reader.settings.addEntry(entryCheckbox, { persist: false });
+		await reader.settings.addEntry(entrySwitch, { persist: false });
+		await reader.settings.addEntry(entryColor, { persist: false });
 
 		expect(reader.settings.getEntry(entryTextId)).toEqual(entryText);
 		expect(reader.settings.getEntry(entryNumberId)).toEqual(entryNumber);

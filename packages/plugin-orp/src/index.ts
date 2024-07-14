@@ -28,12 +28,12 @@ export type HighlightOptions = {
 	focalRulerPadding: number;
 };
 
-export default definePlugin('orp', (reader) => {
-	setupSettings(reader);
+export default definePlugin('orp', async (reader) => {
+	await setupSettings(reader);
 	setupCallbacks(reader);
 });
 
-function setupSettings(reader: LibreReader) {
+async function setupSettings(reader: LibreReader) {
 	const settingsEntries: SettingsEntry[] = [
 		{
 			tab: 'ORP',
@@ -107,7 +107,8 @@ function setupSettings(reader: LibreReader) {
 	];
 
 	for (const entry of settingsEntries) {
-		reader.settings.addEntry(entry);
+		const storedEntry = await reader.settings.getEntryFromStorage(entry.id);
+		await reader.settings.addEntry({ ...entry, value: storedEntry?.value ?? entry.value } as SettingsEntry);
 	}
 }
 

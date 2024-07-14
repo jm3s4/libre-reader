@@ -124,7 +124,7 @@ export class LibreReader extends LibreReaderEvents {
 
 		this.#storage = new LibreReaderStorageManager();
 		this.#settings = new LibreReaderSettingsManager(this, this.#storage);
-		this.#context = new LibreReaderContextManager();
+		this.#context = new LibreReaderContextManager(this, this.#storage);
 		this.#plugins = new LibreReaderPluginManager(this);
 
 		this.play = definePlayFunction(this).bind(this);
@@ -133,18 +133,16 @@ export class LibreReader extends LibreReaderEvents {
 		this.goToEnd = defineGoToEndFunction(this).bind(this);
 		this.goForward = defineGoForwardFunction(this).bind(this);
 		this.goBackward = defineGoBackwardFunction(this).bind(this);
-
-		this.#init();
 	}
 
-	#init() {
+	async init() {
 		if ('parser' in this.#options) {
 			this.#loadNodesLazily(this.#options.parser);
 		} else {
 			this.#loadNodesEagerly(this.#options.nodes);
 		}
 
-		this.#loadPlugins(this.#options.plugins ?? []);
+		await this.#loadPlugins(this.#options.plugins ?? []);
 	}
 
 	/**
@@ -238,13 +236,15 @@ export class LibreReader extends LibreReaderEvents {
 	 * Loads an array of plugins with the LibreReaderPluginManager.
 	 * @param plugins Array of LibreReaderPlugin instances to load.
 	 */
-	#loadPlugins(plugins: LibreReaderPlugin[]) {
+	async #loadPlugins(plugins: LibreReaderPlugin[]) {
 		for (const plugin of plugins) {
-			this.#plugins.load(plugin);
+			await this.#plugins.load(plugin);
 		}
 	}
 }
 
-export function createReader(options: LibreReaderOptions) {
-	return new LibreReader(options);
+export async function createReader(options: LibreReaderOptions) {
+	const reader = new LibreReader(options);
+	await reader.init();
+	return reader;
 }
