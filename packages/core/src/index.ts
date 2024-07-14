@@ -6,7 +6,7 @@ export { tokenize } from './tokenizer.ts';
 
 export * from './providers/controls.ts';
 export * from './providers/display-mutations.ts';
-export * from './providers/keyboard-shortcuts.ts';
+export * from './providers/keybindings.ts';
 export * from './providers/timer-mutations.ts';
 export * from './settings.ts';
 
@@ -28,5 +28,5 @@ export {
 	DB_STORE_SETTINGS,
 	DB_STORE_SETTINGS_KEY,
 	DB_VERSION,
-	type StoredSettingsField,
+	type StoredSettingsEntry,
 } from './storage.ts';

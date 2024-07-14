@@ -15,7 +15,7 @@ export type ControlButton = ControlCommon & {
 	hint?: string;
 	text?: string;
 	icon?: string;
-	onClick: (event: Event, reader: LibreReader) => void;
+	onClick: (reader: LibreReader, event: Event) => void;
 };
 
 export type Control = ControlButton;

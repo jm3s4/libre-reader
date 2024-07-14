@@ -1,71 +1,70 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-
 import { type LibreReader, createReader } from '../src/reader.ts';
 import type {
-	SettingsFieldCheckbox,
-	SettingsFieldColor,
-	SettingsFieldNumber,
-	SettingsFieldRadioGroup,
-	SettingsFieldRange,
-	SettingsFieldSelect,
-	SettingsFieldSwitch,
-	SettingsFieldText,
+	SettingsEntryCheckbox,
+	SettingsEntryColor,
+	SettingsEntryNumber,
+	SettingsEntryRadioGroup,
+	SettingsEntryRange,
+	SettingsEntrySelect,
+	SettingsEntrySwitch,
+	SettingsEntryText,
 } from '../src/settings.ts';
 
-const testSettingsFieldTextId = 'test-setting-text-id';
-const testSettingsFieldNumberId = 'test-setting-number-id';
-const testSettingSliderId = 'test-setting-slider-id';
-const testSettingsFieldSelectId = 'test-setting-select-id';
-const testSettingsFieldRadioGroupId = 'test-setting-radio-group-id';
-const testSettingsFieldCheckboxId = 'test-setting-checkbox-id';
-const testSettingsFieldSwitchId = 'test-setting-switch-id';
-const testSettingsFieldColorId = 'test-setting-color-id';
+const entryTextId = 'test-setting-text-id';
+const entryNumberId = 'test-setting-number-id';
+const entrySliderId = 'test-setting-slider-id';
+const entrySelectId = 'test-setting-select-id';
+const entryRadioGroupId = 'test-setting-radio-group-id';
+const entryCheckboxId = 'test-setting-checkbox-id';
+const entrySwitchId = 'test-setting-switch-id';
+const entryColorId = 'test-setting-color-id';
 
 describe('SettingsProvider', () => {
 	let reader: LibreReader;
-	let SettingsFieldText: SettingsFieldText;
-	let SettingsFieldNumber: SettingsFieldNumber;
-	let SettingsFieldRange: SettingsFieldRange;
-	let SettingsFieldSelect: SettingsFieldSelect;
-	let SettingsFieldRadioGroup: SettingsFieldRadioGroup;
-	let SettingsFieldCheckbox: SettingsFieldCheckbox;
-	let SettingsFieldSwitch: SettingsFieldSwitch;
-	let SettingsFieldColor: SettingsFieldColor;
+	let entryText: SettingsEntryText;
+	let entryNumber: SettingsEntryNumber;
+	let entryRange: SettingsEntryRange;
+	let entrySelect: SettingsEntrySelect;
+	let entryRadioGroup: SettingsEntryRadioGroup;
+	let entryCheckbox: SettingsEntryCheckbox;
+	let entrySwitch: SettingsEntrySwitch;
+	let entryColor: SettingsEntryColor;
 
 	beforeEach(() => {
 		reader = createReader({ nodes: [] });
 
-		SettingsFieldText = {
-			id: testSettingsFieldTextId,
-			type: 'input-text',
+		entryText = {
+			id: entryTextId,
+			type: 'text',
 			label: 'Setting Text',
 			value: '',
 		};
 
-		SettingsFieldNumber = {
-			id: testSettingsFieldNumberId,
-			type: 'input-number',
+		entryNumber = {
+			id: entryNumberId,
+			type: 'number',
 			label: 'Setting Number',
 			value: 0,
 		};
 
-		SettingsFieldRange = {
-			id: testSettingSliderId,
+		entryRange = {
+			id: entrySliderId,
 			type: 'range',
 			label: 'Setting Slider',
 			value: 0,
 		};
 
-		SettingsFieldSelect = {
-			id: testSettingsFieldSelectId,
+		entrySelect = {
+			id: entrySelectId,
 			type: 'select',
 			label: 'Setting Select',
 			value: '',
 			options: ['Option 1', 'Option 2', 'Option 3'],
 		};
 
-		SettingsFieldRadioGroup = {
-			id: testSettingsFieldRadioGroupId,
+		entryRadioGroup = {
+			id: entryRadioGroupId,
 			type: 'radio-group',
 			variant: 'radio',
 			label: 'Setting Radio Group',
@@ -73,22 +72,22 @@ describe('SettingsProvider', () => {
 			options: ['Option 1', 'Option 2', 'Option 3'],
 		};
 
-		SettingsFieldCheckbox = {
-			id: testSettingsFieldCheckboxId,
+		entryCheckbox = {
+			id: entryCheckboxId,
 			type: 'checkbox',
 			label: 'Setting Checkbox',
 			value: false,
 		};
 
-		SettingsFieldSwitch = {
-			id: testSettingsFieldSwitchId,
+		entrySwitch = {
+			id: entrySwitchId,
 			type: 'switch',
 			label: 'Setting Switch',
 			value: false,
 		};
 
-		SettingsFieldColor = {
-			id: testSettingsFieldColorId,
+		entryColor = {
+			id: entryColorId,
 			type: 'color',
 			label: 'Setting Color',
 			value: '',
@@ -96,163 +95,141 @@ describe('SettingsProvider', () => {
 	});
 
 	it('should add a setting of each type', () => {
-		reader.settings.addField(SettingsFieldText);
-		reader.settings.addField(SettingsFieldNumber);
-		reader.settings.addField(SettingsFieldRange);
-		reader.settings.addField(SettingsFieldSelect);
-		reader.settings.addField(SettingsFieldRadioGroup);
-		reader.settings.addField(SettingsFieldCheckbox);
-		reader.settings.addField(SettingsFieldSwitch);
-		reader.settings.addField(SettingsFieldColor);
+		reader.settings.addEntry(entryText);
+		reader.settings.addEntry(entryNumber);
+		reader.settings.addEntry(entryRange);
+		reader.settings.addEntry(entrySelect);
+		reader.settings.addEntry(entryRadioGroup);
+		reader.settings.addEntry(entryCheckbox);
+		reader.settings.addEntry(entrySwitch);
+		reader.settings.addEntry(entryColor);
 
-		expect(reader.settings.getField(testSettingsFieldTextId)).toEqual(SettingsFieldText);
-		expect(reader.settings.getField(testSettingsFieldNumberId)).toEqual(SettingsFieldNumber);
-		expect(reader.settings.getField(testSettingSliderId)).toEqual(SettingsFieldRange);
-		expect(reader.settings.getField(testSettingsFieldSelectId)).toEqual(SettingsFieldSelect);
-		expect(reader.settings.getField(testSettingsFieldRadioGroupId)).toEqual(SettingsFieldRadioGroup);
-		expect(reader.settings.getField(testSettingsFieldCheckboxId)).toEqual(SettingsFieldCheckbox);
-		expect(reader.settings.getField(testSettingsFieldSwitchId)).toEqual(SettingsFieldSwitch);
-		expect(reader.settings.getField(testSettingsFieldColorId)).toEqual(SettingsFieldColor);
+		expect(reader.settings.getEntry(entryTextId)).toEqual(entryText);
+		expect(reader.settings.getEntry(entryNumberId)).toEqual(entryNumber);
+		expect(reader.settings.getEntry(entrySliderId)).toEqual(entryRange);
+		expect(reader.settings.getEntry(entrySelectId)).toEqual(entrySelect);
+		expect(reader.settings.getEntry(entryRadioGroupId)).toEqual(entryRadioGroup);
+		expect(reader.settings.getEntry(entryCheckboxId)).toEqual(entryCheckbox);
+		expect(reader.settings.getEntry(entrySwitchId)).toEqual(entrySwitch);
+		expect(reader.settings.getEntry(entryColorId)).toEqual(entryColor);
 	});
 
 	it('should not add a setting with the same id as another setting', () => {
-		reader.settings.addField(SettingsFieldText);
+		reader.settings.addEntry(entryText);
 
-		expect(() => reader.settings.addField(SettingsFieldText)).toThrowError(/already exists/g);
+		expect(() => reader.settings.addEntry(entryText)).toThrowError(/already exists/g);
 	});
 
 	it('should add a setting before another setting', () => {
-		reader.settings.addField(SettingsFieldText);
-		reader.settings.addField(SettingsFieldNumber).before(testSettingsFieldTextId);
+		reader.settings.addEntry(entryText);
+		reader.settings.addEntry(entryNumber).before(entryTextId);
 
-		const SettingsFieldTextIndex = reader.settings
-			.getFields()
-			.findIndex((ctrl) => ctrl.id === testSettingsFieldTextId);
-		const SettingsFieldNumberIndex = reader.settings
-			.getFields()
-			.findIndex((ctrl) => ctrl.id === testSettingsFieldNumberId);
+		const entryTextIndex = reader.settings.getEntries().findIndex((ctrl) => ctrl.id === entryTextId);
+		const entryNumberIndex = reader.settings.getEntries().findIndex((ctrl) => ctrl.id === entryNumberId);
 
-		expect(SettingsFieldNumberIndex).toBeLessThan(SettingsFieldTextIndex);
+		expect(entryNumberIndex).toBeLessThan(entryTextIndex);
 	});
 
 	it('should not add a setting with the same id as another setting when adding before', () => {
-		reader.settings.addField(SettingsFieldCheckbox);
+		reader.settings.addEntry(entryCheckbox);
 
-		expect(() => reader.settings.addField(SettingsFieldCheckbox).before(testSettingsFieldCheckboxId)).toThrowError(
-			/already exists/gi,
-		);
+		expect(() => reader.settings.addEntry(entryCheckbox).before(entryCheckboxId)).toThrowError(/already exists/gi);
 	});
 
 	it('should add a setting after another setting', () => {
-		reader.settings.addField(SettingsFieldText);
-		reader.settings.addField(SettingsFieldNumber).after(testSettingsFieldTextId);
+		reader.settings.addEntry(entryText);
+		reader.settings.addEntry(entryNumber).after(entryTextId);
 
-		const SettingsFieldTextIndex = reader.settings
-			.getFields()
-			.findIndex((ctrl) => ctrl.id === testSettingsFieldTextId);
-		const SettingsFieldNumberIndex = reader.settings
-			.getFields()
-			.findIndex((ctrl) => ctrl.id === testSettingsFieldNumberId);
+		const entryTextIndex = reader.settings.getEntries().findIndex((ctrl) => ctrl.id === entryTextId);
+		const entryNumberIndex = reader.settings.getEntries().findIndex((ctrl) => ctrl.id === entryNumberId);
 
-		expect(SettingsFieldNumberIndex).toBeGreaterThan(SettingsFieldTextIndex);
+		expect(entryNumberIndex).toBeGreaterThan(entryTextIndex);
 	});
 
 	it('should not add a setting with the same id as another setting when adding after', () => {
-		reader.settings.addField(SettingsFieldCheckbox);
+		reader.settings.addEntry(entryCheckbox);
 
-		expect(() => reader.settings.addField(SettingsFieldCheckbox).after(testSettingsFieldCheckboxId)).toThrowError(
-			/already exists/gi,
-		);
+		expect(() => reader.settings.addEntry(entryCheckbox).after(entryCheckboxId)).toThrowError(/already exists/gi);
 	});
 
 	it('should update a setting', () => {
-		reader.settings.addField(SettingsFieldText);
-		reader.settings.updateField(testSettingsFieldTextId, { label: 'Updated Setting Text' });
-		expect(reader.settings.getField(testSettingsFieldTextId)?.label).toBe('Updated Setting Text');
+		reader.settings.addEntry(entryText);
+		reader.settings.updateEntry(entryTextId, { label: 'Updated Setting Text' });
+		expect(reader.settings.getEntry(entryTextId)?.label).toBe('Updated Setting Text');
 	});
 
 	it('should remove a setting', () => {
-		reader.settings.addField(SettingsFieldColor);
-		expect(reader.settings.getField(testSettingsFieldColorId)).toBeDefined();
+		reader.settings.addEntry(entryColor);
+		expect(reader.settings.getEntry(entryColorId)).toBeDefined();
 
-		reader.settings.removeField(testSettingsFieldColorId);
-		expect(reader.settings.getField(testSettingsFieldColorId)).toBeUndefined();
+		reader.settings.remove(entryColorId);
+		expect(reader.settings.getEntry(entryColorId)).toBeUndefined();
 	});
 
 	it('should maintain the order of settings when a setting is removed', () => {
-		reader.settings.addField(SettingsFieldText);
-		reader.settings.addField(SettingsFieldNumber).after(testSettingsFieldTextId);
-		reader.settings.addField(SettingsFieldSelect).after(testSettingsFieldNumberId);
-		reader.settings.removeField(testSettingsFieldNumberId);
+		reader.settings.addEntry(entryText);
+		reader.settings.addEntry(entryNumber).after(entryTextId);
+		reader.settings.addEntry(entrySelect).after(entryNumberId);
+		reader.settings.remove(entryNumberId);
 
-		const settings = Array.from(reader.settings.getFields().values());
-		const SettingsFieldTextIndex = settings.findIndex((ctrl) => ctrl.id === testSettingsFieldTextId);
-		const SettingsFieldSelectIndex = settings.findIndex((ctrl) => ctrl.id === testSettingsFieldSelectId);
+		const settings = Array.from(reader.settings.getEntries().values());
+		const entryTextIndex = settings.findIndex((ctrl) => ctrl.id === entryTextId);
+		const entrySelectIndex = settings.findIndex((ctrl) => ctrl.id === entrySelectId);
 
-		expect(SettingsFieldSelectIndex).toBeGreaterThan(SettingsFieldTextIndex);
+		expect(entrySelectIndex).toBeGreaterThan(entryTextIndex);
 	});
 
 	it('should move a setting before another setting', () => {
-		reader.settings.addField(SettingsFieldText);
-		reader.settings.addField(SettingsFieldNumber);
-		reader.settings.moveField(testSettingsFieldNumberId).before(testSettingsFieldTextId);
+		reader.settings.addEntry(entryText);
+		reader.settings.addEntry(entryNumber);
+		reader.settings.moveEntry(entryNumberId).before(entryTextId);
 
-		const SettingsFieldTextIndex = reader.settings
-			.getFields()
-			.findIndex((ctrl) => ctrl.id === testSettingsFieldTextId);
-		const SettingsFieldNumberIndex = reader.settings
-			.getFields()
-			.findIndex((ctrl) => ctrl.id === testSettingsFieldNumberId);
+		const entryTextIndex = reader.settings.getEntries().findIndex((ctrl) => ctrl.id === entryTextId);
+		const entryNumberIndex = reader.settings.getEntries().findIndex((ctrl) => ctrl.id === entryNumberId);
 
-		expect(SettingsFieldNumberIndex).toBeLessThan(SettingsFieldTextIndex);
+		expect(entryNumberIndex).toBeLessThan(entryTextIndex);
 	});
 
 	it('should move a setting after another setting', () => {
-		reader.settings.addField(SettingsFieldText);
-		reader.settings.addField(SettingsFieldNumber);
-		reader.settings.moveField(testSettingsFieldTextId).after(testSettingsFieldNumberId);
+		reader.settings.addEntry(entryText);
+		reader.settings.addEntry(entryNumber);
+		reader.settings.moveEntry(entryTextId).after(entryNumberId);
 
-		const SettingsFieldTextIndex = reader.settings
-			.getFields()
-			.findIndex((ctrl) => ctrl.id === testSettingsFieldTextId);
-		const SettingsFieldNumberIndex = reader.settings
-			.getFields()
-			.findIndex((ctrl) => ctrl.id === testSettingsFieldNumberId);
+		const entryTextIndex = reader.settings.getEntries().findIndex((ctrl) => ctrl.id === entryTextId);
+		const entryNumberIndex = reader.settings.getEntries().findIndex((ctrl) => ctrl.id === entryNumberId);
 
-		expect(SettingsFieldTextIndex).toBeGreaterThan(SettingsFieldNumberIndex);
+		expect(entryTextIndex).toBeGreaterThan(entryNumberIndex);
 	});
 
 	it('should throw an error if the setting to be moved does not exist', () => {
-		expect(() => reader.settings.moveField('nonexistentsetting').before(testSettingsFieldTextId)).toThrowError(
-			/cannot find/gi,
-		);
+		expect(() => reader.settings.moveEntry('nonexistentsetting').before(entryTextId)).toThrowError(/cannot find/gi);
 	});
 
 	it('should return all settings when the getter settings is called', () => {
-		reader.settings.addField(SettingsFieldText);
-		reader.settings.addField(SettingsFieldNumber);
-		reader.settings.addField(SettingsFieldSelect);
+		reader.settings.addEntry(entryText);
+		reader.settings.addEntry(entryNumber);
+		reader.settings.addEntry(entrySelect);
 
-		const settings = reader.settings.getFields();
+		const settings = reader.settings.getEntries();
 
 		expect(settings).toHaveLength(3);
-		expect(settings).toContain(SettingsFieldText);
-		expect(settings).toContain(SettingsFieldNumber);
-		expect(settings).toContain(SettingsFieldSelect);
+		expect(settings).toContain(entryText);
+		expect(settings).toContain(entryNumber);
+		expect(settings).toContain(entrySelect);
 	});
 
 	it('should clear all settings', () => {
-		reader.settings.addField(SettingsFieldText);
-		reader.settings.addField(SettingsFieldNumber);
-		reader.settings.addField(SettingsFieldRange);
-		reader.settings.addField(SettingsFieldSelect);
-		reader.settings.addField(SettingsFieldRadioGroup);
-		reader.settings.addField(SettingsFieldCheckbox);
-		reader.settings.addField(SettingsFieldSwitch);
-		reader.settings.addField(SettingsFieldColor);
-		expect(reader.settings.getFields()).toHaveLength(8);
+		reader.settings.addEntry(entryText);
+		reader.settings.addEntry(entryNumber);
+		reader.settings.addEntry(entryRange);
+		reader.settings.addEntry(entrySelect);
+		reader.settings.addEntry(entryRadioGroup);
+		reader.settings.addEntry(entryCheckbox);
+		reader.settings.addEntry(entrySwitch);
+		reader.settings.addEntry(entryColor);
+		expect(reader.settings.getEntries()).toHaveLength(8);
 
-		reader.settings.clearFields();
-		expect(reader.settings.getFields()).toHaveLength(0);
+		reader.settings.clearEntries();
+		expect(reader.settings.getEntries()).toHaveLength(0);
 	});
 });

@@ -3,7 +3,16 @@ import type SlDialog from '@shoelace-style/shoelace/dist/components/dialog/dialo
 import type SlDrawer from '@shoelace-style/shoelace/dist/components/drawer/drawer.component.js';
 import { html, render } from 'uhtml/preactive';
 
-export function mountToolbar(reader: LibreReader, container: HTMLElement) {
+export function withToolbar() {
+	return (reader: LibreReader, container: Element): void => {
+		const toolbarContainer = document.createElement('div');
+		toolbarContainer.setAttribute('data-libre-reader-element', 'toolbar');
+		container.append(toolbarContainer);
+		mountToolbar(reader, toolbarContainer);
+	};
+}
+
+export function mountToolbar(reader: LibreReader, container: Element): void {
 	const handleSearch = () => {
 		reader.pause();
 		reader.context.update(() => ({ isFocused: false }));

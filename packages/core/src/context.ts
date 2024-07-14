@@ -27,7 +27,7 @@ export type LibreReaderContextState = {
 	/**
 	 * Specifies whether the reader is currently the primary focus of the user's interaction.
 	 *
-	 * This is typically used to determine if keyboard shortcuts should be active
+	 * This is typically used to determine if keyboard bindings should be active
 	 * or if other UI elements (e.g., settings menus) are taking precedence.
 	 *
 	 * @remarks
@@ -71,6 +71,8 @@ type LibreReaderContextUpdateOptions = {
 	 */
 	forceUpdate?: boolean;
 };
+
+export type LibreReaderContextStore = Required<Pick<LibreReaderContextState, 'checkpoint'>>;
 
 /**
  * The central global context object that stores the state, nodes, and configuration for a LibreReader instance.

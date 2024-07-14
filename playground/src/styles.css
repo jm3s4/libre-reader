@@ -113,7 +113,7 @@ body {
 	@apply px-4 py-8 rounded-xl mt-4;
 }
 
-[data-libre-reader-element='setting-help-text'] {
+[data-libre-reader-element='settings-entry-help-text'] {
 	@apply text-sm;
 	color: var(--libre-reader-text-4);
 
@@ -122,9 +122,9 @@ body {
 	}
 }
 
-[data-libre-reader-element='field-checkbox'],
-[data-libre-reader-element='field-switch'],
-[data-libre-reader-element='field-color'] {
+[data-libre-reader-element='settings-entry-checkbox'],
+[data-libre-reader-element='settings-entry-switch'],
+[data-libre-reader-element='settings-entry-color'] {
 	@apply grid grid-cols-6 gap-4 items-center;
 
 	label {

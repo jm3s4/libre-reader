@@ -9,7 +9,16 @@ import {
 } from '@libre-reader/core';
 import { html, render, signal } from 'uhtml/preactive';
 
-export function mountProgress(reader: LibreReader, container: HTMLElement) {
+export function withProgress() {
+	return (reader: LibreReader, container: Element): (() => void) => {
+		const progressContainer = document.createElement('div');
+		progressContainer.setAttribute('data-libre-reader-element', 'progress');
+		container.append(progressContainer);
+		return mountProgress(reader, progressContainer);
+	};
+}
+
+function mountProgress(reader: LibreReader, container: HTMLElement): () => void {
 	const { context } = reader;
 
 	const totalNodes = signal(reader.context.nodesList.size - 1);

@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DEFAULT_WPC, type LibreReader, type LibreReaderNode, WPC_ID, createReader } from '../../src/index.ts';
-import type { SettingsField } from '../../src/settings.ts';
+import type { SettingsEntry } from '../../src/settings.ts';
 
 describe('goForward', () => {
 	let nodes: LibreReaderNode[];
-	let wpcSetting: SettingsField;
+	let wpcSetting: SettingsEntry;
 	let reader: LibreReader;
 
 	beforeEach(() => {
@@ -21,7 +21,7 @@ describe('goForward', () => {
 		];
 		wpcSetting = {
 			id: WPC_ID,
-			type: 'input-number',
+			type: 'number',
 			label: 'WPC',
 			htmlLabelHint: 'Test WPC',
 			value: DEFAULT_WPC,
@@ -47,35 +47,35 @@ describe('goForward', () => {
 	});
 
 	it('should handle different wordsPerCycle (WPC) values', () => {
-		reader.settings.addField(wpcSetting);
+		reader.settings.addEntry(wpcSetting);
 
 		// Test with WPC = 3
-		reader.settings.updateField(WPC_ID, { value: 3 });
+		reader.settings.updateEntry(WPC_ID, { value: 3 });
 		reader.goForward();
 		expect(reader.context.snapshot.checkpoint).toBe(3);
 		reader.context.update(() => ({ checkpoint: 0 }));
 
 		// Test with WPC = 4
-		reader.settings.updateField(WPC_ID, { value: 4 });
+		reader.settings.updateEntry(WPC_ID, { value: 4 });
 		reader.goForward();
 		expect(reader.context.snapshot.checkpoint).toBe(4);
 		reader.context.update(() => ({ checkpoint: 0 }));
 
 		// Test with WPC = 5
-		reader.settings.updateField(WPC_ID, { value: 5 });
+		reader.settings.updateEntry(WPC_ID, { value: 5 });
 		reader.goForward();
 		expect(reader.context.snapshot.checkpoint).toBe(5);
 		reader.context.update(() => ({ checkpoint: 0 }));
 
 		// Test with WPC = 8
-		reader.settings.updateField(WPC_ID, { value: 8 });
+		reader.settings.updateEntry(WPC_ID, { value: 8 });
 		reader.goForward();
 		expect(reader.context.snapshot.checkpoint).toBe(8);
 		reader.context.update(() => ({ checkpoint: 0 }));
 	});
 
 	it('should handle edge case with WPC larger than remaining nodes', () => {
-		reader.settings.addField(wpcSetting);
+		reader.settings.addEntry(wpcSetting);
 
 		// Move to node 6
 		for (let i = 0; i < 6; i++) {
@@ -84,7 +84,7 @@ describe('goForward', () => {
 		expect(reader.context.snapshot.checkpoint).toBe(6);
 
 		// Set WPC to 10 (larger than remaining nodes)
-		reader.settings.updateField(WPC_ID, { value: 10 });
+		reader.settings.updateEntry(WPC_ID, { value: 10 });
 		reader.goForward();
 		expect(reader.context.snapshot.checkpoint).toBe(8);
 	});

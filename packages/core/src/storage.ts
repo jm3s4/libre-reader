@@ -1,6 +1,3 @@
-import type { LibreReaderContextState } from './context.ts';
-import type { SettingsField } from './settings.ts';
-
 export const DB_NAME = 'libreReader';
 export const DB_VERSION = 1;
 
@@ -8,10 +5,7 @@ export const DB_STORE_CONTEXT = 'context';
 export const DB_STORE_CONTEXT_KEY = 'currentContextState';
 
 export const DB_STORE_SETTINGS = 'settings';
-export const DB_STORE_SETTINGS_KEY = 'currentProviderSettings';
-
-export type StoredContextState = Pick<LibreReaderContextState, 'checkpoint'>;
-export type StoredSettingsField = Pick<SettingsField, 'id' | 'value'>;
+export const DB_STORE_SETTINGS_KEY = 'currentSettingsEntries';
 
 type StoreName = 'context' | 'settings';
 
@@ -19,6 +13,8 @@ type StoreOptions = {
 	store: StoreName;
 	key: string;
 };
+
+type StoreGetAllOptions = Omit<StoreOptions, 'key'>;
 
 type StoreGetOptions = StoreOptions;
 
@@ -46,6 +42,21 @@ export class LibreReaderStorageManager {
 	}
 
 	/**
+	 * Retrieves all values from the specified store.
+	 *
+	 * @param options.store {@link StoreGetAllOptions.store}
+	 *
+	 * @returns A promise that resolves with the retrieved values or an empty array if none found.
+	 */
+	getAll<T>({ store }: StoreGetAllOptions): Promise<T[]> {
+		return this.#performOperation<T[], undefined>({
+			store,
+			mode: 'readonly',
+			operation: 'getAll',
+		});
+	}
+
+	/**
 	 * Retrieves a value from the specified store by key.
 	 *
 	 * @param options.store {@link StoreGetOptions.store}
@@ -54,7 +65,7 @@ export class LibreReaderStorageManager {
 	 * @returns A promise that resolves with the retrieved value or undefined if not found.
 	 */
 	get<T>({ store, key }: StoreGetOptions): Promise<T | undefined> {
-		return this.#performOperation<T>({
+		return this.#performOperation<T, undefined>({
 			store,
 			key,
 			mode: 'readonly',
@@ -72,7 +83,7 @@ export class LibreReaderStorageManager {
 	 * @returns A promise that resolves with the retrieved value or undefined if not found.
 	 */
 	async put<T>({ store, key, value }: StorePutOptions<T>): Promise<void> {
-		await this.#performOperation<void>({
+		await this.#performOperation<void, T>({
 			store,
 			key,
 			value,
@@ -90,7 +101,7 @@ export class LibreReaderStorageManager {
 	 * @returns A promise that resolves when the value is successfully deleted.
 	 */
 	async delete({ store, key }: StoreDeleteOptions): Promise<void> {
-		await this.#performOperation<void>({
+		await this.#performOperation<void, undefined>({
 			store,
 			key,
 			mode: 'readwrite',
@@ -106,7 +117,7 @@ export class LibreReaderStorageManager {
 	 * @returns A promise that resolves when the store is successfully cleared.
 	 */
 	async clear({ store }: StoreClearOptions): Promise<void> {
-		await this.#performOperation<void>({
+		await this.#performOperation<void, undefined>({
 			store,
 			mode: 'readwrite',
 			operation: 'clear',
@@ -186,7 +197,7 @@ export class LibreReaderStorageManager {
 	 *
 	 * @throws {Error} If an unsupported operation is specified or if an error occurs during the IndexedDB operation.
 	 */
-	async #performOperation<ReturnType, ValueType = unknown>({
+	async #performOperation<ReturnType, ValueType>({
 		store,
 		key,
 		value,
@@ -197,8 +208,8 @@ export class LibreReaderStorageManager {
 		key?: string;
 		value?: ValueType;
 		mode: IDBTransactionMode;
-		operation: 'get' | 'put' | 'delete' | 'clear';
-	}): Promise<ReturnType | undefined> {
+		operation: 'getAll' | 'get' | 'put' | 'delete' | 'clear';
+	}): Promise<ReturnType> {
 		await this.#ensureDatabaseReady();
 		return new Promise((resolve, reject) => {
 			// biome-ignore lint/style/noNonNullAssertion: <explanation>
@@ -207,6 +218,9 @@ export class LibreReaderStorageManager {
 			let request: IDBRequest;
 
 			switch (operation) {
+				case 'getAll':
+					request = objectStore.getAll();
+					break;
 				case 'get':
 					request = objectStore.get(key as string);
 					break;
@@ -224,7 +238,7 @@ export class LibreReaderStorageManager {
 			}
 
 			request.onerror = () => reject(request.error);
-			request.onsuccess = () => resolve(operation === 'get' ? request.result : undefined);
+			request.onsuccess = () => resolve(['getAll', 'get'].includes(operation) ? request.result : undefined);
 		});
 	}
 }

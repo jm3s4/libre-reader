@@ -103,7 +103,7 @@ LibreReader offers a variety of plugins to extend the reader's capabilities.
 1. **Install plugins**: Install the plugins you want to use:
 
     ```sh
-    npm install @libre-reader/plugin-essentials @libre-reader/plugin-orp @libre-reader/plugin-keyboard-shortcuts
+    npm install @libre-reader/plugin-essentials @libre-reader/plugin-orp @libre-reader/plugin-keybindings-recorder
     ```
 
 2. **Include in reader**: Add your chosen plugins to the plugins array when creating the reader instance:
@@ -112,7 +112,7 @@ LibreReader offers a variety of plugins to extend the reader's capabilities.
     // ... (previous imports)
 
     import pluginEssentials from '@libre-reader/plugin-essentials';
-    import pluginKeyboardShortcuts from '@libre-reader/plugin-keyboard-shortcuts';
+    import pluginKeyboardShortcuts from '@libre-reader/plugin-keybindings-recorder';
     import pluginOrp from '@libre-reader/plugin-orp';
 
     const reader = createReader({ 

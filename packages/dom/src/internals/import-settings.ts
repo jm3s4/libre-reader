@@ -2,7 +2,7 @@ import {
 	DB_STORE_SETTINGS,
 	DB_STORE_SETTINGS_KEY,
 	type LibreReader,
-	type StoredSettingsField,
+	type StoredSettingsEntry,
 } from '@libre-reader/core';
 
 export async function importSettings(reader: LibreReader) {
@@ -25,19 +25,19 @@ export async function importSettings(reader: LibreReader) {
 		}
 
 		const fileContents = await file.text();
-		const importedSettings: StoredSettingsField[] = JSON.parse(fileContents);
+		const importedEntries: StoredSettingsEntry[] = JSON.parse(fileContents);
 
 		if (reader.storage) {
 			reader.storage.put({
 				store: DB_STORE_SETTINGS,
 				key: DB_STORE_SETTINGS_KEY,
-				value: importedSettings,
+				value: importedEntries,
 			});
 
 			window.location.reload();
 		} else {
-			for (const field of importedSettings) {
-				reader.settings.updateField(field.id, { value: field.value });
+			for (const entry of importedEntries) {
+				reader.settings.updateEntry(entry.id, { value: entry.value });
 			}
 		}
 	} catch (error) {

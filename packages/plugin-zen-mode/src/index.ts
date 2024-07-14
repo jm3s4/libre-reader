@@ -1,27 +1,20 @@
-import { type LibreReader, type SettingsFieldCustom, definePlugin } from '@libre-reader/core';
+import { type LibreReader, definePlugin } from '@libre-reader/core';
 
 type PluginConfig = {
 	fullscreenElement: Element | null | undefined;
 };
 
 export default definePlugin<PluginConfig>('zen-mode', (reader, config) => {
-	const { controls } = reader.api;
-
 	const element = config?.fullscreenElement ?? document?.body;
 
-	reader.emit('plugin:keyboard-shortcuts:add', {
-		type: 'custom',
-		id: 'ks-zen-mode',
-		label: 'Toggle Zen Mode',
-		value: 'z',
-		metadata: {
-			scope: 'keyboard-shortcuts',
-			cmdName: 'Toggle Zen Mode',
-			cmd: (reader: LibreReader) => handleZenModeChange(reader, element),
-		},
-	} as SettingsFieldCustom);
+	reader.api.keyBindings.add({
+		id: 'toggle-zen-mode',
+		key: 'z',
+		name: 'Toggle Zen Mode',
+		command: () => handleZenModeChange(reader, element),
+	});
 
-	controls?.addControl({
+	reader.api.controls.addControl({
 		id: 'control-zen-mode',
 		type: 'button',
 		position: 'right',

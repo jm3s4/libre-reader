@@ -1,77 +1,104 @@
-import type { LibreReader, SettingsField } from '@libre-reader/core';
+import type { LibreReader, SettingsEntry } from '@libre-reader/core';
 import type SlDialog from '@shoelace-style/shoelace/dist/components/dialog/dialog.component.d.ts';
 import { type Hole, html, render, signal } from 'uhtml/preactive';
 import { exportSettings } from '../internals/export-settings.ts';
 import { importSettings } from '../internals/import-settings.ts';
 import { resetSettings } from '../internals/reset-settings.ts';
-import { FieldHelpText } from './field-help-text.ts';
-import { resolveField } from './settings-field-resolver.ts';
-export function mountSettings(reader: LibreReader, container: HTMLElement) {
-	const settingsFields = signal(reader.settings.getFields() ?? []);
-	const isFullScreen = signal(false);
+import { EntryHelpText } from './entry-help-text.ts';
+import { resolveEntry } from './settings-entry-resolver.ts';
 
-	const updateFields = () => {
-		settingsFields.value = reader.settings.getFields() ?? [];
+type Tab = {
+	name: string;
+	normalizedName: string;
+	content: Hole[];
+};
+
+export type SettingsConfig = {
+	sortTabsFn?: (a: Tab, b: Tab) => number;
+};
+
+export function withSettings(config?: SettingsConfig) {
+	return (reader: LibreReader, container: Element): void => {
+		const settingsContainer = document.createElement('div');
+		settingsContainer.setAttribute('data-libre-reader-element', 'settings');
+		container.append(settingsContainer);
+		mountSettings(reader, settingsContainer, config);
 	};
+}
 
-	reader.context.subscribe(updateFields);
-	reader.on('provider:settings:add', updateFields);
-	reader.on('provider:settings:update', updateFields);
-	reader.on('provider:settings:move', updateFields);
-	reader.on('provider:settings:remove', updateFields);
-	reader.on('provider:settings:clear', updateFields);
+function mountSettings(reader: LibreReader, container: HTMLElement, config?: SettingsConfig): void {
+	const settingsFields = signal(reader.settings.getEntries());
+	const isFullScreen = signal(false);
+	const tabs = signal<Tab[]>([]);
 
-	const createSettingsTemplate = (field: SettingsField): Hole | null => {
-		const elementType = `field-${field.type || ''}`;
-
+	function createEntryTemplate(entry: SettingsEntry) {
+		const elementType = `settings-entry-${entry.type || ''}`;
 		return html`
 			<div data-libre-reader-element="${elementType}">
-				${resolveField(field, reader)} ${'htmlHelpText' in field ? FieldHelpText(field) : ''}
+				${resolveEntry(entry, reader)} ${'htmlHelpText' in entry ? EntryHelpText(entry) : ''}
 			</div>
 		`;
-	};
+	}
 
-	const createSettingsTemplateGroup = (group: string, templates: Hole[]): Hole => {
-		return html`
-			<div
-				data-libre-reader-element="settings-group"
-				data-libre-reader-Setting-group="${group}"
-			>
-				<h3>${group}</h3>
-				${templates}
-			</div>
-		`;
-	};
+	function createEntryGroupTemplate(group: string, entries: SettingsEntry[]) {
+		const templates = entries.filter((entry) => (entry.if ? entry.if(reader) : true)).map(createEntryTemplate);
 
-	const processGroup = (group: string, groupSettingsFields: SettingsField[]): Hole[] => {
-		const templates = groupSettingsFields
-			.filter((field) => (field.if ? field.if(reader) : true))
-			.map((field) => createSettingsTemplate(field))
-			.filter(Boolean) as Hole[];
+		return group && templates.length
+			? html`
+					<div
+						data-libre-reader-element="settings-group"
+						data-libre-reader-Setting-group="${group}"
+					>
+						<h3>${group}</h3>
+						${templates}
+					</div>
+				`
+			: templates;
+	}
 
-		if (group && templates.length) {
-			return [createSettingsTemplateGroup(group, templates)];
-		}
-
-		return templates;
-	};
-
-	const groupSettingsFieldsByTab = (settings: SettingsField[]) => {
-		return Object.groupBy(settings, (setting) => setting.tab ?? 'General');
-	};
-
-	const createTabPanel = (tabName: string, settings: SettingsField[]): Hole => {
-		const groups = Object.groupBy(settings, (field) => field.group ?? '');
-		const groupTemplates = Object.entries(groups).flatMap(([group, groupSettingsFields]) =>
-			processGroup(group, groupSettingsFields ?? []),
+	function createTabContent(entries: SettingsEntry[]) {
+		const groups = Object.groupBy(entries, (entry) => entry.group ?? '');
+		return Object.entries(groups).flatMap(([group, groupEntries]) =>
+			createEntryGroupTemplate(group, groupEntries ?? []),
 		);
+	}
 
-		return html`
-			<sl-tab-panel name="${tabName.toLowerCase().replace(/\s+/g, '-')}">
-				<div data-libre-reader-element="settings-tab">${groupTemplates}</div>
-			</sl-tab-panel>
-		`;
-	};
+	function createTabs(): Tab[] {
+		const groupedEntries = Object.groupBy(settingsFields.value, (entry) => entry.tab ?? 'General');
+		return Object.entries(groupedEntries)
+			.map(([tabName, tabEntries]) => ({
+				name: tabName,
+				normalizedName: tabName.toLowerCase().replace(/\s+/g, '-'),
+				content: createTabContent(tabEntries ?? []),
+			}))
+			.toSorted(config?.sortTabsFn);
+	}
+
+	function updateEntries() {
+		settingsFields.value = reader.settings.getEntries();
+
+		tabs.value = createTabs();
+	}
+
+	function toggleFullScreen() {
+		isFullScreen.value = !isFullScreen.value;
+	}
+
+	function showResetDialog() {
+		document.querySelector<SlDialog>('[data-libre-reader-element="settings-reset-dialog"]')?.show();
+	}
+
+	function hideResetDialog() {
+		document.querySelector<SlDialog>('[data-libre-reader-element="settings-reset-dialog"]')?.hide();
+	}
+
+	reader.context.subscribe(updateEntries);
+	reader.on('settings:sync', updateEntries);
+	reader.on('settings:add', updateEntries);
+	reader.on('settings:update', updateEntries);
+	reader.on('settings:move', updateEntries);
+	reader.on('settings:remove', updateEntries);
+	reader.on('settings:clear', updateEntries);
 
 	render(
 		container,
@@ -86,16 +113,14 @@ export function mountSettings(reader: LibreReader, container: HTMLElement) {
 
 				<sl-button
 					slot="footer"
-					@click="${() => {
-						document.querySelector<SlDialog>('[data-libre-reader-element="settings-reset-dialog"]')?.hide();
-					}}"
+					@click=${hideResetDialog}
 				>
 					Cancel
 				</sl-button>
 				<sl-button
 					slot="footer"
 					variant="primary"
-					@click="${() => resetSettings(reader)}"
+					@click=${() => resetSettings(reader)}
 				>
 					Reset all settings
 				</sl-button>
@@ -106,56 +131,40 @@ export function mountSettings(reader: LibreReader, container: HTMLElement) {
 				data-libre-reader-settings-mode="${isFullScreen.value ? 'fullscreen' : 'overlay'}"
 				label="Reader Settings"
 				style=${isFullScreen.value ? '--size: 100%;' : '--size: 25rem;'}
-				@sl-hide="${() => {
+				@sl-hide=${() => {
 					isFullScreen.value = false;
 					reader.context.update(() => ({ isFocused: true }));
-				}}"
+				}}
 			>
-				${
-					isFullScreen.value
-						? html`
-							<sl-icon-button
-								slot="header-actions"
-								src="https://api.iconify.design/bi:fullscreen-exit.svg"
-								@click="${() => {
-									isFullScreen.value = false;
-								}}"
-							></sl-icon-button>
-						`
-						: html`
-							<sl-icon-button
-								slot="header-actions"
-								src="https://api.iconify.design/bi:fullscreen.svg"
-								@click="${() => {
-									isFullScreen.value = true;
-								}}"
-							></sl-icon-button>
-						`
-				}
+				<sl-icon-button
+					slot="header-actions"
+					src=${
+						isFullScreen.value
+							? 'https://api.iconify.design/bi:fullscreen-exit.svg'
+							: 'https://api.iconify.design/bi:fullscreen.svg'
+					}
+					@click=${toggleFullScreen}
+				></sl-icon-button>
 
 				<div data-libre-reader-element="settings-actions">
 					<sl-button-group label="Settings actions">
 						<sl-button
 							size="small"
-							@click="${() => importSettings(reader)}"
+							@click=${() => importSettings(reader)}
 						>
 							<iconify-icon icon="carbon:document-import"></iconify-icon>
 							Import
 						</sl-button>
 						<sl-button
 							size="small"
-							@click="${() => exportSettings(reader)}"
+							@click=${() => exportSettings(reader)}
 						>
 							<iconify-icon icon="carbon:export"></iconify-icon>
 							Export
 						</sl-button>
 						<sl-button
 							size="small"
-							@click="${() => {
-								document
-									.querySelector<SlDialog>('[data-libre-reader-element="settings-reset-dialog"]')
-									?.show();
-							}}"
+							@click=${showResetDialog}
 						>
 							<iconify-icon icon="carbon:reset"></iconify-icon>
 							Reset
@@ -164,18 +173,22 @@ export function mountSettings(reader: LibreReader, container: HTMLElement) {
 				</div>
 
 				<sl-tab-group placement="${isFullScreen.value ? 'start' : 'top'}">
-					${Object.keys(groupSettingsFieldsByTab(settingsFields.value)).map(
-						(tabName) => html`
+					${tabs.value.map(
+						(tab) => html`
 							<sl-tab
 								slot="nav"
-								panel="${tabName.toLowerCase().replace(/\s+/g, '-')}"
+								panel="${tab.normalizedName}"
 							>
-								${tabName}
+								${tab.name}
 							</sl-tab>
 						`,
 					)}
-					${Object.entries(groupSettingsFieldsByTab(settingsFields.value)).map(([tabName, tabSettings]) =>
-						createTabPanel(tabName, tabSettings ?? []),
+					${tabs.value.map(
+						(tab) => html`
+							<sl-tab-panel name="${tab.normalizedName}">
+								<div data-libre-reader-element="settings-tab">${tab.content}</div>
+							</sl-tab-panel>
+						`,
 					)}
 				</sl-tab-group>
 			</sl-drawer>

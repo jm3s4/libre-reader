@@ -1,6 +1,5 @@
-import { debounce } from 'perfect-debounce';
 import { DEFAULT_WPC, DEFAULT_WPM, WPC_ID, WPM_ID } from './constants.ts';
-import { LibreReaderContextManager, type LibreReaderContextState } from './context.ts';
+import { LibreReaderContextManager } from './context.ts';
 import { defineGoBackwardFunction } from './core/go-back.ts';
 import { defineGoForwardFunction } from './core/go-forward.ts';
 import { defineGoToEndFunction } from './core/go-to-end.ts';
@@ -13,23 +12,12 @@ import type { LibreReaderParser } from './parser.ts';
 import { type LibreReaderPlugin, LibreReaderPluginManager } from './plugin.ts';
 import { ControlsProvider } from './providers/controls.ts';
 import { DisplayMutationsProvider } from './providers/display-mutations.ts';
-import { KeyboardShortcutsProvider } from './providers/keyboard-shortcuts.ts';
+import { KeyBindingsProvider } from './providers/keybindings.ts';
 import { TimerMutationsProvider } from './providers/timer-mutations.ts';
 import { LibreReaderSettingsManager } from './settings.ts';
-import {
-	DB_STORE_CONTEXT,
-	DB_STORE_CONTEXT_KEY,
-	DB_STORE_SETTINGS,
-	DB_STORE_SETTINGS_KEY,
-	LibreReaderStorageManager,
-	type StoredContextState,
-	type StoredSettingsField,
-} from './storage.ts';
-
-const DB_WRITE_DEBOUNCED_DELAY = 500;
+import { LibreReaderStorageManager } from './storage.ts';
 
 export type LibreReaderBaseOptions = {
-	withStorage?: boolean;
 	plugins?: LibreReaderPlugin[];
 };
 
@@ -60,15 +48,17 @@ export type LibreReaderOptions = LibreReaderBaseOptions & (LibreReaderParserOpti
 export class LibreReader extends LibreReaderEvents {
 	api = {
 		controls: new ControlsProvider(this),
-		keyboardShortcuts: new KeyboardShortcutsProvider(this),
+		keyBindings: new KeyBindingsProvider(this),
 		displayMutations: new DisplayMutationsProvider(),
 		timerMutations: new TimerMutationsProvider(),
 	} as const;
 
+	#options: LibreReaderOptions;
+
+	#storage: LibreReaderStorageManager;
 	#settings: LibreReaderSettingsManager;
 	#context: LibreReaderContextManager;
 	#plugins: LibreReaderPluginManager;
-	#storage: LibreReaderStorageManager | undefined;
 
 	get settings() {
 		return this.#settings;
@@ -92,7 +82,7 @@ export class LibreReader extends LibreReaderEvents {
 	 * Can be overridden by other plugins.
 	 */
 	get wpm() {
-		const setting = this.#settings?.getField(WPM_ID)?.value;
+		const setting = this.#settings.getEntry(WPM_ID)?.value;
 		if (typeof setting === 'number') {
 			return setting;
 		}
@@ -109,7 +99,7 @@ export class LibreReader extends LibreReaderEvents {
 	 * Can be overridden by other plugins.
 	 */
 	get wpc() {
-		const setting = this.#settings?.getField(WPC_ID)?.value;
+		const setting = this.#settings.getEntry(WPC_ID)?.value;
 		if (typeof setting === 'number') {
 			return setting;
 		}
@@ -130,27 +120,12 @@ export class LibreReader extends LibreReaderEvents {
 	constructor(options: LibreReaderOptions) {
 		super();
 
-		this.#settings = new LibreReaderSettingsManager(this);
+		this.#options = options;
+
+		this.#storage = new LibreReaderStorageManager();
+		this.#settings = new LibreReaderSettingsManager(this, this.#storage);
 		this.#context = new LibreReaderContextManager();
 		this.#plugins = new LibreReaderPluginManager(this);
-
-		if (options.withStorage) {
-			this.#storage = new LibreReaderStorageManager();
-
-			this.#loadStoredContext();
-			this.#loadStoredSettings();
-
-			this.#setupPersistenceForContext();
-			this.#setupPersistenceForSettings();
-		}
-
-		if ('parser' in options) {
-			this.#loadNodesLazily(options.parser);
-		} else {
-			this.#loadNodesEagerly(options.nodes);
-		}
-
-		this.#loadPlugins(options.plugins ?? []);
 
 		this.play = definePlayFunction(this).bind(this);
 		this.pause = definePauseFunction(this).bind(this);
@@ -158,6 +133,18 @@ export class LibreReader extends LibreReaderEvents {
 		this.goToEnd = defineGoToEndFunction(this).bind(this);
 		this.goForward = defineGoForwardFunction(this).bind(this);
 		this.goBackward = defineGoBackwardFunction(this).bind(this);
+
+		this.#init();
+	}
+
+	#init() {
+		if ('parser' in this.#options) {
+			this.#loadNodesLazily(this.#options.parser);
+		} else {
+			this.#loadNodesEagerly(this.#options.nodes);
+		}
+
+		this.#loadPlugins(this.#options.plugins ?? []);
 	}
 
 	/**
@@ -255,115 +242,6 @@ export class LibreReader extends LibreReaderEvents {
 		for (const plugin of plugins) {
 			this.#plugins.load(plugin);
 		}
-	}
-
-	/**
-	 * Loads the previously stored application context from the storage manager.
-	 * If no stored context is found, the current context remains unchanged.
-	 *
-	 * @throws {Error} If an error occurs during loading from storage.
-	 */
-	async #loadStoredContext() {
-		try {
-			const storedContext = await this.#storage?.get<StoredContextState>({
-				store: DB_STORE_CONTEXT,
-				key: DB_STORE_CONTEXT_KEY,
-			});
-
-			if (storedContext) {
-				this.#context.update(() => ({ ...storedContext }));
-			}
-		} catch (error) {
-			throw new Error('Failed to load context from storage:', { cause: error });
-		}
-	}
-
-	/**
-	 * Sets up a mechanism to persistently store the application context whenever it changes.
-	 *
-	 * @remark Changes are debounced to prevent excessive writes to the database.
-	 *
-	 * @throws {Error} If an error occurs during setting the context in storage.
-	 */
-	#setupPersistenceForContext() {
-		const debouncedSet = debounce(async (state: LibreReaderContextState) => {
-			try {
-				await this.#storage?.put<StoredContextState>({
-					store: DB_STORE_CONTEXT,
-					key: DB_STORE_CONTEXT_KEY,
-					value: {
-						checkpoint: state.checkpoint,
-					},
-				});
-			} catch (error) {
-				throw new Error('Failed to set context:', { cause: error });
-			}
-		}, DB_WRITE_DEBOUNCED_DELAY);
-
-		this.#context.subscribe(debouncedSet);
-	}
-
-	/**
-	 * Loads stored user settings from the storage manager and applies them to the current settings.
-	 *
-	 * @throws {Error} If an error occurs during loading from storage.
-	 */
-	async #loadStoredSettings() {
-		try {
-			const storedSettingsFields = await this.#storage?.get<StoredSettingsField[]>({
-				store: DB_STORE_SETTINGS,
-				key: DB_STORE_SETTINGS_KEY,
-			});
-
-			if (storedSettingsFields?.length) {
-				for (const { id, value } of storedSettingsFields) {
-					const field = this.#settings?.getField(id);
-					if (!field) {
-						continue;
-					}
-
-					this.#settings?.updateField(id, { value });
-				}
-			}
-		} catch (error) {
-			throw new Error('Failed to load settings from storage:', { cause: error });
-		}
-	}
-
-	/**
-	 * Sets up persistent storage for user settings. Settings are saved whenever relevant events occur.
-	 *
-	 * @remark Changes are debounced to prevent excessive writes to the database.
-	 *
-	 * @throws {Error} If an error occurs during setting the settings in storage.
-	 */
-	#setupPersistenceForSettings() {
-		const debouncedSet = debounce(async (fields: StoredSettingsField[]) => {
-			try {
-				await this.#storage?.put<StoredSettingsField[]>({
-					store: DB_STORE_SETTINGS,
-					key: DB_STORE_SETTINGS_KEY,
-					value: fields,
-				});
-			} catch (error) {
-				throw new Error('Failed to set settings:', { cause: error });
-			}
-		}, DB_WRITE_DEBOUNCED_DELAY);
-
-		const updateFields = () => {
-			const fieldsToStore: StoredSettingsField[] = (this.#settings?.getFields() ?? []).map((field) => ({
-				id: field.id,
-				value: field.value,
-			}));
-
-			debouncedSet(fieldsToStore);
-		};
-
-		this.on('provider:settings:add', updateFields);
-		this.on('provider:settings:update', updateFields);
-		this.on('provider:settings:move', updateFields);
-		this.on('provider:settings:remove', updateFields);
-		this.on('provider:settings:clear', updateFields);
 	}
 }
 

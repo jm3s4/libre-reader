@@ -2,15 +2,15 @@ import {
 	DB_STORE_SETTINGS,
 	DB_STORE_SETTINGS_KEY,
 	type LibreReader,
-	type StoredSettingsField,
+	type StoredSettingsEntry,
 } from '@libre-reader/core';
 import { downloadFile } from './download.ts';
 
 export async function exportSettings(reader: LibreReader) {
-	let settingsToExport: StoredSettingsField[] = [];
+	let settingsToExport: StoredSettingsEntry[] = [];
 
 	try {
-		const stored = await reader.storage?.get<StoredSettingsField[]>({
+		const stored = await reader.storage?.get<StoredSettingsEntry[]>({
 			store: DB_STORE_SETTINGS,
 			key: DB_STORE_SETTINGS_KEY,
 		});
@@ -18,9 +18,9 @@ export async function exportSettings(reader: LibreReader) {
 		if (stored) {
 			settingsToExport = stored;
 		} else {
-			settingsToExport = (reader.settings.getFields() ?? []).map((field) => ({
-				id: field.id,
-				value: field.value,
+			settingsToExport = (reader.settings.getEntries() ?? []).map((entry) => ({
+				id: entry.id,
+				value: entry.value,
 			}));
 		}
 

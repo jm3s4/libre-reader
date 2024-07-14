@@ -11,7 +11,16 @@ import { html, render, signal } from 'uhtml/preactive';
 const PRECEDING_NODES_SIZE = 300;
 const FOLLOWING_NODES_SIZE = 300;
 
-export function mountDisplay(reader: LibreReader, container: HTMLElement) {
+export function withDisplay() {
+	return (reader: LibreReader, container: Element): void => {
+		const displayContainer = document.createElement('div');
+		displayContainer.setAttribute('data-libre-reader-element', 'display');
+		container.append(displayContainer);
+		mountDisplay(reader, displayContainer);
+	};
+}
+
+function mountDisplay(reader: LibreReader, container: HTMLElement): void {
 	const { context } = reader;
 
 	const current = signal('');
@@ -31,7 +40,8 @@ export function mountDisplay(reader: LibreReader, container: HTMLElement) {
 	};
 
 	context.subscribe(updateValue);
-	reader.on('provider:settings:update', updateValue);
+	reader.on('settings:sync', updateValue);
+	reader.on('settings:update', updateValue);
 
 	render(
 		container,

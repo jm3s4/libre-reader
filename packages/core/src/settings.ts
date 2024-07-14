@@ -1,201 +1,261 @@
-import { insertAfter, insertBefore } from './internals/map.ts';
 import type { LibreReader } from './reader.ts';
+import { DB_STORE_SETTINGS, type LibreReaderStorageManager } from './storage.ts';
 
-type SettingsFieldCommon<ValueType> = {
+type SettingsEntryCommon<ValueType> = {
 	id: string;
 	label: string;
 	htmlLabelHint?: string;
 	htmlHelpText?: string;
 	value: ValueType;
-	metadata?: Record<string, unknown>;
+	metadata?: Record<string, string>;
 	tab?: string;
 	group?: string;
 	if?: (reader: LibreReader) => boolean;
 };
 
-export type SettingsFieldText = SettingsFieldCommon<string> & {
-	type: 'input-text';
+export type SettingsEntryText = SettingsEntryCommon<string> & {
+	type: 'text';
 	placeholder?: string;
 };
 
-export type SettingsFieldNumber = SettingsFieldCommon<number> & {
-	type: 'input-number';
+export type SettingsEntryNumber = SettingsEntryCommon<number> & {
+	type: 'number';
 	min?: number;
 	max?: number;
 	step?: number;
 };
 
-export type SettingsFieldRange = SettingsFieldCommon<number> & {
+export type SettingsEntryRange = SettingsEntryCommon<number> & {
 	type: 'range';
 	min?: number;
 	max?: number;
 	step?: number;
 };
 
-export type SettingsFieldSelect = SettingsFieldCommon<string> & {
+export type SettingsEntrySelect = SettingsEntryCommon<string> & {
 	type: 'select';
 	placeholder?: string;
 	options: (string | { label: string; value: string })[];
 };
 
-export type SettingsFieldRadioGroup = SettingsFieldCommon<string> & {
+export type SettingsEntryRadioGroup = SettingsEntryCommon<string> & {
 	type: 'radio-group';
 	variant: 'radio' | 'button';
 	options: (string | { label: string; value: string })[];
 };
 
-export type SettingsFieldCheckbox = SettingsFieldCommon<boolean> & {
+export type SettingsEntryCheckbox = SettingsEntryCommon<boolean> & {
 	type: 'checkbox';
 };
 
-export type SettingsFieldSwitch = SettingsFieldCommon<boolean> & {
+export type SettingsEntrySwitch = SettingsEntryCommon<boolean> & {
 	type: 'switch';
 };
 
-export type SettingsFieldColor = SettingsFieldCommon<string> & {
+export type SettingsEntryColor = SettingsEntryCommon<string> & {
 	type: 'color';
 };
 
-export type SettingsFieldCustom<ValueType = unknown> = SettingsFieldCommon<ValueType> & {
+export type SettingsEntryCustom<ValueType = unknown> = SettingsEntryCommon<ValueType> & {
 	type: 'custom';
 	render?: (reader: LibreReader) => string;
 	onMount?: (reader: LibreReader, element: HTMLElement) => void;
 };
 
-export type SettingsField =
-	| SettingsFieldText
-	| SettingsFieldNumber
-	| SettingsFieldRange
-	| SettingsFieldSelect
-	| SettingsFieldRadioGroup
-	| SettingsFieldCheckbox
-	| SettingsFieldSwitch
-	| SettingsFieldColor
-	| SettingsFieldCustom;
+export type SettingsEntry =
+	| SettingsEntryText
+	| SettingsEntryNumber
+	| SettingsEntryRange
+	| SettingsEntrySelect
+	| SettingsEntryRadioGroup
+	| SettingsEntryCheckbox
+	| SettingsEntrySwitch
+	| SettingsEntryColor
+	| SettingsEntryCustom;
 
-export type SettingsFieldPositioning = {
+export type SettingsEntryPositioning = {
 	before: (beforeId: string) => void;
 	after: (afterId: string) => void;
 };
 
+type SettingsEntryCommonOptions = {
+	emit?: boolean;
+	persist?: boolean;
+};
+
+export type SettingsSyncOptions = Pick<SettingsEntryCommonOptions, 'emit'> & { omitIds?: string[] };
+
+export type SettingsEntryAddOptions = SettingsEntryCommonOptions;
+
+export type SettingsEntryUpdateOptions = SettingsEntryCommonOptions;
+
+export type SettingsEntryRemoveOptions = SettingsEntryCommonOptions;
+
+export type SettingsEntryClearOptions = SettingsEntryCommonOptions;
+
+export type SettingsEntryStore<ValueType extends SettingsEntry['value'] = SettingsEntry['value']> = Required<
+	Pick<SettingsEntry, 'id' | 'metadata'> & { value: ValueType }
+>;
+
 export class LibreReaderSettingsManager {
 	#reader: LibreReader;
-	#settings: Map<string, SettingsField> = new Map();
+	#readerStorage: LibreReaderStorageManager;
+	#settingsEntries: Map<string, SettingsEntry> = new Map();
 
-	constructor(reader: LibreReader) {
+	constructor(reader: LibreReader, readerStorage: LibreReaderStorageManager) {
 		this.#reader = reader;
+		this.#readerStorage = readerStorage;
+
+		this.sync();
 	}
 
-	getFields(): SettingsField[] {
-		return Array.from(this.#settings.values());
+	getEntries(): SettingsEntry[] {
+		return Array.from(this.#settingsEntries.values());
 	}
 
-	getField<T = SettingsField>(id: string): T | undefined {
-		return this.#settings.get(id) as T;
+	getEntriesFromStorage(): Promise<SettingsEntryStore[]> {
+		return this.#readerStorage.getAll<SettingsEntryStore>({
+			store: DB_STORE_SETTINGS,
+		});
 	}
 
-	addField(field: SettingsField) {
-		if (this.#settings.has(field.id)) {
-			throw new Error(`A field with the id "${field.id}" already exists. Please use a unique id for your field.`);
+	getEntry<T extends SettingsEntry = SettingsEntry>(id: string): T | undefined {
+		return this.#settingsEntries.get(id) as T;
+	}
+
+	async sync({ emit = true, omitIds = [] }: SettingsSyncOptions = {}) {
+		const storedEntries = await this.#readerStorage.getAll<SettingsEntryStore>({
+			store: DB_STORE_SETTINGS,
+		});
+
+		for (const storedEntry of storedEntries) {
+			if (omitIds.includes(storedEntry.id)) {
+				continue;
+			}
+
+			const entry = this.#settingsEntries.get(storedEntry.id);
+			if (!entry) {
+				continue;
+			}
+
+			this.#settingsEntries.set(entry.id, { ...entry, value: storedEntry.value } as SettingsEntry);
 		}
 
-		const value = this.#getSafeValue(field);
-
-		this.#settings.set(field.id, { ...field, value } as SettingsField);
-
-		this.#reassignMap();
-
-		this.#reader.emit('provider:settings:add', field);
-
-		return {
-			before: (beforeKey: string) => {
-				this.#settings = insertBefore(this.#settings, {
-					beforeKey,
-					entryKey: field.id,
-					entry: field,
-				});
-			},
-			after: (afterId: string) => {
-				this.#settings = insertAfter(this.#settings, {
-					afterKey: afterId,
-					entryKey: field.id,
-					entry: field,
-				});
-			},
-		};
+		if (emit) {
+			this.#reader.emit('settings:sync');
+		}
 	}
 
-	updateField(id: string, partialField: Partial<Omit<SettingsField, 'id'>>) {
-		const fieldToUpdate = this.#settings.get(id);
-		if (!fieldToUpdate) {
+	async addEntry<T extends SettingsEntry = SettingsEntry>(
+		entry: T,
+		{ emit = true, persist = true }: SettingsEntryAddOptions = {},
+	) {
+		if (this.#settingsEntries.has(entry.id)) {
+			throw new Error(`A entry with the id "${entry.id}" already exists. Please use a unique id for your entry.`);
+		}
+
+		const value = this.#getSafeValue(entry);
+
+		this.#settingsEntries.set(entry.id, { ...entry, value } as SettingsEntry);
+
+		if (persist) {
+			await this.#readerStorage.put<SettingsEntryStore>({
+				store: DB_STORE_SETTINGS,
+				key: entry.id,
+				value: {
+					id: entry.id,
+					value,
+					metadata: entry.metadata ?? {},
+				},
+			});
+		}
+
+		if (emit) {
+			this.#reader.emit('settings:add', entry);
+		}
+	}
+
+	async updateEntry<T extends SettingsEntry = SettingsEntry>(
+		id: string,
+		partialEntry: Partial<Omit<T, 'id'>>,
+		{ emit = true, persist = true }: SettingsEntryUpdateOptions = {},
+	) {
+		const entryToUpdate = this.#settingsEntries.get(id);
+		if (!entryToUpdate) {
 			return;
 		}
 
-		const field = {
-			...fieldToUpdate,
-			...partialField,
-		} as SettingsField;
+		const entry = {
+			...entryToUpdate,
+			...partialEntry,
+		} as SettingsEntry;
 
-		const value = this.#getSafeValue(field);
+		const value = this.#getSafeValue(entry);
 
-		this.#settings.set(id, { ...field, value } as SettingsField);
+		this.#settingsEntries.set(id, { ...entry, value } as SettingsEntry);
 
-		this.#reassignMap();
-
-		this.#reader.emit('provider:settings:update', field);
-	}
-
-	removeField(id: string) {
-		this.#settings.delete(id);
-		this.#reassignMap();
-
-		this.#reader.emit('provider:settings:remove', id);
-	}
-
-	moveField(id: string) {
-		const field = this.#settings.get(id);
-		if (!field) {
-			throw new Error(`Cannot find field with id "${id}".`);
+		if (persist) {
+			await this.#readerStorage.put<SettingsEntryStore>({
+				store: DB_STORE_SETTINGS,
+				key: id,
+				value: {
+					id,
+					value,
+					metadata: entry.metadata ?? {},
+				},
+			});
 		}
 
-		this.#reader.emit('provider:settings:move', field);
-
-		return {
-			before: (beforeId: string) => {
-				this.removeField(id);
-				this.addField(field).before(beforeId);
-			},
-			after: (afterId: string) => {
-				this.removeField(id);
-				this.addField(field).after(afterId);
-			},
-		};
+		if (emit) {
+			this.#reader.emit('settings:update', entry);
+		}
 	}
 
-	clearFields() {
-		this.#settings.clear();
-		this.#reassignMap();
+	async remove(
+		predicate: (entry: SettingsEntry) => boolean,
+		{ emit = true, persist = true }: SettingsEntryRemoveOptions = {},
+	) {
+		const entriesToRemove = this.getEntries().filter(predicate);
 
-		this.#reader.emit('provider:settings:clear');
+		for (const entry of entriesToRemove) {
+			this.#settingsEntries.delete(entry.id);
+
+			if (persist) {
+				await this.#readerStorage.delete({
+					store: DB_STORE_SETTINGS,
+					key: entry.id,
+				});
+			}
+		}
+
+		if (emit) {
+			this.#reader.emit('settings:remove', entriesToRemove);
+		}
 	}
 
-	#getSafeValue(field: SettingsField): SettingsField['value'] {
-		let value = field.value;
+	async clearEntries({ emit = true, persist = true }: SettingsEntryClearOptions = {}) {
+		for (const { id } of this.#settingsEntries.values()) {
+			await this.remove((entry) => entry.id === id, { emit, persist });
+		}
 
-		if (field.type === 'input-number' || field.type === 'range') {
-			if ('min' in field && field.value < (field.min ?? 0)) {
-				value = field.min ?? 0;
+		if (emit) {
+			this.#reader.emit('settings:clear');
+		}
+	}
+
+	#getSafeValue(entry: SettingsEntry): SettingsEntry['value'] {
+		let value = entry.value;
+
+		if (entry.type === 'number' || entry.type === 'range') {
+			if ('min' in entry && entry.value < (entry.min ?? 0)) {
+				value = entry.min ?? 0;
 			}
 
-			if ('max' in field && field.value > (field.max ?? 0)) {
-				value = field.max ?? 0;
+			if ('max' in entry && entry.value > (entry.max ?? 0)) {
+				value = entry.max ?? 0;
 			}
 		}
 
 		return value;
-	}
-
-	#reassignMap() {
-		this.#settings = new Map([...this.#settings.entries()]);
 	}
 }

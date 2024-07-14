@@ -1,6 +1,6 @@
 import { type Mocked, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createReader } from '../src/factory.ts';
 import type { LibreReaderParser } from '../src/parser.ts';
+import { createReader } from '../src/reader.ts';
 import { createMockParser } from './mocks/parser.ts';
 
 describe('LibreReader', () => {

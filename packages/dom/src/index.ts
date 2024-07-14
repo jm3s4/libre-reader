@@ -1,20 +1,27 @@
 import type { LibreReader } from '@libre-reader/core';
-import { mountControls } from './controls.ts';
-import { mountDisplay } from './display.ts';
-import { mountProgress } from './progress.ts';
-import { mountSettings } from './settings/settings.ts';
-import { mountToolbar } from './toolbar/toolbar.ts';
-
+import { withDisplay } from './display.ts';
 import './shoelace.ts';
+import { withToolbar } from './toolbar/toolbar.ts';
+
+export { withControls } from './controls.ts';
+export { withProgress } from './progress.ts';
+export { withSettings } from './settings/settings.ts';
 
 type LibreReaderMountOptions = {
 	attachTo: Element | null | undefined;
 };
 
+type LibreReaderMountExtension = (reader: LibreReader, container: Element) => void;
+
 const SUPPORTED_HTML_ELEMENTS = new Set(['MAIN', 'SECTION', 'ARTICLE', 'DIV', 'SPAN']);
 
-export function mountReader(reader: LibreReader, options: LibreReaderMountOptions) {
+export function mountReader(
+	reader: LibreReader,
+	options: LibreReaderMountOptions,
+	extensions?: LibreReaderMountExtension[],
+) {
 	const { attachTo } = options;
+	const mountExtensions = [withToolbar(), withDisplay(), ...(extensions || [])];
 
 	if (!reader) {
 		throw new Error(
@@ -34,33 +41,19 @@ export function mountReader(reader: LibreReader, options: LibreReaderMountOption
 
 	attachTo.setAttribute('data-libre-reader-element', 'reader');
 
-	const settingsContainer = document.createElement('div');
-	settingsContainer.setAttribute('data-libre-reader-element', 'settings');
-	attachTo.append(settingsContainer);
-	mountSettings(reader, settingsContainer);
+	const cleanupFunctions: (() => void)[] = [];
 
-	const toolbarContainer = document.createElement('div');
-	toolbarContainer.setAttribute('data-libre-reader-element', 'toolbar');
-	attachTo.append(toolbarContainer);
-	mountToolbar(reader, toolbarContainer);
-
-	const displayContainer = document.createElement('div');
-	displayContainer.setAttribute('data-libre-reader-element', 'display');
-	attachTo.append(displayContainer);
-	mountDisplay(reader, displayContainer);
-
-	const progressContainer = document.createElement('div');
-	progressContainer.setAttribute('data-libre-reader-element', 'progress');
-	attachTo.append(progressContainer);
-	const cleanupProgress = mountProgress(reader, progressContainer);
-
-	const controlsContainer = document.createElement('div');
-	controlsContainer.setAttribute('data-libre-reader-element', 'controls');
-	attachTo.append(controlsContainer);
-	mountControls(reader, controlsContainer);
+	for (const mountExtension of mountExtensions) {
+		const cleanup = mountExtension(reader, attachTo);
+		if (typeof cleanup === 'function') {
+			cleanupFunctions.push(cleanup);
+		}
+	}
 
 	return () => {
-		cleanupProgress();
+		for (const fn of cleanupFunctions) {
+			fn();
+		}
 
 		reader.dispose();
 	};

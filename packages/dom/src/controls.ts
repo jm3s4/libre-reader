@@ -3,7 +3,16 @@ import { html, render, signal } from 'uhtml/preactive';
 
 import 'iconify-icon';
 
-export function mountControls(reader: LibreReader, container: HTMLElement) {
+export function withControls() {
+	return (reader: LibreReader, container: Element): void => {
+		const controlsContainer = document.createElement('div');
+		controlsContainer.setAttribute('data-libre-reader-element', 'controls');
+		container.append(controlsContainer);
+		mountControls(reader, controlsContainer);
+	};
+}
+
+function mountControls(reader: LibreReader, container: HTMLElement): void {
 	const { context, api } = reader;
 
 	const controlsLeft = signal<Control[]>([]);
@@ -11,9 +20,9 @@ export function mountControls(reader: LibreReader, container: HTMLElement) {
 	const controlsRight = signal<Control[]>([]);
 
 	const updateControls = () => {
-		controlsLeft.value = api.controls?.controlsLeft ?? [];
-		controlsCenter.value = api.controls?.controlsCenter ?? [];
-		controlsRight.value = api.controls?.controlsRight ?? [];
+		controlsLeft.value = api.controls.controlsLeft ?? [];
+		controlsCenter.value = api.controls.controlsCenter ?? [];
+		controlsRight.value = api.controls.controlsRight ?? [];
 	};
 
 	context.subscribe(updateControls);
@@ -38,7 +47,7 @@ export function mountControls(reader: LibreReader, container: HTMLElement) {
 function renderControls(reader: LibreReader, controls: Control[]) {
 	return controls
 		.filter((control) => (control.if ? control.if(reader) : true))
-		.map((control) => Button(control, (event) => control.onClick(event, reader)));
+		.map((control) => Button(control, (event) => control.onClick(reader, event)));
 }
 
 const Button = (control: Control, handler: (event: MouseEvent) => void) => html`

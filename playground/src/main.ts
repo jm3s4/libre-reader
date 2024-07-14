@@ -4,11 +4,11 @@ import 'virtual:uno.css';
 import './styles.css';
 
 import { createReader } from '@libre-reader/core';
-import { mountReader } from '@libre-reader/dom';
+import { mountReader, withControls, withSettings } from '@libre-reader/dom';
 import { Parser } from '@libre-reader/parser-txt';
 
 import pluginEssentials from '@libre-reader/plugin-essentials';
-import pluginKeyboardShortcuts from '@libre-reader/plugin-keyboard-shortcuts';
+import pluginKeybindingsRecorder from '@libre-reader/plugin-keybindings-recorder';
 import pluginOrp from '@libre-reader/plugin-orp';
 import pluginZenMode from '@libre-reader/plugin-zen-mode';
 
@@ -44,13 +44,29 @@ const parser = new Parser(DEFAULT_WELCOME_MESSAGE);
 
 const reader = createReader({
 	parser,
-	plugins: [pluginEssentials(), pluginKeyboardShortcuts(), pluginOrp()],
-	withStorage: true,
+	plugins: [pluginEssentials(), pluginKeybindingsRecorder(), pluginOrp()],
 });
 
-mountReader(reader, {
-	attachTo: document.querySelector('#app'),
-});
+mountReader(
+	reader,
+	{
+		attachTo: document.querySelector('#app'),
+	},
+	[
+		withSettings({
+			sortTabsFn: (a, b) => {
+				if (a.normalizedName === 'general') {
+					return -1;
+				}
+				if (b.normalizedName === 'general') {
+					return 1;
+				}
+				return a.normalizedName.localeCompare(b.normalizedName);
+			},
+		}),
+		withControls(),
+	],
+);
 
 reader.plugins.load(
 	pluginZenMode({
