@@ -4,7 +4,7 @@ type PluginConfig = {
 	fullscreenElement: Element | null | undefined;
 };
 
-export default definePlugin<PluginConfig>('zen-mode', (reader, config) => {
+export default definePlugin<PluginConfig>((reader, config) => {
 	const element = config?.fullscreenElement ?? document?.body;
 
 	reader.api.keyBindings.add({

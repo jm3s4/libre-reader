@@ -1,6 +1,6 @@
 # @libre-reader/plugin-mouse-gestures
 
-Control de reader's behavior with mouse gestures
+Allows controlling de reader's behavior with mouse gestures
 
 ## Changelog
 

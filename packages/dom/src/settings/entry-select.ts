@@ -13,7 +13,8 @@ export function EntrySelect(entry: SettingsEntrySelect, reader: LibreReader): Ho
 		${EntryLabel(entry)}
 		<sl-select
 			id="${entry.id}"
-			@change="${handler}"
+			value="${entry.value}"
+			@sl-change="${handler}"
 		>
 			${entry.options.map((option) => {
 				const value = typeof option === 'string' ? option : option.value;

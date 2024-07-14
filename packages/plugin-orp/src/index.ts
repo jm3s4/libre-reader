@@ -28,7 +28,7 @@ export type HighlightOptions = {
 	focalRulerPadding: number;
 };
 
-export default definePlugin('orp', async (reader) => {
+export default definePlugin(async (reader) => {
 	await setupSettings(reader);
 	setupCallbacks(reader);
 });
@@ -37,18 +37,10 @@ async function setupSettings(reader: LibreReader) {
 	const settingsEntries: SettingsEntry[] = [
 		{
 			tab: 'ORP',
-			type: 'switch',
-			id: 'orp-is-enabled',
-			label: 'Enable',
-			value: true,
-		},
-		{
-			tab: 'ORP',
 			type: 'color',
 			id: 'orp-highlight-color',
 			label: 'Highlight color',
 			value: DEFAULT_HIGHLIGHT_COLOR,
-			if: () => reader.settings.getEntry('orp-is-enabled')?.value === true,
 		},
 		{
 			tab: 'ORP',
@@ -57,7 +49,6 @@ async function setupSettings(reader: LibreReader) {
 			id: 'orp-focal-guides-color',
 			label: 'Focal guides color',
 			value: DEFAULT_FOCAL_GUIDES_COLOR,
-			if: () => reader.settings.getEntry('orp-is-enabled')?.value === true,
 		},
 		{
 			tab: 'ORP',
@@ -69,7 +60,6 @@ async function setupSettings(reader: LibreReader) {
 			min: 0,
 			max: 20,
 			step: 1,
-			if: () => reader.settings.getEntry('orp-is-enabled')?.value === true,
 		},
 		{
 			tab: 'ORP',
@@ -78,7 +68,6 @@ async function setupSettings(reader: LibreReader) {
 			id: 'orp-focal-ruler-color',
 			label: 'Focal ruler color',
 			value: DEFAULT_FOCAL_RULER_COLOR,
-			if: () => reader.settings.getEntry('orp-is-enabled')?.value === true,
 		},
 		{
 			tab: 'ORP',
@@ -90,7 +79,6 @@ async function setupSettings(reader: LibreReader) {
 			min: 0,
 			max: 20,
 			step: 1,
-			if: () => reader.settings.getEntry('orp-is-enabled')?.value === true,
 		},
 		{
 			tab: 'ORP',
@@ -102,7 +90,6 @@ async function setupSettings(reader: LibreReader) {
 			min: DEFAULT_FOCAL_RULER_PADDING,
 			max: 100,
 			step: 1,
-			if: () => reader.settings.getEntry('orp-is-enabled')?.value === true,
 		},
 	];
 
@@ -118,13 +105,13 @@ function setupCallbacks(reader: LibreReader) {
 
 function getHighlightOptions(reader: LibreReader): HighlightOptions {
 	return {
-		isEnabled: reader.settings.getEntry('orp-is-enabled')?.value as boolean,
-		highlightColor: reader.settings.getEntry('orp-highlight-color')?.value as string,
-		focalGuidesColor: reader.settings.getEntry('orp-focal-guides-color')?.value as string,
-		focalGuidesSize: reader.settings.getEntry('orp-focal-guides-size')?.value as number,
-		focalRulerPadding: reader.settings.getEntry('orp-focal-ruler-padding')?.value as number,
-		focalRulerColor: reader.settings.getEntry('orp-focal-ruler-color')?.value as string,
-		focalRulerSize: reader.settings.getEntry('orp-focal-ruler-size')?.value as number,
+		isEnabled: reader.settings.getEntryValue<boolean>('orp-is-enabled'),
+		highlightColor: reader.settings.getEntryValue<string>('orp-highlight-color'),
+		focalGuidesColor: reader.settings.getEntryValue<string>('orp-focal-guides-color'),
+		focalGuidesSize: reader.settings.getEntryValue<number>('orp-focal-guides-size'),
+		focalRulerPadding: reader.settings.getEntryValue<number>('orp-focal-ruler-padding'),
+		focalRulerColor: reader.settings.getEntryValue<string>('orp-focal-ruler-color'),
+		focalRulerSize: reader.settings.getEntryValue<number>('orp-focal-ruler-size'),
 	};
 }
 

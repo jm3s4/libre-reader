@@ -82,15 +82,7 @@ export class LibreReader extends LibreReaderEvents {
 	 * Can be overridden by other plugins.
 	 */
 	get wpm() {
-		const setting = this.#settings.getEntry(WPM_ID)?.value;
-		if (typeof setting === 'number') {
-			return setting;
-		}
-		if (typeof setting === 'object' && Array.isArray(setting) && typeof setting[0] === 'number') {
-			return setting[0];
-		}
-
-		return DEFAULT_WPM;
+		return this.#settings.getEntryValue<number>(WPM_ID) ?? DEFAULT_WPM;
 	}
 
 	/**
@@ -99,15 +91,7 @@ export class LibreReader extends LibreReaderEvents {
 	 * Can be overridden by other plugins.
 	 */
 	get wpc() {
-		const setting = this.#settings.getEntry(WPC_ID)?.value;
-		if (typeof setting === 'number') {
-			return setting;
-		}
-		if (typeof setting === 'object' && Array.isArray(setting) && typeof setting[0] === 'number') {
-			return setting[0];
-		}
-
-		return DEFAULT_WPC;
+		return this.#settings.getEntryValue<number>(WPC_ID) ?? DEFAULT_WPC;
 	}
 
 	play: ReturnType<typeof definePlayFunction>;

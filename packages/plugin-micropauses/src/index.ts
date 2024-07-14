@@ -8,7 +8,7 @@ const UNCOMMON_PUNCTUATION_REGEX = /[;:…–—•]/;
 const MATH_OPERATION_SYMBOL_REGEX = /[#%&=|°+\-*\/~^`<>≤≥≠√∞π]/;
 const BRACKET_REGEX = /[\[\]{}()]/;
 
-export default definePlugin('micropauses', (reader) => {
+export default definePlugin((reader) => {
 	const waitTimeDefinitions = [
 		{ regex: COMMA_REGEX, increasePercentage: 110 }, // Commas
 		{ regex: PERIOD_REGEX, increasePercentage: 200 }, // Periods

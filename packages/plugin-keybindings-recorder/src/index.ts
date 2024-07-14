@@ -10,7 +10,7 @@ import { handleRender } from './handle-render.ts';
 
 const SETTINGS_ENTRY_SCOPE = 'plugin-keybindings-recorder';
 
-export default definePlugin('keybindings-recorder', async (reader) => {
+export default definePlugin(async (reader) => {
 	const updateSettingsEntries = async () => await generateSettingsEntries(reader, 'update');
 
 	await generateSettingsEntries(reader);

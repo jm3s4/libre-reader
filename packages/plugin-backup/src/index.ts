@@ -8,7 +8,7 @@ import type { PluginBackupConfig, PluginBackupConfigItem } from './types.ts';
 
 const SETTINGS_ENTRY_SCOPE = 'plugin-backup';
 
-export default definePlugin<PluginBackupConfig>('backup', async (reader, config) => {
+export default definePlugin<PluginBackupConfig>(async (reader, config) => {
 	const items = config?.items ?? [];
 
 	for (const item of items) {

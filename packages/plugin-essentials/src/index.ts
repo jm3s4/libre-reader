@@ -3,7 +3,7 @@ import { setupControls } from './setup-controls.ts';
 import { setupKeyBindings } from './setup-keybindings.ts';
 import { setupSettings } from './setup-settings.ts';
 
-export default definePlugin('essentials', async (reader) => {
+export default definePlugin(async (reader) => {
 	await setupSettings(reader);
 	setupKeyBindings(reader);
 	setupControls(reader);

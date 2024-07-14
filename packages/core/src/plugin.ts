@@ -1,13 +1,13 @@
 import type { LibreReader } from './reader.ts';
 
-/**
- * A function that initializes a LibreReader plugin.
- *
- * @param reader - The LibreReader instance, providing access to the reader's context.
- * @param config - Optional configuration object specific to the plugin.
- */
-// biome-ignore lint/suspicious/noExplicitAny: <explanation>
-export type LibreReaderPluginSetupFn<T = any> = (reader: LibreReader, config?: T) => void | Promise<void>;
+type PluginId = symbol;
+
+type PluginCleanupFn = () => void;
+
+type PluginSetupFn<ConfigType = unknown> = (
+	reader: LibreReader,
+	config?: ConfigType,
+) => void | Promise<void> | PluginCleanupFn | Promise<PluginCleanupFn>;
 
 /**
  * Represents a LibreReader plugin that extends the core functionality of LibreReader.
@@ -16,8 +16,8 @@ export type LibreReaderPluginSetupFn<T = any> = (reader: LibreReader, config?: T
  */
 // biome-ignore lint/suspicious/noExplicitAny: <explanation>
 export type LibreReaderPlugin<T = any> = {
-	name: string;
-	setup: LibreReaderPluginSetupFn<T>;
+	readonly id: PluginId;
+	setup: PluginSetupFn<T>;
 };
 
 /**
@@ -28,12 +28,9 @@ export type LibreReaderPlugin<T = any> = {
  * @param setupFn The setup function for the plugin.
  * @returns A function that accepts an optional configuration object and returns a LibreReaderPlugin.
  */
-export function definePlugin<T>(
-	name: string,
-	setupFn: LibreReaderPluginSetupFn<T>,
-): (config?: T) => LibreReaderPlugin<T> {
+export function definePlugin<T>(setupFn: PluginSetupFn<T>): (config?: T) => LibreReaderPlugin<T> {
 	return (config) => ({
-		name,
+		id: Symbol(),
 		setup: (reader) => setupFn(reader, config),
 	});
 }
@@ -44,19 +41,19 @@ export function definePlugin<T>(
  */
 export class LibreReaderPluginManager {
 	#reader: LibreReader;
-	#plugins: Map<string, LibreReaderPlugin> = new Map();
+	#plugins = new Map<PluginId, LibreReaderPlugin>();
+	#cleanupFunctions = new Map<PluginId, PluginCleanupFn>();
 
 	constructor(reader: LibreReader) {
 		this.#reader = reader;
 	}
 
 	/**
-	 * Retrieves a loaded plugin by its name.
-	 * @param name The name of the plugin to retrieve.
-	 * @returns The plugin if found, or `undefined` if not loaded.
+	 * Retrieves all loaded plugins.
+	 * @returns An array of all loaded plugins.
 	 */
-	get(name: string): LibreReaderPlugin | undefined {
-		return this.#plugins.get(name);
+	getAll() {
+		return Array.from(this.#plugins.values());
 	}
 
 	/**
@@ -65,35 +62,52 @@ export class LibreReaderPluginManager {
 	 * @throws Error if attempting to load in a non-browser environment or if a plugin with the same name is already loaded.
 	 */
 	async load(plugin: LibreReaderPlugin) {
-		if (typeof window === 'undefined') {
-			throw new Error(
-				'LibreReader plugins can only be loaded in browser environments. Make sure your components are mounted before registering any plugins.',
-			);
+		this.#ensureBrowserEnvironment();
+
+		const cleanupFn = await plugin.setup(this.#reader);
+		if (cleanupFn) {
+			this.#cleanupFunctions.set(plugin.id, await this.#normalizeCleanupFn(cleanupFn));
 		}
 
-		if (this.#plugins.has(plugin.name)) {
-			throw new Error(`Plugin ${plugin.name} is already loaded.`);
-		}
-
-		await plugin.setup(this.#reader);
-
-		this.#plugins.set(plugin.name, plugin);
+		this.#plugins.set(plugin.id, plugin);
 	}
 
 	/**
 	 * Unloads a LibreReader plugin by its name.
-	 * @param name The name of the plugin to unload.
+	 * @param plugin The plugin to unload.
 	 */
-	unload(name: string) {
-		this.#plugins.delete(name);
+	unload(plugin: LibreReaderPlugin) {
+		const cleanupFn = this.#cleanupFunctions.get(plugin.id);
+		if (cleanupFn) {
+			cleanupFn();
+			this.#cleanupFunctions.delete(plugin.id);
+		}
+
+		this.#plugins.delete(plugin.id);
 	}
 
 	/**
 	 * Disposes all loaded plugins.
 	 */
 	dispose() {
-		for (const pluginName of this.#plugins.keys()) {
-			this.unload(pluginName);
+		for (const plugin of this.#plugins.values()) {
+			this.unload(plugin);
 		}
+	}
+
+	#ensureBrowserEnvironment() {
+		if (typeof window === 'undefined') {
+			throw new Error(
+				'LibreReader plugins can only be loaded in browser environments. Make sure your components are mounted before registering any plugins.',
+			);
+		}
+	}
+
+	async #normalizeCleanupFn(cleanupFn: PluginCleanupFn) {
+		if (cleanupFn instanceof Promise) {
+			return await cleanupFn;
+		}
+
+		return cleanupFn;
 	}
 }

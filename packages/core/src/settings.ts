@@ -46,12 +46,12 @@ export type SettingsEntryRange = SettingsEntryCommon<'range', number> & {
 
 export type SettingsEntrySelect = SettingsEntryCommon<'select', string> & {
 	placeholder?: string;
-	options: (string | { label: string; value: string })[];
+	options: { label: string; value: string; metadata?: Record<string, unknown> }[];
 };
 
 export type SettingsEntryRadioGroup = SettingsEntryCommon<'radio-group', string> & {
 	variant: 'radio' | 'button';
-	options: (string | { label: string; value: string })[];
+	options: { label: string; value: string; metadata?: Record<string, unknown> }[];
 };
 
 export type SettingsEntryCheckbox = SettingsEntryCommon<'checkbox', boolean>;
@@ -127,6 +127,11 @@ export class LibreReaderSettingsManager {
 			store: DB_STORE_SETTINGS,
 			key: id,
 		});
+	}
+
+	getEntryValue<T extends SettingsEntryValue = SettingsEntryValue>(id: string): T {
+		const entry = this.#settingsEntries.get(id);
+		return entry?.value as T;
 	}
 
 	async sync({ emit = true, omitIds = [] }: SettingsSyncOptions = {}) {

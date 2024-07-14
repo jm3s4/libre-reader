@@ -1,7 +1,7 @@
 {
 	"name": "@libre-reader/plugin-mouse-gestures",
 	"version": "0.0.0",
-	"description": "Control de reader's behavior with mouse gestures",
+	"description": "Allows controlling de reader's behavior with mouse gestures",
 	"keywords": ["libre-reader", "reader", "speed-reader", "text-to-speech", "pdf", "epub", "mobi", "docx"],
 	"homepage": "https://github.com/jm2097/libre-reader/tree/main/packages/plugin-mouse-gestures#readme",
 	"bugs": {

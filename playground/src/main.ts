@@ -16,6 +16,7 @@ import { Parser } from '@libre-reader/parser-txt';
 import pluginBackup, { createBackupItem } from '@libre-reader/plugin-backup';
 import pluginEssentials from '@libre-reader/plugin-essentials';
 import pluginKeybindingsRecorder from '@libre-reader/plugin-keybindings-recorder';
+import pluginMouseGestures from '@libre-reader/plugin-mouse-gestures';
 import pluginOrp from '@libre-reader/plugin-orp';
 import pluginZenMode from '@libre-reader/plugin-zen-mode';
 
@@ -74,6 +75,7 @@ createReader({
 				}),
 			],
 		}),
+		pluginMouseGestures(),
 		pluginKeybindingsRecorder(),
 		pluginOrp(),
 	],
