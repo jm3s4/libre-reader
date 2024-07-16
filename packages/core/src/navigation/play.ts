@@ -12,8 +12,6 @@ export type PlayOptions = {
 };
 
 export function playFactory(dependencies: ILibreReaderNavigationDependencies): ILibreReaderNavigation['play'] {
-	const { hooks } = dependencies;
-
 	const goForward = goForwardFactory(dependencies);
 
 	/**
@@ -40,15 +38,13 @@ export function playFactory(dependencies: ILibreReaderNavigationDependencies): I
 			return undefined;
 		}
 
-		const next = goForward();
+		const next = await goForward();
 
 		if (next?.id === context.lastNode?.id) {
-			context.update(() => ({
+			await context.update(() => ({
 				isFinished: true,
 				isPlaying: false,
 			}));
-
-			hooks.emit('play:finish');
 		}
 
 		return next;
@@ -63,30 +59,32 @@ export function playFactory(dependencies: ILibreReaderNavigationDependencies): I
 	 * @returns An empty promise that resolves when the reader has reached the end
 	 */
 	return async ({ timer = libreReaderTimer }: PlayOptions = {}) => {
-		const { context } = dependencies;
+		const { context, hooks } = dependencies;
 
 		if (context.state.isPlaying) {
-			return Promise.resolve();
+			return false;
 		}
 
 		let skipTimer = context.state.checkpoint === 0 || !context.state.isFinished;
 
-		context.update((state) => ({
+		await context.update((state) => ({
 			isFinished: false,
 			isPlaying: true,
 			checkpoint: state.isFinished ? 0 : state.checkpoint,
 		}));
 
-		hooks.emit('play:start');
+		hooks.emit('navigation:play:start');
 
 		let next: LibreReaderNode | undefined;
 
 		do {
 			next = await playNext(timer, { skipTimer });
-			next && hooks.emit('play:nextIteration', next);
+			next && hooks.emit('navigation:play:iteration', next);
 			skipTimer = false;
 		} while (next && context.state.isPlaying);
 
-		hooks.emit('play:finish');
+		hooks.emit('navigation:play:finish');
+
+		return true;
 	};
 }

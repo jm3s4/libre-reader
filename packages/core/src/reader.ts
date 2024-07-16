@@ -21,48 +21,89 @@ export interface ILibreReader extends ILibreReaderNavigation {
 	controls: ILibreReaderControls;
 	keyBindings: ILibreReaderKeyBindings;
 	plugins: ILibreReaderPlugin;
-	rebootParser(parser: LibreReaderParser): void;
+	loadParser(parser: LibreReaderParser): void;
+	loadNodes(nodes: LibreReaderNode[]): void;
 	dispose(): void;
 }
+
+type LibreReaderInjectOptions = { navigation?: ILibreReaderNavigation } & Partial<
+	Pick<
+		ILibreReader,
+		| 'storage'
+		| 'hooks'
+		| 'settings'
+		| 'context'
+		| 'timerMutations'
+		| 'displayMutations'
+		| 'controls'
+		| 'keyBindings'
+		| 'plugins'
+	>
+>;
 
 export type LibreReaderBaseOptions = {
 	storage?: LibreReaderStorageOptions;
 	context?: LibreReaderContextOptions;
 	plugins?: LibreReaderPlugin[];
+	inject?: LibreReaderInjectOptions;
 };
 
 export type LibreReaderParserOptions = {
-	parser: LibreReaderParser;
+	parser?: LibreReaderParser;
 };
 
 export type LibreReaderNodesOptions = {
-	nodes: LibreReaderNode[];
+	nodes?: LibreReaderNode[];
 };
 
 export type LibreReaderOptions = LibreReaderBaseOptions & (LibreReaderParserOptions | LibreReaderNodesOptions);
 
 function createReaderFactory() {
 	return async (options: LibreReaderOptions): Promise<ILibreReader> => {
-		const storage = await createStorageFactory()(options.storage);
-		const hooks = createHooksFactory()();
-		const settings = createSettingsFactory({ storage, hooks })();
-		const context = createContextFactory({ storage, settings })(options.context);
-		const timerMutations = createTimerMutationsFactory()();
-		const displayMutations = createDisplayMutationsFactory()();
-		const navigation = createNavigationFactory({ hooks, settings, context, timerMutations })();
-		const keyBindings = createKeyBindingsFactory({ hooks, context, navigation })();
-		const controls = createControlsFactory({ hooks })();
-		const plugins = createPluginsFactory({
-			storage,
-			hooks,
-			settings,
-			context,
-			timerMutations,
-			displayMutations,
-			keyBindings,
-			controls,
-			...navigation,
-		})();
+		const storage = options.inject?.storage ?? (await createStorageFactory()(options.storage));
+		const hooks = options.inject?.hooks ?? createHooksFactory()();
+		const settings = options.inject?.settings ?? createSettingsFactory({ storage, hooks })();
+		const context = options.inject?.context ?? createContextFactory({ storage, settings })(options.context);
+		const timerMutations = options.inject?.timerMutations ?? createTimerMutationsFactory()();
+		const displayMutations = options.inject?.displayMutations ?? createDisplayMutationsFactory()();
+		const navigation =
+			options.inject?.navigation ?? createNavigationFactory({ hooks, settings, context, timerMutations })();
+		const keyBindings = options.inject?.keyBindings ?? createKeyBindingsFactory({ hooks, context, navigation })();
+		const controls = options.inject?.controls ?? createControlsFactory({ hooks })();
+
+		const loadParser = (parser: LibreReaderParser): void => {
+			context.reset();
+			_loadNodesLazily(parser);
+		};
+
+		const loadNodes = (nodes: LibreReaderNode[]): void => {
+			context.reset();
+			_loadNodesEagerly(nodes);
+		};
+
+		const dispose = (): void => {
+			storage.dispose();
+			hooks.dispose();
+			context.dispose();
+			plugins.dispose();
+		};
+
+		const plugins =
+			options.inject?.plugins ??
+			createPluginsFactory({
+				storage,
+				hooks,
+				settings,
+				context,
+				timerMutations,
+				displayMutations,
+				keyBindings,
+				controls,
+				...navigation,
+				loadNodes,
+				loadParser,
+				dispose,
+			})();
 
 		const _loadNodesEagerly = (nodes: LibreReaderNode[]) => {
 			for (const node of nodes ?? []) {
@@ -123,9 +164,9 @@ function createReaderFactory() {
 			}
 		};
 
-		if ('parser' in options) {
+		if ('parser' in options && options.parser) {
 			_loadNodesLazily(options.parser);
-		} else if ('nodes' in options) {
+		} else if ('nodes' in options && options.nodes) {
 			_loadNodesEagerly(options.nodes);
 		}
 
@@ -142,18 +183,9 @@ function createReaderFactory() {
 			controls,
 			plugins,
 			...navigation,
-
-			rebootParser(parser: LibreReaderParser) {
-				context.reset();
-				_loadNodesLazily(parser);
-			},
-
-			dispose() {
-				storage.dispose();
-				hooks.dispose();
-				context.dispose();
-				plugins.dispose();
-			},
+			loadParser,
+			loadNodes,
+			dispose,
 		};
 	};
 }

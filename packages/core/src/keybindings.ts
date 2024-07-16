@@ -6,9 +6,9 @@ import type { ILibreReaderNavigation } from './navigation.ts';
 export interface ILibreReaderKeyBindings {
 	getAll(): KeyBinding[];
 	isBound(key: string): boolean;
-	bind(binding: KeyBinding, options?: KeyBindBindOptions): void;
-	unbind(id: string, options?: KeyBindUnbindOptions): void;
-	clear(options?: KeyBindClearOptions): void;
+	bind(binding: KeyBinding, options?: BindOptions): void;
+	unbind(id: string, options?: UnbindOptions): void;
+	clear(options?: ClearOptions): void;
 }
 
 export interface ILibreReaderKeyBindingsDependencies {
@@ -32,15 +32,13 @@ const normalizeKey = (key: string) =>
 		.sort()
 		.join('+');
 
-type KeyBindCommonOptions = { emit?: boolean };
+type CommonOptions = { emit?: boolean };
 
-type KeyBindBindOptions = KeyBindCommonOptions & {
-	overwrite?: boolean;
-};
+type BindOptions = CommonOptions;
 
-type KeyBindUnbindOptions = KeyBindCommonOptions;
+type UnbindOptions = CommonOptions;
 
-type KeyBindClearOptions = KeyBindCommonOptions;
+type ClearOptions = CommonOptions;
 
 class KeyBindingsFactory implements ILibreReaderKeyBindings {
 	#dependencies: ILibreReaderKeyBindingsDependencies;
@@ -58,8 +56,8 @@ class KeyBindingsFactory implements ILibreReaderKeyBindings {
 		return this.getAll().some((binding) => binding.key === normalizeKey(key));
 	}
 
-	bind(binding: KeyBinding, options?: KeyBindBindOptions) {
-		const { emit = true, overwrite = false } = options ?? {};
+	bind(binding: KeyBinding, options?: BindOptions) {
+		const { emit = true } = options ?? {};
 
 		if (!binding.id) {
 			console.error('Cannot bind a key binding without an ID.');
@@ -85,15 +83,11 @@ class KeyBindingsFactory implements ILibreReaderKeyBindings {
 		const normalizedKey = normalizeKey(binding.key);
 
 		if (this.isBound(binding.key)) {
-			if (overwrite) {
-				this.unbind(binding.id);
-			} else {
-				const { name } = this.#bindings.get(binding.id) ?? {};
-				console.warn(
-					`The key "${binding.key}" is already bound to "${name}". The new binding for "${binding.name}" will be ignored by default. Use a different key or set the option "overwrite: true" to overwrite the existing binding.`,
-				);
-				return;
-			}
+			const { name } = this.#bindings.get(binding.id) ?? {};
+			console.warn(
+				`The key "${binding.key}" is already bound to "${name}". The new binding for "${binding.name}" will be ignored by default. Use a different key or set the option "overwrite: true" to overwrite the existing binding.`,
+			);
+			return;
 		}
 
 		hotkeys(normalizedKey, (event) => {
@@ -114,7 +108,7 @@ class KeyBindingsFactory implements ILibreReaderKeyBindings {
 		}
 	}
 
-	unbind(id: string, options?: KeyBindUnbindOptions) {
+	unbind(id: string, options?: UnbindOptions) {
 		const { emit = true } = options ?? {};
 
 		const binding = this.#bindings.get(id);
@@ -132,7 +126,7 @@ class KeyBindingsFactory implements ILibreReaderKeyBindings {
 		}
 	}
 
-	clear(options?: KeyBindClearOptions) {
+	clear(options?: ClearOptions) {
 		const { emit = true } = options ?? {};
 
 		for (const binding of this.#bindings.values()) {

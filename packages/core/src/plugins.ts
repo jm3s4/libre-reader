@@ -2,12 +2,12 @@ import type { ILibreReader } from './reader.ts';
 
 export interface ILibreReaderPlugin {
 	getAll(): LibreReaderPlugin[];
-	install(plugin: LibreReaderPlugin): void;
+	install(plugin: LibreReaderPlugin): Promise<void>;
 	uninstall(plugin: LibreReaderPlugin): void;
 	dispose(): void;
 }
 
-export interface ILibreReaderPluginDependencies extends Omit<ILibreReader, 'plugins' | 'rebootParser' | 'dispose'> {}
+export interface ILibreReaderPluginDependencies extends Omit<ILibreReader, 'plugins'> {}
 
 type PluginId = symbol;
 

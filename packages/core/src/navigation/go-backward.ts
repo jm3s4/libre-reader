@@ -1,23 +1,22 @@
-import { WPC_ID } from '../constants.ts';
 import type { ILibreReaderNavigation, ILibreReaderNavigationDependencies } from '../navigation.ts';
 
 export function goBackwardFactory(
 	dependencies: ILibreReaderNavigationDependencies,
 ): ILibreReaderNavigation['goBackward'] {
-	return () => {
-		const { context, settings } = dependencies;
+	return async () => {
+		const { context, hooks } = dependencies;
 
-		const wpc = settings.getEntryValue<number>(WPC_ID);
-
-		if (context.nodesList.size === 0 || wpc < 0) {
+		if (context.nodesList.size === 0 || context.wordsPerCycle < 0) {
 			return;
 		}
 
-		context.update((state) => ({
+		await context.update((state) => ({
 			...state,
-			checkpoint: Math.max(context.state.checkpoint - wpc, 0),
+			checkpoint: Math.max(context.state.checkpoint - context.wordsPerCycle, 0),
 		}));
 
-		return context.nodesList.get(context.state.checkpoint);
+		hooks.emit('navigation:goBackward');
+
+		return Promise.resolve(context.nodesList.get(context.state.checkpoint));
 	};
 }

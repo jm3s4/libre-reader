@@ -45,7 +45,6 @@ type SettingsEntryCommon<EntryType extends SettingsEntryType, ValueType extends 
 	metadata?: Record<string, string>;
 	tab?: string;
 	group?: string;
-	persist?: boolean;
 	if?: () => boolean;
 };
 
@@ -160,7 +159,7 @@ class LibreReaderSettingsFactory implements ILibreReaderSettings {
 
 		this.#entries.set(safeEntry.id, safeEntry);
 
-		if (persist && safeEntry.persist) {
+		if (persist) {
 			await this.#dependencies.storage.set<StoreSettingsEntry>(STORE, safeEntry.id, {
 				id: safeEntry.id,
 				value: safeEntry.value,
@@ -191,7 +190,7 @@ class LibreReaderSettingsFactory implements ILibreReaderSettings {
 
 		this.#entries.set(safeEntry.id, safeEntry);
 
-		if (persist && safeEntry.persist) {
+		if (persist) {
 			await this.#dependencies.storage.set<StoreSettingsEntry>(STORE, safeEntry.id, {
 				id: safeEntry.id,
 				value: safeEntry.value,
@@ -257,8 +256,7 @@ class LibreReaderSettingsFactory implements ILibreReaderSettings {
 
 	#getSafeEntry = (entry: SettingsEntry): SettingsEntry => {
 		const value = this.#getSafeValue(entry);
-		const persist = entry.persist ?? true;
-		return { ...entry, value, persist } as SettingsEntry;
+		return { ...entry, value } as SettingsEntry;
 	};
 
 	#getSafeValue = (entry: SettingsEntry): SettingsEntry['value'] => {

@@ -1,9 +1,11 @@
 import type { ILibreReaderNavigation, ILibreReaderNavigationDependencies } from '../navigation.ts';
 
 export function pauseFactory(dependencies: ILibreReaderNavigationDependencies): ILibreReaderNavigation['pause'] {
-	return () => {
-		const { context } = dependencies;
+	return async () => {
+		const { context, hooks } = dependencies;
 
-		context.update(() => ({ isPlaying: false }));
+		await context.update(() => ({ isPlaying: false }));
+
+		hooks.emit('navigation:pause');
 	};
 }

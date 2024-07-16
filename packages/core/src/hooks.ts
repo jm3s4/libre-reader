@@ -5,7 +5,8 @@ export interface ILibreReaderHooks {
 	dispose(): void;
 }
 
-type CallbackArg = unknown;
+// biome-ignore lint/suspicious/noExplicitAny: <explanation>
+type CallbackArg = any;
 
 type Callback = (...args: CallbackArg[]) => void;
 
@@ -42,11 +43,13 @@ class LibreReaderHooksFactory implements ILibreReaderHooks {
 	emit(hookName: string, ...args: CallbackArg[]) {
 		const listeners = this.#hooks.get(hookName);
 
-		for (const listener of listeners ?? []) {
-			listener.callback(...args);
+		if (listeners && listeners.length > 0) {
+			for (const listener of listeners ?? []) {
+				listener.callback(...args);
 
-			if (listener.once) {
-				this.off(hookName, listener.callback);
+				if (listener.once) {
+					this.off(hookName, listener.callback);
+				}
 			}
 		}
 	}

@@ -33,7 +33,6 @@ function createSettingsEntry(deps: ILibreReaderPluginDependencies, item: PluginB
 		group: item.label,
 		label: '',
 		value: '',
-		persist: false,
 		metadata: {
 			scope: SETTINGS_ENTRY_SCOPE,
 		},

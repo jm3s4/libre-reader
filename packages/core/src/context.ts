@@ -16,9 +16,9 @@ export interface ILibreReaderContext {
 	remainingNodes: number;
 	readingTime: number;
 	subscribe(subscriber: LibreReaderContextSubscriber): () => void;
-	set(newState: LibreReaderContextState): void;
-	update(updater: LibreReaderContextUpdater, options?: LibreReaderContextUpdateOptions): void;
-	reset(): void;
+	set(newState: LibreReaderContextState): Promise<void>;
+	update(updater: LibreReaderContextUpdater): Promise<void>;
+	reset(): Promise<void>;
 	getCurrentNodes(options?: GetCurrentNodesOptions): LibreReaderNode[];
 	getPrecedingNodes(options?: GetPrecedingNodesOptions): LibreReaderNode[];
 	getFollowingNodes(options?: GetFollowingNodesOptions): LibreReaderNode[];
@@ -39,7 +39,7 @@ export interface LibreReaderContextState {
 	hasLoadedAllNodes: boolean;
 }
 
-const defaultState = (): LibreReaderContextState => ({
+export const defaultState = (): LibreReaderContextState => ({
 	checkpoint: 0,
 	isFinished: true,
 	isPlaying: false,
@@ -60,13 +60,8 @@ type LibreReaderContextSubscriber = (state: LibreReaderContextState) => void;
 
 type LibreReaderContextUpdater = (state: LibreReaderContextState) => Partial<LibreReaderContextState>;
 
-type LibreReaderContextUpdateOptions = {
-	forceUpdate?: boolean;
-};
-
 export type GetCurrentNodesOptions = {
 	fromCheckpoint?: number;
-	size?: number;
 };
 
 export type GetPrecedingNodesOptions = {
@@ -74,10 +69,14 @@ export type GetPrecedingNodesOptions = {
 	size?: number;
 };
 
+const DEFAULT_GET_PRECEDING_NODES_SIZE = 10;
+
 export type GetFollowingNodesOptions = {
 	fromCheckpoint?: number;
 	size?: number;
 };
+
+const DEFAULT_GET_FOLLOWING_NODES_SIZE = 10;
 
 export type StoreContextStateCheckpoint = LibreReaderContextState['checkpoint'];
 
@@ -134,17 +133,15 @@ class LibreReaderContextFactory implements ILibreReaderContext {
 	}
 
 	get currentProgress() {
-		const totalNodes = this.nodesList.size;
-		if (totalNodes === 0) {
+		if (this.nodesList.size === 0) {
 			return 0;
 		}
 
-		return (this.#state.checkpoint / (totalNodes - 1)) * 100;
+		return (this.#state.checkpoint / (this.nodesList.size - 1)) * 100;
 	}
 
 	get remainingNodes() {
-		const totalNodes = this.nodesList.size;
-		return totalNodes - this.#state.checkpoint;
+		return this.nodesList.size - 1 - this.#state.checkpoint;
 	}
 
 	get readingTime() {
@@ -175,7 +172,7 @@ class LibreReaderContextFactory implements ILibreReaderContext {
 		this.#notifySubscribers();
 	}
 
-	async update(updater: LibreReaderContextUpdater, options?: LibreReaderContextUpdateOptions) {
+	async update(updater: LibreReaderContextUpdater) {
 		const newPartialState = updater(this.#state);
 		const newState = { ...this.#state, ...newPartialState };
 
@@ -188,7 +185,7 @@ class LibreReaderContextFactory implements ILibreReaderContext {
 		}
 
 		const isStateChanged = JSON.stringify(this.#state) !== JSON.stringify(newState);
-		if (options?.forceUpdate || isStateChanged) {
+		if (isStateChanged) {
 			this.#state = newState;
 			await this.#dependencies.storage.set(STORE, 'checkpoint', this.#state.checkpoint);
 			this.#notifySubscribers();
@@ -201,22 +198,9 @@ class LibreReaderContextFactory implements ILibreReaderContext {
 		this.#notifySubscribers();
 	}
 
-	async loadCheckpointFromStorage() {
-		const storedCheckpoint = await this.#dependencies.storage.get<StoreContextStateCheckpoint>(STORE, 'checkpoint');
-		this.update(() => ({ checkpoint: storedCheckpoint ?? defaultState().checkpoint }));
-	}
-
 	getCurrentNodes(options?: GetCurrentNodesOptions): LibreReaderNode[] {
 		const checkpoint = options?.fromCheckpoint ?? this.#state.checkpoint;
-
-		let checkpointLookup = checkpoint;
-
-		if (checkpoint < 0) {
-			checkpointLookup = 0;
-		} else if (checkpoint > this.#nodesList.size - 1) {
-			checkpointLookup = this.#nodesList.size - 1;
-		}
-
+		const checkpointLookup = Math.max(0, Math.min(checkpoint, this.#nodesList.size - 1));
 		const nodes: LibreReaderNode[] = [];
 
 		for (let i = 0; i < this.wordsPerCycle; i++) {
@@ -232,24 +216,17 @@ class LibreReaderContextFactory implements ILibreReaderContext {
 	}
 
 	getPrecedingNodes(options?: GetPrecedingNodesOptions): LibreReaderNode[] {
-		const checkpoint = options?.fromCheckpoint ?? this.#state.checkpoint;
-
-		let checkpointLookup = checkpoint;
-
-		if (checkpoint < 0) {
-			checkpointLookup = 0;
-		} else if (checkpoint > this.#nodesList.size - 1) {
-			checkpointLookup = this.#nodesList.size - 1;
-		}
+		const { fromCheckpoint = this.#state.checkpoint, size = DEFAULT_GET_PRECEDING_NODES_SIZE } = options ?? {};
+		const start = 1;
+		const end = start + size;
 
 		const precedingNodes: LibreReaderNode[] = [];
 
-		for (let i = 1; i <= (options?.size ?? 0); i++) {
-			const node = this.#nodesList.get(checkpointLookup - i);
+		for (let i = start; i < end; i++) {
+			const node = this.#nodesList.get(fromCheckpoint - i);
 			if (!node) {
 				break;
 			}
-
 			precedingNodes.unshift(node);
 		}
 
@@ -257,24 +234,16 @@ class LibreReaderContextFactory implements ILibreReaderContext {
 	}
 
 	getFollowingNodes(options?: GetFollowingNodesOptions): LibreReaderNode[] {
-		const checkpoint = options?.fromCheckpoint ?? this.#state.checkpoint;
-
-		let checkpointLookup = checkpoint;
-
-		if (checkpoint < 0) {
-			checkpointLookup = 0;
-		} else if (checkpoint > this.#nodesList.size - 1) {
-			checkpointLookup = this.#nodesList.size - 1;
-		}
-
+		const { fromCheckpoint = this.#state.checkpoint, size = DEFAULT_GET_FOLLOWING_NODES_SIZE } = options ?? {};
+		const start = Math.max(0, Math.min(fromCheckpoint, this.#nodesList.size - 1)) + this.wordsPerCycle;
+		const end = start + size;
 		const followingNodes: LibreReaderNode[] = [];
 
-		for (let i = this.wordsPerCycle; i <= (options?.size ?? 0); i++) {
-			const node = this.#nodesList.get(checkpointLookup + i);
+		for (let i = start; i < end; i++) {
+			const node = this.#nodesList.get(i);
 			if (!node) {
 				break;
 			}
-
 			followingNodes.push(node);
 		}
 
@@ -288,9 +257,11 @@ class LibreReaderContextFactory implements ILibreReaderContext {
 	}
 
 	#notifySubscribers() {
-		for (const notifySubscriber of this.#subscribers) {
-			notifySubscriber(this.#state);
-		}
+		queueMicrotask(() => {
+			for (const notifySubscriber of this.#subscribers) {
+				notifySubscriber(this.#state);
+			}
+		});
 	}
 }
 

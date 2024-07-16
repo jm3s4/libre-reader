@@ -1,6 +1,7 @@
 export type DisplayMutationCallback = (text: string) => string;
 
 export interface ILibreReaderDisplayMutations {
+	mutationCallbacks: Readonly<DisplayMutationCallback[]>;
 	registerMutationCallback(mutationCallback: DisplayMutationCallback): void;
 	unregisterMutationCallback(mutationCallback: DisplayMutationCallback): void;
 	clearMutationCallbacks(): void;
@@ -9,6 +10,10 @@ export interface ILibreReaderDisplayMutations {
 
 export class DisplayMutationsFactory implements ILibreReaderDisplayMutations {
 	#mutationCallbacks: DisplayMutationCallback[] = [];
+
+	get mutationCallbacks() {
+		return Object.freeze(this.#mutationCallbacks);
+	}
 
 	registerMutationCallback(mutationCallback: DisplayMutationCallback) {
 		this.#mutationCallbacks.push(mutationCallback);

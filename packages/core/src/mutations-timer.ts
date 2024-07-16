@@ -1,6 +1,7 @@
 export type TimerMutationCallback = (waitTimeInMs: number) => number;
 
 export interface ILibreReaderTimerMutations {
+	mutationCallbacks: Readonly<TimerMutationCallback[]>;
 	registerMutationCallback(mutationCallback: TimerMutationCallback): void;
 	unregisterMutationCallback(mutationCallback: TimerMutationCallback): void;
 	clearMutationCallbacks(): void;
@@ -9,6 +10,10 @@ export interface ILibreReaderTimerMutations {
 
 export class TimerMutationsFactory implements ILibreReaderTimerMutations {
 	#mutationCallbacks: TimerMutationCallback[] = [];
+
+	get mutationCallbacks() {
+		return Object.freeze(this.#mutationCallbacks);
+	}
 
 	registerMutationCallback(mutationCallback: TimerMutationCallback) {
 		this.#mutationCallbacks.push(mutationCallback);

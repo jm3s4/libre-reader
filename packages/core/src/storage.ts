@@ -1,10 +1,11 @@
 export interface ILibreReaderStorage {
+	db: IDBDatabase | null;
 	getAll<T>(store: string): Promise<T[]>;
 	get<T>(store: string, key: string): Promise<T | undefined>;
 	set<T>(store: string, key: string, value: T): Promise<void>;
 	delete(store: string, key: string): Promise<void>;
 	clear(store: string): Promise<void>;
-	dispose(): void;
+	dispose(options?: DisposeOptions): void;
 }
 
 export type LibreReaderStorageOptions = {
@@ -13,16 +14,26 @@ export type LibreReaderStorageOptions = {
 	dbStores?: string[];
 };
 
+const DEFAULT_DB_STORES = ['context', 'settings'];
+
 const defaultStorageOptions = (): LibreReaderStorageOptions => ({
 	dbName: 'libreReader',
 	dbVersion: 1,
-	dbStores: ['context', 'settings'],
+	dbStores: DEFAULT_DB_STORES,
 });
+
+type DisposeOptions = {
+	clearStores?: boolean;
+};
 
 class LibreReaderStorageFactory implements ILibreReaderStorage {
 	#options: LibreReaderStorageOptions;
 	#idb: IDBFactory;
 	#db: IDBDatabase | null = null;
+
+	get db() {
+		return this.#db;
+	}
 
 	constructor(idbFactory: IDBFactory, options?: LibreReaderStorageOptions) {
 		this.#idb = idbFactory || (typeof window !== 'undefined' ? window.indexedDB : global.indexedDB);
@@ -53,7 +64,13 @@ class LibreReaderStorageFactory implements ILibreReaderStorage {
 		return this.#performOperation<void, undefined>({ store, mode: 'readwrite', operation: 'clear' });
 	}
 
-	dispose() {
+	dispose(options?: DisposeOptions) {
+		if (options?.clearStores) {
+			for (const store of this.#db?.objectStoreNames || []) {
+				this.clear(store);
+			}
+		}
+
 		this.#db?.close();
 	}
 
@@ -72,7 +89,9 @@ class LibreReaderStorageFactory implements ILibreReaderStorage {
 			request.onupgradeneeded = () => {
 				const dbResult = request.result;
 
-				for (const store of this.#options.dbStores ?? []) {
+				const stores = [...DEFAULT_DB_STORES, ...(this.#options.dbStores ?? [])];
+
+				for (const store of stores) {
 					if (!dbResult.objectStoreNames.contains(store)) {
 						dbResult.createObjectStore(store);
 					}

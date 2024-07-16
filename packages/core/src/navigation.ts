@@ -6,19 +6,19 @@ import { goForwardFactory } from './navigation/go-forward.ts';
 import { goToEndFactory } from './navigation/go-to-end.ts';
 import { goToStartFactory } from './navigation/go-to-start.ts';
 import { pauseFactory } from './navigation/pause.ts';
-import { playFactory } from './navigation/play.ts';
+import { type PlayOptions, playFactory } from './navigation/play.ts';
 import { togglePlayFactory } from './navigation/toggle-play.ts';
 import type { LibreReaderNode } from './node.ts';
 import type { ILibreReaderSettings } from './settings.ts';
 
 export interface ILibreReaderNavigation {
-	play: () => Promise<void>;
-	pause: () => void;
+	play: (options?: PlayOptions) => Promise<boolean>;
+	pause: () => Promise<void>;
 	togglePlay: () => void;
-	goToStart: () => void;
-	goToEnd: () => void;
-	goBackward: () => LibreReaderNode | undefined;
-	goForward: () => LibreReaderNode | undefined;
+	goToStart: () => Promise<void>;
+	goToEnd: () => Promise<void>;
+	goBackward: () => Promise<LibreReaderNode | undefined>;
+	goForward: () => Promise<LibreReaderNode | undefined>;
 	// goToPreviousPage(): void;
 	// goToNextPage(): void;
 	// goToPreviousChapter(): void;
