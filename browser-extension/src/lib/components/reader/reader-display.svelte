@@ -45,7 +45,7 @@
 	}
 
 	reader.on('context:update', updateValue);
-	reader.on('provider:parameters:update', updateValue);
+	reader.on('parameters:update', updateValue);
 </script>
 
 <section class="radial-background grid place-items-center w-full h-full rounded overflow-hidden">

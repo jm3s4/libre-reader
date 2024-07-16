@@ -3,8 +3,8 @@ import { setupControls } from './setup-controls.ts';
 import { setupKeyBindings } from './setup-keybindings.ts';
 import { setupSettings } from './setup-settings.ts';
 
-export default definePlugin(async (reader) => {
-	await setupSettings(reader);
-	setupKeyBindings(reader);
-	setupControls(reader);
+export default definePlugin(async (deps) => {
+	await setupSettings(deps);
+	setupKeyBindings(deps);
+	setupControls(deps);
 });

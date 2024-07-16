@@ -1,4 +1,4 @@
-import { currentValue, definePlugin } from '@libre-reader/core';
+import { definePlugin } from '@libre-reader/core';
 
 const COMMA_REGEX = /,/;
 const PERIOD_REGEX = /\./;
@@ -8,7 +8,7 @@ const UNCOMMON_PUNCTUATION_REGEX = /[;:…–—•]/;
 const MATH_OPERATION_SYMBOL_REGEX = /[#%&=|°+\-*\/~^`<>≤≥≠√∞π]/;
 const BRACKET_REGEX = /[\[\]{}()]/;
 
-export default definePlugin((reader) => {
+export default definePlugin(({ context, timerMutations }) => {
 	const waitTimeDefinitions = [
 		{ regex: COMMA_REGEX, increasePercentage: 110 }, // Commas
 		{ regex: PERIOD_REGEX, increasePercentage: 200 }, // Periods
@@ -19,13 +19,11 @@ export default definePlugin((reader) => {
 		{ regex: BRACKET_REGEX, increasePercentage: 200 }, // Brackets
 	];
 
-	reader.api.timerMutations?.registerMutationCallback((waitTime) => {
-		const value = currentValue(reader);
-
+	timerMutations?.registerMutationCallback((waitTime) => {
 		let finalWaitTime = waitTime;
 
 		if (
-			value
+			context.currentText
 				.trim()
 				.split(' ')
 				.some((word) => word.length >= 10)
@@ -34,7 +32,7 @@ export default definePlugin((reader) => {
 		}
 
 		for (const { regex, increasePercentage } of waitTimeDefinitions) {
-			if (regex.test(value)) {
+			if (regex.test(context.currentText)) {
 				finalWaitTime += increaseWaitTime(waitTime, increasePercentage);
 				break;
 			}

@@ -1,51 +1,40 @@
 {
 	"name": "@libre-reader/core",
 	"version": "0.0.0",
-	"description": "Agnostic building blocks for LibreReader containing domain core logic",
-	"keywords": ["libre-reader", "reader", "speed-reader", "text-to-speech", "pdf", "epub", "mobi", "docx"],
-	"homepage": "https://github.com/jm2097/libre-reader/tree/main/packages/core#readme",
-	"bugs": {
-		"url": "https://github.com/jm2097/libre-reader/issues"
-	},
+	"author": "Juan Mesa <juanmesa2097@proton.me>",
 	"repository": {
 		"type": "git",
 		"url": "https://github.com/jm2097/libre-reader",
 		"directory": "packages/core"
 	},
-	"license": "MIT",
-	"author": "Juan Mesa <juanmesa2097@proton.me>",
-	"sideEffects": false,
-	"type": "module",
+	"main": "./dist/index.mjs",
+	"module": "./dist/index.mjs",
+	"devDependencies": {
+		"fake-indexeddb": "^6.0.0",
+		"idb-keyval": "^6.2.1"
+	},
 	"exports": {
 		".": {
 			"types": "./dist/index.d.ts",
 			"default": "./dist/index.mjs"
-		},
-		"./providers": {
-			"types": "./dist/providers/index.d.ts",
-			"default": "./dist/providers/index.mjs"
-		},
-		"./utils": {
-			"types": "./dist/utils/index.d.ts",
-			"default": "./dist/utils/index.mjs"
 		}
 	},
-	"main": "./dist/index.mjs",
-	"module": "./dist/index.mjs",
-	"types": "./dist/index.d.ts",
+	"bugs": {
+		"url": "https://github.com/jm2097/libre-reader/issues"
+	},
+	"description": "Building blocks for LibreReader containing domain core logic.",
 	"files": ["dist"],
+	"homepage": "https://github.com/jm2097/libre-reader/tree/main/packages/core#readme",
+	"keywords": ["libre-reader", "reader", "speed-reader", "text-to-speech", "pdf", "epub", "mobi", "docx"],
+	"license": "MIT",
+	"publishConfig": {
+		"access": "public"
+	},
 	"scripts": {
 		"build": "unbuild",
 		"stub": "unbuild --stub"
 	},
-	"publishConfig": {
-		"access": "public"
-	},
-	"dependencies": {
-		"hotkeys-js": "^3.13.7",
-		"perfect-debounce": "^1.0.0"
-	},
-	"devDependencies": {
-		"fake-indexeddb": "^6.0.0"
-	}
+	"sideEffects": false,
+	"type": "module",
+	"types": "./dist/index.d.ts"
 }

@@ -1,208 +1,94 @@
-import type { LibreReaderContextState } from './context.ts';
-import type { SettingsEntry } from './settings.ts';
+export interface ILibreReaderStorage {
+	getAll<T>(store: string): Promise<T[]>;
+	get<T>(store: string, key: string): Promise<T | undefined>;
+	set<T>(store: string, key: string, value: T): Promise<void>;
+	delete(store: string, key: string): Promise<void>;
+	clear(store: string): Promise<void>;
+	dispose(): void;
+}
 
-export const DB_NAME = 'libreReader';
-export const DB_VERSION = 1;
-
-export const DB_STORE_CONTEXT = 'context';
-export const DB_STORE_CONTEXT_CHECKPOINT_KEY = 'checkpoint';
-
-export const DB_STORE_SETTINGS = 'settings';
-
-type StoreOptions = {
-	store: string;
-	key: string;
+export type LibreReaderStorageOptions = {
+	dbName?: string;
+	dbVersion?: number;
+	dbStores?: string[];
 };
 
-type StoreGetAllOptions = Omit<StoreOptions, 'key'>;
+const defaultStorageOptions = (): LibreReaderStorageOptions => ({
+	dbName: 'libreReader',
+	dbVersion: 1,
+	dbStores: ['context', 'settings'],
+});
 
-type StoreGetOptions = StoreOptions;
-
-type StorePutOptions<T> = StoreOptions & { value: T };
-
-type StoreDeleteOptions = StoreOptions;
-
-type StoreClearOptions = Omit<StoreOptions, 'key'>;
-
-export type StoreContextCheckpoint = LibreReaderContextState['checkpoint'];
-
-export type StoreSettingsEntry<ValueType = unknown> = Required<
-	Pick<SettingsEntry, 'id' | 'metadata'> & { value: ValueType }
->;
-
-/**
- * Manages storage of LibreReader's application state (context and settings) using IndexedDB.
- */
-export class LibreReaderStorageManager {
+class LibreReaderStorageFactory implements ILibreReaderStorage {
+	#options: LibreReaderStorageOptions;
+	#idb: IDBFactory;
 	#db: IDBDatabase | null = null;
-	#indexedDB: IDBFactory;
 
-	/**
-	 * Initializes the storage manager using the specified IndexedDB factory.
-	 *
-	 * @param indexedDB The IndexedDB factory to use for storage.
-	 */
-	constructor(indexedDB?: IDBFactory) {
-		this.#indexedDB = indexedDB || (typeof window !== 'undefined' ? window.indexedDB : global.indexedDB);
-		this.#initDatabase();
+	constructor(idbFactory: IDBFactory, options?: LibreReaderStorageOptions) {
+		this.#idb = idbFactory || (typeof window !== 'undefined' ? window.indexedDB : global.indexedDB);
+		this.#options = { ...defaultStorageOptions(), ...options };
 	}
 
-	/**
-	 * Retrieves all values from the specified store.
-	 *
-	 * @param options.store {@link StoreGetAllOptions.store}
-	 *
-	 * @returns A promise that resolves with the retrieved values or an empty array if none found.
-	 */
-	getAll<T>({ store }: StoreGetAllOptions): Promise<T[]> {
-		return this.#performOperation<T[], undefined>({
-			store,
-			mode: 'readonly',
-			operation: 'getAll',
-		});
+	async init() {
+		this.#db = await this.#initDatabase();
 	}
 
-	/**
-	 * Retrieves a value from the specified store by key.
-	 *
-	 * @param options.store {@link StoreGetOptions.store}
-	 * @param options.key {@link StoreGetOptions.key}
-	 *
-	 * @returns A promise that resolves with the retrieved value or undefined if not found.
-	 */
-	get<T>({ store, key }: StoreGetOptions): Promise<T | undefined> {
-		return this.#performOperation<T, undefined>({
-			store,
-			key,
-			mode: 'readonly',
-			operation: 'get',
-		});
+	getAll<T>(store: string) {
+		return this.#performOperation<T[], undefined>({ store, mode: 'readonly', operation: 'getAll' });
 	}
 
-	/**
-	 * Stores a value in the specified store by key.
-	 *
-	 * @param options.store {@link StorePutOptions.store}
-	 * @param options.key {@link StorePutOptions.key}
-	 * @param options.value {@link StorePutOptions.value}
-	 *
-	 * @returns A promise that resolves with the retrieved value or undefined if not found.
-	 */
-	put<T>({ store, key, value }: StorePutOptions<T>): Promise<void> {
-		return this.#performOperation<void, T>({
-			store,
-			key,
-			value,
-			mode: 'readwrite',
-			operation: 'put',
-		});
+	get<T>(store: string, key: string) {
+		return this.#performOperation<T, undefined>({ store, key, mode: 'readonly', operation: 'get' });
 	}
 
-	/**
-	 * Deletes a value from the specified store by key.
-	 *
-	 * @param options.store {@link StoreDeleteOptions.store}
-	 * @param options.key {@link StoreDeleteOptions.key}
-	 *
-	 * @returns A promise that resolves when the value is successfully deleted.
-	 */
-	delete({ store, key }: StoreDeleteOptions): Promise<void> {
-		return this.#performOperation<void, undefined>({
-			store,
-			key,
-			mode: 'readwrite',
-			operation: 'delete',
-		});
+	set<T>(store: string, key: string, value: T) {
+		return this.#performOperation<void, T>({ store, key, value, mode: 'readwrite', operation: 'set' });
 	}
 
-	/**
-	 * Clears all values from the specified store.
-	 *
-	 * @param options.store {@link StoreDeleteOptions.store}
-	 *
-	 * @returns A promise that resolves when the store is successfully cleared.
-	 */
-	clear({ store }: StoreClearOptions): Promise<void> {
-		return this.#performOperation<void, undefined>({
-			store,
-			mode: 'readwrite',
-			operation: 'clear',
-		});
+	delete(store: string, key: string) {
+		return this.#performOperation<void, undefined>({ store, key, mode: 'readwrite', operation: 'delete' });
 	}
 
-	/**
-	 * Disposes of the storage manager, closing the IndexedDB connection.
-	 */
+	clear(store: string) {
+		return this.#performOperation<void, undefined>({ store, mode: 'readwrite', operation: 'clear' });
+	}
+
 	dispose() {
 		this.#db?.close();
 	}
 
-	/**
-	 * Initializes the IndexedDB database connection.
-	 * - Opens a connection to the database using the provided `DB_NAME` and `DB_VERSION`.
-	 * - If the database doesn't exist or needs an upgrade, it creates object stores for context and settings.
-	 *
-	 * @returns {Promise<void>} A promise that resolves when the database is initialized.
-	 *
-	 * @throws {DOMException} If an error occurs during the opening or upgrading of the database.
-	 */
-	async #initDatabase(): Promise<void> {
+	async #initDatabase(): Promise<IDBDatabase> {
 		return new Promise((resolve, reject) => {
-			const request = this.#indexedDB.open(DB_NAME, DB_VERSION);
+			const request = this.#idb.open(this.#options.dbName as string, this.#options.dbVersion);
 
 			request.onerror = () => {
 				reject(request.error);
 			};
 
 			request.onsuccess = () => {
-				this.#db = request.result;
-				resolve();
+				resolve(request.result);
 			};
 
 			request.onupgradeneeded = () => {
-				const db = request.result;
+				const dbResult = request.result;
 
-				if (!db.objectStoreNames.contains(DB_STORE_CONTEXT)) {
-					db.createObjectStore(DB_STORE_CONTEXT);
+				for (const store of this.#options.dbStores ?? []) {
+					if (!dbResult.objectStoreNames.contains(store)) {
+						dbResult.createObjectStore(store);
+					}
 				}
 
-				if (!db.objectStoreNames.contains(DB_STORE_SETTINGS)) {
-					db.createObjectStore(DB_STORE_SETTINGS);
-				}
+				resolve(dbResult);
 			};
 		});
 	}
 
-	/**
-	 * Ensures that the database is ready for use.
-	 * - If the database connection (`#db`) is not established, it calls `#initDatabase` to initialize it.
-	 *
-	 * @returns A promise that resolves when the database is ready.
-	 */
 	async #ensureDatabaseReady(): Promise<void> {
-		if (!this.#db) {
-			await this.#initDatabase();
+		if (this.#db) {
+			this.#db = await this.#initDatabase();
 		}
 	}
 
-	/**
-	 * Performs a generic operation on the IndexedDB object store.
-	 *
-	 * @template ReturnType The expected return type of the operation (if applicable).
-	 * @template ValueType The type of the value to store when using the 'put' operation.
-	 *
-	 * @param options The options for the database operation.
-	 * @param options.store {@link StoreOptions.store}
-	 * @param options.key (Optional) {@link StoreOptions.key}
-	 * @param options.value (Optional) {@link StorePutOptions.value}
-	 * @param options.mode The transaction mode (e.g., 'readonly', 'readwrite').
-	 * @param options.operation The type of operation to perform ('get', 'put', 'delete', or 'clear').
-	 *
-	 * @returns A Promise that resolves with the result of the operation or `undefined` for non-'get' operations.
-	 *          If the operation is 'get', the resolved value will be of type `ReturnType`.
-	 *
-	 * @throws {Error} If an unsupported operation is specified or if an error occurs during the IndexedDB operation.
-	 */
 	async #performOperation<ReturnType, ValueType>({
 		store,
 		key,
@@ -214,9 +100,10 @@ export class LibreReaderStorageManager {
 		key?: string;
 		value?: ValueType;
 		mode: IDBTransactionMode;
-		operation: 'getAll' | 'get' | 'put' | 'delete' | 'clear';
+		operation: 'getAll' | 'get' | 'set' | 'delete' | 'clear';
 	}): Promise<ReturnType> {
 		await this.#ensureDatabaseReady();
+
 		return new Promise((resolve, reject) => {
 			// biome-ignore lint/style/noNonNullAssertion: <explanation>
 			const tx = this.#db!.transaction([store], mode);
@@ -230,7 +117,7 @@ export class LibreReaderStorageManager {
 				case 'get':
 					request = objectStore.get(key as string);
 					break;
-				case 'put':
+				case 'set':
 					request = objectStore.put(value, key);
 					break;
 				case 'delete':
@@ -247,4 +134,14 @@ export class LibreReaderStorageManager {
 			request.onsuccess = () => resolve(['getAll', 'get'].includes(operation) ? request.result : undefined);
 		});
 	}
+}
+
+export function createStorageFactory(idbFactory?: IDBFactory) {
+	const indexedDB = idbFactory || (typeof window !== 'undefined' ? window.indexedDB : global.indexedDB);
+
+	return async (options?: LibreReaderStorageOptions) => {
+		const factory = new LibreReaderStorageFactory(indexedDB, options);
+		await factory.init();
+		return factory;
+	};
 }

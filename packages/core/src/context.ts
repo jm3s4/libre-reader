@@ -1,168 +1,181 @@
+import { DEFAULT_WPC, DEFAULT_WPM, WPC_ID, WPM_ID } from './constants.ts';
 import type { LibreReaderNode } from './node.ts';
-import type { LibreReader } from './reader.ts';
-import {
-	type ContextStoreCheckpoint,
-	DB_STORE_CONTEXT,
-	DB_STORE_CONTEXT_CHECKPOINT_KEY,
-	type LibreReaderStorageManager,
-} from './storage.ts';
+import type { ILibreReaderSettings } from './settings.ts';
+import type { ILibreReaderStorage } from './storage.ts';
 
-/**
- * Represents the comprehensive state of the LibreReaderContext, encapsulating information
- * about the reader's progress, status, and user interaction state.
- */
-export type LibreReaderContextState = {
-	/**
-	 * The current checkpoint within the content being read.
-	 *
-	 * Typically represents the word index that can be used to resume
-	 * reading from a previous point.
-	 */
+export interface ILibreReaderContext {
+	state: Readonly<LibreReaderContextState>;
+	nodesList: Readonly<Map<number, LibreReaderNode>>;
+	wordsPerMinute: number;
+	wordsPerCycle: number;
+	firstNode: LibreReaderNode | undefined;
+	lastNode: LibreReaderNode | undefined;
+	currentNode: LibreReaderNode | undefined;
+	currentText: string;
+	currentProgress: number;
+	remainingNodes: number;
+	readingTime: number;
+	subscribe(subscriber: LibreReaderContextSubscriber): () => void;
+	set(newState: LibreReaderContextState): void;
+	update(updater: LibreReaderContextUpdater, options?: LibreReaderContextUpdateOptions): void;
+	reset(): void;
+	getCurrentNodes(options?: GetCurrentNodesOptions): LibreReaderNode[];
+	getPrecedingNodes(options?: GetPrecedingNodesOptions): LibreReaderNode[];
+	getFollowingNodes(options?: GetFollowingNodesOptions): LibreReaderNode[];
+	dispose(): void;
+}
+
+export interface ILibreReaderContextDependencies {
+	storage: ILibreReaderStorage;
+	settings: ILibreReaderSettings;
+}
+
+export interface LibreReaderContextState {
 	checkpoint: number;
-
-	/**
-	 * Indicates whether the user has finished reading the entire content.
-	 */
 	isFinished: boolean;
-
-	/**
-	 * Indicates whether the reader is currently in "play" mode,
-	 * automatically advancing through the content.
-	 */
 	isPlaying: boolean;
-
-	/**
-	 * Specifies whether the reader is currently the primary focus of the user's interaction.
-	 *
-	 * This is typically used to determine if keyboard bindings should be active
-	 * or if other UI elements (e.g., settings menus) are taking precedence.
-	 *
-	 * @remarks
-	 * - The value is automatically set to `true` whenever there's an interaction with the reader.
-	 */
 	isFocused: boolean;
-
-	/**
-	 * Indicates whether the first set of content nodes has been loaded into the reader.
-	 *
-	 * This is often used to manage initial loading states and display placeholders
-	 * while the reader is preparing the content for display.
-	 */
 	hasLoadedFirstNodes: boolean;
-
-	/**
-	 * Indicates whether all content nodes have been fully loaded into the reader.
-	 *
-	 * This is usually used to determine when to remove loading indicators and
-	 * enable full interaction with the entire content.
-	 */
 	hasLoadedAllNodes: boolean;
-};
+}
 
 const defaultState = (): LibreReaderContextState => ({
 	checkpoint: 0,
-	isFocused: true,
 	isFinished: true,
 	isPlaying: false,
+	isFocused: true,
 	hasLoadedFirstNodes: false,
 	hasLoadedAllNodes: false,
 });
 
-export type LibreReaderContextSubscriber = (state: LibreReaderContextState) => void;
+export type LibreReaderContextOptions = {
+	initialState?: Partial<Pick<LibreReaderContextState, 'checkpoint' | 'isFinished' | 'isPlaying' | 'isFocused'>>;
+};
+
+const defaultOptions = (): LibreReaderContextOptions => ({
+	initialState: defaultState(),
+});
+
+type LibreReaderContextSubscriber = (state: LibreReaderContextState) => void;
+
+type LibreReaderContextUpdater = (state: LibreReaderContextState) => Partial<LibreReaderContextState>;
 
 type LibreReaderContextUpdateOptions = {
-	/**
-	 * If `true`, the context will be forced to update even if the state hasn't changed.
-	 * This can be useful when you want to trigger an update in response to an external event
-	 * and notify subscribers to trigger a change detection.
-	 */
 	forceUpdate?: boolean;
 };
 
-export type LibreReaderContextStoreCheckpoint = Required<Pick<LibreReaderContextState, 'checkpoint'>>;
+export type GetCurrentNodesOptions = {
+	fromCheckpoint?: number;
+	size?: number;
+};
 
-/**
- * The central global context object that stores the state, nodes, and configuration for a LibreReader instance.
- * It manages the reading progress, and provides access to the reader's providers that can be used to modify the reader's behavior.
- */
-export class LibreReaderContextManager {
-	#reader: LibreReader;
-	#readerStorage: LibreReaderStorageManager;
+export type GetPrecedingNodesOptions = {
+	fromCheckpoint?: number;
+	size?: number;
+};
 
-	#state: LibreReaderContextState = defaultState();
+export type GetFollowingNodesOptions = {
+	fromCheckpoint?: number;
+	size?: number;
+};
+
+export type StoreContextStateCheckpoint = LibreReaderContextState['checkpoint'];
+
+const STORE = 'context';
+
+class LibreReaderContextFactory implements ILibreReaderContext {
+	#dependencies: ILibreReaderContextDependencies;
+	#options: LibreReaderContextOptions;
 	#nodesList = new Map<number, LibreReaderNode>();
 	#subscribers = new Set<LibreReaderContextSubscriber>();
+	#state: LibreReaderContextState;
 
-	/**
-	 * Returns a read-only snapshot of the current context state.
-	 */
-	get snapshot(): Readonly<LibreReaderContextState> {
+	get state() {
 		return Object.freeze(this.#state);
 	}
 
-	/**
-	 * Returns a read-only snapshot of the current nodes list.
-	 */
-	get nodesList(): Readonly<Map<number, LibreReaderNode>> {
-		return this.#nodesList;
+	get nodesList() {
+		return Object.freeze(this.#nodesList);
 	}
 
-	constructor(reader: LibreReader, readerStorage: LibreReaderStorageManager) {
-		this.#reader = reader;
-		this.#readerStorage = readerStorage;
-
-		this.loadCheckpointFromStorage();
+	get wordsPerMinute() {
+		const { settings } = this.#dependencies;
+		return settings.getEntryValue<number>(WPM_ID) ?? DEFAULT_WPM;
 	}
 
-	/**
-	 * Subscribes to the context state changes.
-	 * @param subscriber A function that will be called whenever the context state changes.
-	 * @returns A cleanup function that can be used to unsubscribe.
-	 */
+	get wordsPerCycle() {
+		const { settings } = this.#dependencies;
+		return settings.getEntryValue<number>(WPC_ID) ?? DEFAULT_WPC;
+	}
+
+	get firstNode() {
+		return this.#nodesList.get(0);
+	}
+
+	get lastNode() {
+		return this.#nodesList.get(this.#nodesList.size - 1);
+	}
+
+	get currentNode() {
+		return this.#nodesList.get(this.#state.checkpoint);
+	}
+
+	get currentText() {
+		let value = '';
+
+		for (let i = 0; i < this.wordsPerCycle; i++) {
+			const node = this.nodesList.get(this.#state.checkpoint + i);
+			if (node) {
+				value += `${node.value} `;
+			}
+		}
+
+		return value.trim();
+	}
+
+	get currentProgress() {
+		const totalNodes = this.nodesList.size;
+		if (totalNodes === 0) {
+			return 0;
+		}
+
+		return (this.#state.checkpoint / (totalNodes - 1)) * 100;
+	}
+
+	get remainingNodes() {
+		const totalNodes = this.nodesList.size;
+		return totalNodes - this.#state.checkpoint;
+	}
+
+	get readingTime() {
+		return Math.ceil(this.remainingNodes / this.wordsPerMinute);
+	}
+
+	constructor(dependencies: ILibreReaderContextDependencies, options?: LibreReaderContextOptions) {
+		this.#dependencies = dependencies;
+		this.#options = { ...defaultOptions(), ...(options ?? {}) };
+		this.#state = this.#options.initialState as LibreReaderContextState;
+
+		this.#dependencies.storage.get<StoreContextStateCheckpoint>(STORE, 'checkpoint').then((checkpoint) => {
+			this.update(() => ({
+				checkpoint: checkpoint ?? this.#state.checkpoint,
+			}));
+		});
+	}
+
 	subscribe(subscriber: LibreReaderContextSubscriber) {
 		this.#subscribers.add(subscriber);
 		subscriber(this.#state);
-		return () => {
-			this.#subscribers.delete(subscriber);
-		};
+		return () => this.#subscribers.delete(subscriber);
 	}
 
-	async loadCheckpointFromStorage() {
-		const contextStoreCheckpoint = await this.#readerStorage.get<ContextStoreCheckpoint>({
-			store: DB_STORE_CONTEXT,
-			key: DB_STORE_CONTEXT_CHECKPOINT_KEY,
-		});
-
-		this.update(() => ({
-			checkpoint: contextStoreCheckpoint ?? this.#state.checkpoint,
-		}));
-	}
-
-	/**
-	 * Sets a new context state to the provided value and notifies subscribers.
-	 * @param state The new context state.
-	 */
-	async set(state: LibreReaderContextState) {
-		this.#state = state;
-
-		await this.#readerStorage.put<ContextStoreCheckpoint>({
-			store: DB_STORE_CONTEXT,
-			key: DB_STORE_CONTEXT_CHECKPOINT_KEY,
-			value: state.checkpoint,
-		});
-
+	async set(newState: LibreReaderContextState) {
+		this.#state = newState;
+		await this.#dependencies.storage.set(STORE, 'checkpoint', this.#state.checkpoint);
 		this.#notifySubscribers();
 	}
 
-	/**
-	 * Updates the context state based on the provided updater function.
-	 * @param updater A function that receives the current state and returns the new state.
-	 * @param options.forceUpdate {@link LibreReaderContextUpdateOptions.forceUpdate}
-	 */
-	async update(
-		updater: (state: LibreReaderContextState) => Partial<LibreReaderContextState>,
-		options?: LibreReaderContextUpdateOptions,
-	) {
+	async update(updater: LibreReaderContextUpdater, options?: LibreReaderContextUpdateOptions) {
 		const newPartialState = updater(this.#state);
 		const newState = { ...this.#state, ...newPartialState };
 
@@ -177,45 +190,112 @@ export class LibreReaderContextManager {
 		const isStateChanged = JSON.stringify(this.#state) !== JSON.stringify(newState);
 		if (options?.forceUpdate || isStateChanged) {
 			this.#state = newState;
-
-			await this.#readerStorage.put<ContextStoreCheckpoint>({
-				store: DB_STORE_CONTEXT,
-				key: DB_STORE_CONTEXT_CHECKPOINT_KEY,
-				value: newState.checkpoint,
-			});
-
+			await this.#dependencies.storage.set(STORE, 'checkpoint', this.#state.checkpoint);
 			this.#notifySubscribers();
 		}
 	}
 
-	/** Resets the context to its initial state. */
 	async reset() {
 		this.#state = defaultState();
-
-		await this.#readerStorage.put<ContextStoreCheckpoint>({
-			store: DB_STORE_CONTEXT,
-			key: DB_STORE_CONTEXT_CHECKPOINT_KEY,
-			value: this.#state.checkpoint,
-		});
-
+		await this.#dependencies.storage.set(STORE, 'checkpoint', this.#state.checkpoint);
 		this.#notifySubscribers();
 	}
 
-	/**
-	 * Resets the context to its initial state and clears the nodes list and subscribers.
-	 */
+	async loadCheckpointFromStorage() {
+		const storedCheckpoint = await this.#dependencies.storage.get<StoreContextStateCheckpoint>(STORE, 'checkpoint');
+		this.update(() => ({ checkpoint: storedCheckpoint ?? defaultState().checkpoint }));
+	}
+
+	getCurrentNodes(options?: GetCurrentNodesOptions): LibreReaderNode[] {
+		const checkpoint = options?.fromCheckpoint ?? this.#state.checkpoint;
+
+		let checkpointLookup = checkpoint;
+
+		if (checkpoint < 0) {
+			checkpointLookup = 0;
+		} else if (checkpoint > this.#nodesList.size - 1) {
+			checkpointLookup = this.#nodesList.size - 1;
+		}
+
+		const nodes: LibreReaderNode[] = [];
+
+		for (let i = 0; i < this.wordsPerCycle; i++) {
+			const node = this.#nodesList.get(checkpointLookup + i);
+			if (!node) {
+				break;
+			}
+
+			nodes.push(node);
+		}
+
+		return nodes;
+	}
+
+	getPrecedingNodes(options?: GetPrecedingNodesOptions): LibreReaderNode[] {
+		const checkpoint = options?.fromCheckpoint ?? this.#state.checkpoint;
+
+		let checkpointLookup = checkpoint;
+
+		if (checkpoint < 0) {
+			checkpointLookup = 0;
+		} else if (checkpoint > this.#nodesList.size - 1) {
+			checkpointLookup = this.#nodesList.size - 1;
+		}
+
+		const precedingNodes: LibreReaderNode[] = [];
+
+		for (let i = 1; i <= (options?.size ?? 0); i++) {
+			const node = this.#nodesList.get(checkpointLookup - i);
+			if (!node) {
+				break;
+			}
+
+			precedingNodes.unshift(node);
+		}
+
+		return precedingNodes;
+	}
+
+	getFollowingNodes(options?: GetFollowingNodesOptions): LibreReaderNode[] {
+		const checkpoint = options?.fromCheckpoint ?? this.#state.checkpoint;
+
+		let checkpointLookup = checkpoint;
+
+		if (checkpoint < 0) {
+			checkpointLookup = 0;
+		} else if (checkpoint > this.#nodesList.size - 1) {
+			checkpointLookup = this.#nodesList.size - 1;
+		}
+
+		const followingNodes: LibreReaderNode[] = [];
+
+		for (let i = this.wordsPerCycle; i <= (options?.size ?? 0); i++) {
+			const node = this.#nodesList.get(checkpointLookup + i);
+			if (!node) {
+				break;
+			}
+
+			followingNodes.push(node);
+		}
+
+		return followingNodes;
+	}
+
 	dispose() {
 		this.#state = defaultState();
 		this.#nodesList.clear();
 		this.#subscribers.clear();
 	}
 
-	/**
-	 * Notifies all subscribers of the context state changes.
-	 */
 	#notifySubscribers() {
 		for (const notifySubscriber of this.#subscribers) {
 			notifySubscriber(this.#state);
 		}
 	}
+}
+
+export function createContextFactory(dependencies: ILibreReaderContextDependencies) {
+	return (options?: LibreReaderContextOptions): ILibreReaderContext => {
+		return new LibreReaderContextFactory(dependencies, options);
+	};
 }

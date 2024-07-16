@@ -1,11 +1,14 @@
 export type DisplayMutationCallback = (text: string) => string;
 
-export class DisplayMutationsProvider {
-	#mutationCallbacks: DisplayMutationCallback[] = [];
+export interface ILibreReaderDisplayMutations {
+	registerMutationCallback(mutationCallback: DisplayMutationCallback): void;
+	unregisterMutationCallback(mutationCallback: DisplayMutationCallback): void;
+	clearMutationCallbacks(): void;
+	applyMutations(text: string): string;
+}
 
-	get mutationCallbacks() {
-		return this.#mutationCallbacks;
-	}
+export class DisplayMutationsFactory implements ILibreReaderDisplayMutations {
+	#mutationCallbacks: DisplayMutationCallback[] = [];
 
 	registerMutationCallback(mutationCallback: DisplayMutationCallback) {
 		this.#mutationCallbacks.push(mutationCallback);
@@ -28,4 +31,10 @@ export class DisplayMutationsProvider {
 
 		return mutatedText;
 	}
+}
+
+export function createDisplayMutationsFactory() {
+	return () => {
+		return new DisplayMutationsFactory();
+	};
 }

@@ -1,6 +1,6 @@
-import type { LibreReader } from '@libre-reader/core';
+import type { ILibreReaderPluginDependencies } from '@libre-reader/core';
 
-export function goBackward(reader: LibreReader) {
-	reader.pause();
-	reader.goBackward();
+export function goBackward({ pause, goBackward }: ILibreReaderPluginDependencies) {
+	pause();
+	goBackward();
 }

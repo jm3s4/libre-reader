@@ -13,24 +13,24 @@ export function withControls() {
 }
 
 function mountControls(reader: LibreReader, container: HTMLElement): void {
-	const { context, api } = reader;
+	const { context, controls, hooks } = reader;
 
 	const controlsLeft = signal<Control[]>([]);
 	const controlsCenter = signal<Control[]>([]);
 	const controlsRight = signal<Control[]>([]);
 
 	const updateControls = () => {
-		controlsLeft.value = api.controls.controlsLeft ?? [];
-		controlsCenter.value = api.controls.controlsCenter ?? [];
-		controlsRight.value = api.controls.controlsRight ?? [];
+		controlsLeft.value = controls.getAll()?.filter((control) => control.position === 'left') ?? [];
+		controlsCenter.value = controls.getAll()?.filter((control) => control.position === 'center') ?? [];
+		controlsRight.value = controls.getAll()?.filter((control) => control.position === 'right') ?? [];
 	};
 
 	context.subscribe(updateControls);
-	reader.on('provider:controls:add', updateControls);
-	reader.on('provider:controls:update', updateControls);
-	reader.on('provider:controls:move', updateControls);
-	reader.on('provider:controls:remove', updateControls);
-	reader.on('provider:controls:clear', updateControls);
+	hooks.on('controls:add', updateControls);
+	hooks.on('controls:update', updateControls);
+	hooks.on('controls:move', updateControls);
+	hooks.on('controls:remove', updateControls);
+	hooks.on('controls:clear', updateControls);
 
 	render(
 		container,
@@ -46,8 +46,8 @@ function mountControls(reader: LibreReader, container: HTMLElement): void {
 
 function renderControls(reader: LibreReader, controls: Control[]) {
 	return controls
-		.filter((control) => (control.if ? control.if(reader) : true))
-		.map((control) => Button(control, (event) => control.onClick(reader, event)));
+		.filter((control) => (control.if ? control.if(reader.context.state) : true))
+		.map((control) => Button(control, (event) => control.onClick(event)));
 }
 
 const Button = (control: Control, handler: (event: MouseEvent) => void) => html`

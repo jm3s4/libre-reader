@@ -1,4 +1,4 @@
-import { type SettingsEntryCustom, definePlugin } from '@libre-reader/core';
+import { type ILibreReaderPluginDependencies, type SettingsEntryCustom, definePlugin } from '@libre-reader/core';
 import { handleOnMount } from './handle-onmount.ts';
 import { handleRender } from './handle-render.ts';
 import { exportStore } from './store-export.ts';
@@ -8,12 +8,12 @@ import type { PluginBackupConfig, PluginBackupConfigItem } from './types.ts';
 
 const SETTINGS_ENTRY_SCOPE = 'plugin-backup';
 
-export default definePlugin<PluginBackupConfig>(async (reader, config) => {
+export default definePlugin<PluginBackupConfig>(async (deps, config) => {
 	const items = config?.items ?? [];
 
 	for (const item of items) {
-		const entry = createSettingsEntry(item);
-		await reader.settings.addEntry(entry);
+		const entry = createSettingsEntry(deps, item);
+		await deps.settings.addEntry(entry);
 	}
 });
 
@@ -25,7 +25,7 @@ export function createBackupItem<StoreDataType>(item: PluginBackupConfigItem<Sto
 	};
 }
 
-function createSettingsEntry(item: PluginBackupConfigItem): SettingsEntryCustom {
+function createSettingsEntry(deps: ILibreReaderPluginDependencies, item: PluginBackupConfigItem): SettingsEntryCustom {
 	return {
 		id: item.store,
 		tab: 'Backup',
@@ -38,18 +38,18 @@ function createSettingsEntry(item: PluginBackupConfigItem): SettingsEntryCustom 
 			scope: SETTINGS_ENTRY_SCOPE,
 		},
 		render: () => handleRender(item),
-		onMount: (reader, element) =>
+		onMount: (element) =>
 			handleOnMount({
 				item,
 				element,
 				onImport: async () => {
-					await importStore(reader, item);
+					await importStore(deps, item);
 				},
 				onExport: async () => {
-					await exportStore(reader, item);
+					await exportStore(deps, item);
 				},
 				onReset: async () => {
-					await resetStore(reader, item);
+					await resetStore(deps, item);
 				},
 			}),
 	};

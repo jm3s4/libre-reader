@@ -3,13 +3,7 @@ import '@unocss/reset/tailwind.css';
 import 'virtual:uno.css';
 import './styles.css';
 
-import {
-	DB_STORE_CONTEXT,
-	DB_STORE_SETTINGS,
-	type StoreContextCheckpoint,
-	type StoreSettingsEntry,
-	createReader,
-} from '@libre-reader/core';
+import { type StoreContextStateCheckpoint, type StoreSettingsEntry, createReader } from '@libre-reader/core';
 import { mountReader, withControls, withProgress, withSettings } from '@libre-reader/dom';
 import { Parser } from '@libre-reader/parser-txt';
 
@@ -56,18 +50,18 @@ createReader({
 		pluginEssentials(),
 		pluginBackup({
 			items: [
-				createBackupItem<StoreContextCheckpoint>({
+				createBackupItem<StoreContextStateCheckpoint>({
 					label: 'Current progress',
-					store: DB_STORE_CONTEXT,
-					importCallback: async (reader, importedCheckpoint) => {
-						reader.context.update(() => ({ checkpoint: importedCheckpoint }));
+					store: 'checkpoint',
+					importCallback: async ({ context }, importedCheckpoint) => {
+						context.update(() => ({ checkpoint: importedCheckpoint }));
 					},
 				}),
 				createBackupItem<StoreSettingsEntry>({
 					label: 'Settings',
-					store: DB_STORE_SETTINGS,
-					importCallback: async (reader, importedEntry) => {
-						await reader.settings.updateEntry(importedEntry.id, {
+					store: 'settings',
+					importCallback: async ({ settings }, importedEntry) => {
+						await settings.updateEntry(importedEntry.id, {
 							value: importedEntry.value,
 							metadata: importedEntry.metadata,
 						});
@@ -103,7 +97,7 @@ createReader({
 			],
 		);
 
-		reader.plugins.load(
+		reader.plugins.install(
 			pluginZenMode({
 				fullscreenElement: element.querySelector('[data-libre-reader-element="display"]'),
 			}),

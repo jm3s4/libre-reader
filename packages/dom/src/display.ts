@@ -1,10 +1,4 @@
-import {
-	type LibreReader,
-	type LibreReaderNode,
-	currentValue,
-	followingChunks,
-	precedingChunks,
-} from '@libre-reader/core';
+import type { LibreReader, LibreReaderNode } from '@libre-reader/core';
 import DOMPurify from 'dompurify';
 import { html, render, signal } from 'uhtml/preactive';
 
@@ -21,27 +15,30 @@ export function withDisplay() {
 }
 
 function mountDisplay(reader: LibreReader, container: HTMLElement): void {
-	const { context } = reader;
+	const { context, hooks, displayMutations } = reader;
 
 	const current = signal('');
 	const contextNodes = signal<{ preceding: LibreReaderNode[]; following: LibreReaderNode[] }>({
 		preceding: [],
-		following: followingChunks(reader, { size: FOLLOWING_NODES_SIZE }),
+		following: context.getFollowingNodes({ size: FOLLOWING_NODES_SIZE }),
 	});
 
 	const updateValue = () => {
 		contextNodes.value = {
-			preceding: precedingChunks(reader, { size: PRECEDING_NODES_SIZE }),
-			following: followingChunks(reader, { size: FOLLOWING_NODES_SIZE }),
+			preceding: context.getPrecedingNodes({ size: PRECEDING_NODES_SIZE }),
+			following: context.getFollowingNodes({ size: FOLLOWING_NODES_SIZE }),
 		};
 
-		const sanitizedValue = DOMPurify.sanitize(currentValue(reader));
+		const sanitizedValue = DOMPurify.sanitize(
+			displayMutations.applyMutations(context.currentText) ?? context.currentText,
+		);
+
 		current.value = sanitizedValue;
 	};
 
 	context.subscribe(updateValue);
-	reader.on('settings:sync', updateValue);
-	reader.on('settings:update', updateValue);
+	hooks.on('settings:sync', updateValue);
+	hooks.on('settings:update', updateValue);
 
 	render(
 		container,

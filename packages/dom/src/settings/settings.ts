@@ -23,7 +23,9 @@ export function withSettings(config?: SettingsConfig) {
 }
 
 function mountSettings(reader: LibreReader, container: HTMLElement, config?: SettingsConfig): void {
-	const settingsFields = signal(reader.settings.getEntries());
+	const { context, hooks, settings } = reader;
+
+	const settingsFields = signal(settings.getEntries());
 	const isFullScreen = signal(false);
 	const tabs = signal<Tab[]>([]);
 
@@ -37,7 +39,7 @@ function mountSettings(reader: LibreReader, container: HTMLElement, config?: Set
 	}
 
 	function createEntryGroupTemplate(group: string, entries: SettingsEntry[]) {
-		const templates = entries.filter((entry) => (entry.if ? entry.if(reader) : true)).map(createEntryTemplate);
+		const templates = entries.filter((entry) => (entry.if ? entry.if() : true)).map(createEntryTemplate);
 
 		return group && templates.length
 			? html`
@@ -80,13 +82,13 @@ function mountSettings(reader: LibreReader, container: HTMLElement, config?: Set
 		isFullScreen.value = !isFullScreen.value;
 	}
 
-	reader.context.subscribe(updateEntries);
-	reader.on('settings:sync', updateEntries);
-	reader.on('settings:add', updateEntries);
-	reader.on('settings:update', updateEntries);
-	reader.on('settings:move', updateEntries);
-	reader.on('settings:remove', updateEntries);
-	reader.on('settings:clear', updateEntries);
+	context.subscribe(updateEntries);
+	hooks.on('settings:sync', updateEntries);
+	hooks.on('settings:add', updateEntries);
+	hooks.on('settings:update', updateEntries);
+	hooks.on('settings:move', updateEntries);
+	hooks.on('settings:remove', updateEntries);
+	hooks.on('settings:clear', updateEntries);
 
 	render(
 		container,
@@ -98,7 +100,7 @@ function mountSettings(reader: LibreReader, container: HTMLElement, config?: Set
 				style=${isFullScreen.value ? '--size: 100%;' : '--size: 25rem;'}
 				@sl-hide=${() => {
 					isFullScreen.value = false;
-					reader.context.update(() => ({ isFocused: true }));
+					context.update(() => ({ isFocused: true }));
 				}}
 			>
 				<sl-icon-button

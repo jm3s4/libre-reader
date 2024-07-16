@@ -1,34 +1,41 @@
-import { DEFAULT_WPC, DEFAULT_WPM, type LibreReader, type SettingsEntry, WPC_ID, WPM_ID } from '@libre-reader/core';
+import {
+	DEFAULT_WPC,
+	DEFAULT_WPM,
+	type ILibreReaderPluginDependencies,
+	type SettingsEntry,
+	WPC_ID,
+	WPM_ID,
+} from '@libre-reader/core';
 
-const DEFAULT_SETTINGS_ENTRIES: SettingsEntry[] = [
-	{
-		id: WPM_ID,
-		type: 'range',
-		label: 'Words per minute',
-		htmlLabelHint:
-			'This control lets you set your desired reading speed, ranging from a leisurely 25 words to an accelerated 1500 words per minute. Find the pace that suits you best for an enjoyable reading experience.',
-		htmlHelpText: '<a href="#">Find your reading pace</a>',
-		min: 25,
-		max: 1500,
-		step: 25,
-		value: DEFAULT_WPM,
-	},
-	{
-		id: WPC_ID,
-		type: 'range',
-		label: 'Words per cycle',
-		htmlLabelHint:
-			'With this control, you can set the chunk of words you see at once during each reading cycle. Set it from a focused single word to a broader view of up to five words.',
-		min: 1,
-		max: 5,
-		step: 1,
-		value: DEFAULT_WPC,
-	},
-];
+export async function setupSettings(deps: ILibreReaderPluginDependencies) {
+	const defaultEntries: SettingsEntry[] = [
+		{
+			id: WPM_ID,
+			type: 'number',
+			label: 'Words per minute',
+			htmlLabelHint:
+				'This control lets you set your desired reading speed, ranging from a leisurely 25 words to an accelerated 1500 words per minute. Find the pace that suits you best for an enjoyable reading experience.',
+			htmlHelpText: '<a href="#">Find your reading pace</a>',
+			min: 25,
+			max: 1500,
+			step: 25,
+			value: DEFAULT_WPM,
+		},
+		{
+			id: WPC_ID,
+			type: 'number',
+			label: 'Words per cycle',
+			htmlLabelHint:
+				'With this control, you can set the chunk of words you see at once during each reading cycle. Set it from a focused single word to a broader view of up to five words.',
+			min: 1,
+			max: 5,
+			step: 1,
+			value: DEFAULT_WPC,
+		},
+	];
 
-export async function setupSettings(reader: LibreReader) {
-	for (const entry of DEFAULT_SETTINGS_ENTRIES) {
-		const storedEntry = await reader.settings.getEntryFromStorage(entry.id);
-		await reader.settings.addEntry({ ...entry, value: storedEntry?.value ?? entry.value } as SettingsEntry);
+	for (const entry of defaultEntries) {
+		const storedEntry = await deps.settings.getEntryFromStorage(entry.id);
+		await deps.settings.addEntry({ ...entry, value: storedEntry?.value ?? entry.value } as SettingsEntry);
 	}
 }

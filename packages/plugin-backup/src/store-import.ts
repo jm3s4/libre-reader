@@ -1,7 +1,7 @@
-import type { LibreReader } from '@libre-reader/core';
+import type { ILibreReaderPluginDependencies } from '@libre-reader/core';
 import type { PluginBackupConfigItem } from './types.ts';
 
-export async function importStore(reader: LibreReader, item: PluginBackupConfigItem) {
+export async function importStore(deps: ILibreReaderPluginDependencies, item: PluginBackupConfigItem) {
 	try {
 		const fileInput = document.createElement('input');
 		fileInput.type = 'file';
@@ -23,7 +23,7 @@ export async function importStore(reader: LibreReader, item: PluginBackupConfigI
 		const jsonData = JSON.parse(fileContents);
 
 		for (const jsonItem of jsonData) {
-			await item.importCallback(reader, jsonItem);
+			await item.importCallback(deps, jsonItem);
 		}
 
 		window.location.reload();

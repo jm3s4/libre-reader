@@ -1,10 +1,10 @@
-import type { LibreReader } from '@libre-reader/core';
+import type { ILibreReaderPluginDependencies } from '@libre-reader/core';
 
 export type PluginBackupConfigItem<StoreDataType = unknown> = {
 	store: string;
 	label?: string;
 	exportFileName?: string;
-	importCallback(reader: LibreReader, data: StoreDataType): Promise<void>;
+	importCallback(deps: ILibreReaderPluginDependencies, data: StoreDataType): Promise<void>;
 };
 
 export type PluginBackupConfig = {

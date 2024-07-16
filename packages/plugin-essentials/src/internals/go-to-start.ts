@@ -1,6 +1,6 @@
-import type { LibreReader } from '@libre-reader/core';
+import type { ILibreReaderPluginDependencies } from '@libre-reader/core';
 
-export function goToStart(reader: LibreReader) {
-	reader.pause();
-	reader.goToStart();
+export function goToStart({ pause, goToStart }: ILibreReaderPluginDependencies) {
+	pause();
+	goToStart();
 }

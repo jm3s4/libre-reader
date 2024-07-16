@@ -1,6 +1,6 @@
 import {
+	type ILibreReaderPluginDependencies,
 	type KeyBinding,
-	type LibreReader,
 	type SettingsEntryCustom,
 	type StoreSettingsEntry,
 	definePlugin,
@@ -10,43 +10,50 @@ import { handleRender } from './handle-render.ts';
 
 const SETTINGS_ENTRY_SCOPE = 'plugin-keybindings-recorder';
 
-export default definePlugin(async (reader) => {
-	const updateSettingsEntries = async () => await generateSettingsEntries(reader, 'update');
+export default definePlugin(async (deps) => {
+	const updateSettingsEntries = async () => await generateSettingsEntries(deps, 'update');
 
-	await generateSettingsEntries(reader);
+	await generateSettingsEntries(deps);
 
-	reader.on('settings:sync', updateSettingsEntries);
-	reader.on('provider:keybindings:bind', updateSettingsEntries);
-	reader.on('provider:keybindings:unbind', updateSettingsEntries);
-	reader.on('provider:keybindings:clear', updateSettingsEntries);
+	deps.hooks.on('settings:sync', updateSettingsEntries);
+	deps.hooks.on('keybindings:bind', updateSettingsEntries);
+	deps.hooks.on('keybindings:unbind', updateSettingsEntries);
+	deps.hooks.on('keybindings:clear', updateSettingsEntries);
 });
 
-async function generateSettingsEntries(reader: LibreReader, operation: 'create' | 'update' = 'create') {
-	const storedEntries = await getStoredEntries(reader);
-	const keyBindings = reader.api.keyBindings.getBindings();
+async function generateSettingsEntries(
+	deps: ILibreReaderPluginDependencies,
+	operation: 'create' | 'update' = 'create',
+) {
+	const storedEntries = await getStoredEntries(deps);
+	const keyBindings = deps.keyBindings.getAll();
 
 	for (const keyBinding of keyBindings) {
 		const storedValue = storedEntries.find((entry) => entry.id === keyBinding.id)?.value;
-		const newEntry = createSettingsEntry(keyBinding, storedValue);
+		const newEntry = createSettingsEntry(deps, keyBinding, storedValue);
 
 		if (operation === 'update') {
-			await reader.settings.updateEntry(keyBinding.id, newEntry);
+			await deps.settings.updateEntry(keyBinding.id, newEntry);
 		} else {
-			await reader.settings.addEntry(newEntry);
+			await deps.settings.addEntry(newEntry);
 		}
 
-		remapKeyBindings(reader, keyBinding, newEntry.value);
+		remapKeyBindings(deps, keyBinding, newEntry.value);
 	}
 }
 
-async function getStoredEntries(reader: LibreReader): Promise<StoreSettingsEntry<string>[]> {
-	const entries = await reader.settings.getEntriesFromStorage();
+async function getStoredEntries(deps: ILibreReaderPluginDependencies): Promise<StoreSettingsEntry<string>[]> {
+	const entries = await deps.settings.getEntriesFromStorage();
 	return entries.filter(
 		(entry): entry is StoreSettingsEntry<string> => entry.metadata?.scope === SETTINGS_ENTRY_SCOPE,
 	);
 }
 
-function createSettingsEntry(keyBinding: KeyBinding, storedValue?: string): SettingsEntryCustom<string> {
+function createSettingsEntry(
+	deps: ILibreReaderPluginDependencies,
+	keyBinding: KeyBinding,
+	storedValue?: string,
+): SettingsEntryCustom<string> {
 	const value = storedValue ?? keyBinding.key;
 
 	return {
@@ -63,18 +70,18 @@ function createSettingsEntry(keyBinding: KeyBinding, storedValue?: string): Sett
 				commandName: keyBinding.name,
 				currentBinding: value,
 			}),
-		onMount: (reader, element) =>
+		onMount: (element) =>
 			handleOnMount({
 				element,
 				onAccept: async (newKey) => {
-					await reader.settings.updateEntry(keyBinding.id, { value: newKey });
-					await generateSettingsEntries(reader, 'update');
+					await deps.settings.updateEntry(keyBinding.id, { value: newKey });
+					await generateSettingsEntries(deps, 'update');
 				},
 			}),
 	};
 }
 
-function remapKeyBindings(reader: LibreReader, keyBinding: KeyBinding, newKey: string) {
-	reader.api.keyBindings.remove(keyBinding.id, { emit: false });
-	reader.api.keyBindings.add({ ...keyBinding, key: newKey }, { overwrite: true, emit: false });
+function remapKeyBindings(deps: ILibreReaderPluginDependencies, keyBinding: KeyBinding, newKey: string) {
+	deps.keyBindings.unbind(keyBinding.id, { emit: false });
+	deps.keyBindings.bind({ ...keyBinding, key: newKey }, { overwrite: true, emit: false });
 }

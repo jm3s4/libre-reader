@@ -1,4 +1,4 @@
-import { type LibreReader, type SettingsEntry, definePlugin } from '@libre-reader/core';
+import { type ILibreReaderPluginDependencies, type SettingsEntry, definePlugin } from '@libre-reader/core';
 import Graphemer from 'graphemer';
 
 const WHITESPACE_AND_PUNCTUATION_REGEX = /^[\s\p{P}]$/u;
@@ -28,12 +28,12 @@ export type HighlightOptions = {
 	focalRulerPadding: number;
 };
 
-export default definePlugin(async (reader) => {
-	await setupSettings(reader);
-	setupCallbacks(reader);
+export default definePlugin(async (deps) => {
+	await setupSettings(deps);
+	setupCallbacks(deps);
 });
 
-async function setupSettings(reader: LibreReader) {
+async function setupSettings(deps: ILibreReaderPluginDependencies) {
 	const settingsEntries: SettingsEntry[] = [
 		{
 			tab: 'ORP',
@@ -94,24 +94,24 @@ async function setupSettings(reader: LibreReader) {
 	];
 
 	for (const entry of settingsEntries) {
-		const storedEntry = await reader.settings.getEntryFromStorage(entry.id);
-		await reader.settings.addEntry({ ...entry, value: storedEntry?.value ?? entry.value } as SettingsEntry);
+		const storedEntry = await deps.settings.getEntryFromStorage(entry.id);
+		await deps.settings.addEntry({ ...entry, value: storedEntry?.value ?? entry.value } as SettingsEntry);
 	}
 }
 
-function setupCallbacks(reader: LibreReader) {
-	reader.api.displayMutations?.registerMutationCallback((text) => highlightORP(text, getHighlightOptions(reader)));
+function setupCallbacks(deps: ILibreReaderPluginDependencies) {
+	deps.displayMutations.registerMutationCallback((text) => highlightORP(text, getHighlightOptions(deps)));
 }
 
-function getHighlightOptions(reader: LibreReader): HighlightOptions {
+function getHighlightOptions({ settings }: ILibreReaderPluginDependencies): HighlightOptions {
 	return {
-		isEnabled: reader.settings.getEntryValue<boolean>('orp-is-enabled'),
-		highlightColor: reader.settings.getEntryValue<string>('orp-highlight-color'),
-		focalGuidesColor: reader.settings.getEntryValue<string>('orp-focal-guides-color'),
-		focalGuidesSize: reader.settings.getEntryValue<number>('orp-focal-guides-size'),
-		focalRulerPadding: reader.settings.getEntryValue<number>('orp-focal-ruler-padding'),
-		focalRulerColor: reader.settings.getEntryValue<string>('orp-focal-ruler-color'),
-		focalRulerSize: reader.settings.getEntryValue<number>('orp-focal-ruler-size'),
+		isEnabled: settings.getEntryValue<boolean>('orp-is-enabled'),
+		highlightColor: settings.getEntryValue<string>('orp-highlight-color'),
+		focalGuidesColor: settings.getEntryValue<string>('orp-focal-guides-color'),
+		focalGuidesSize: settings.getEntryValue<number>('orp-focal-guides-size'),
+		focalRulerPadding: settings.getEntryValue<number>('orp-focal-ruler-padding'),
+		focalRulerColor: settings.getEntryValue<string>('orp-focal-ruler-color'),
+		focalRulerSize: settings.getEntryValue<number>('orp-focal-ruler-size'),
 	};
 }
 

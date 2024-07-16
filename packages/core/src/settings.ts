@@ -1,5 +1,26 @@
-import type { LibreReader } from './reader.ts';
-import { DB_STORE_SETTINGS, type LibreReaderStorageManager, type StoreSettingsEntry } from './storage.ts';
+import type { ILibreReaderHooks } from './hooks.ts';
+import type { ILibreReaderStorage } from './storage.ts';
+
+export interface ILibreReaderSettings {
+	getEntries(): SettingsEntry[];
+	getEntriesFromStorage(): Promise<StoreSettingsEntry[]>;
+	getEntry<T extends SettingsEntry = SettingsEntry>(id: string): T | undefined;
+	getEntryFromStorage(id: string): Promise<StoreSettingsEntry | undefined>;
+	getEntryValue<T extends SettingsEntryValue = SettingsEntryValue>(id: string): T;
+	addEntry<T extends SettingsEntry = SettingsEntry>(entry: T, options?: SettingsEntryAddOptions): Promise<void>;
+	updateEntry<T extends SettingsEntry = SettingsEntry>(
+		id: string,
+		partialEntry: Partial<Omit<T, 'id'>>,
+		options?: SettingsEntryUpdateOptions,
+	): Promise<void>;
+	deleteEntry(predicate: (entry: SettingsEntry) => boolean, options?: SettingsEntryRemoveOptions): Promise<void>;
+	sync(options?: SettingsSyncOptions): Promise<void>;
+}
+
+export interface ILibreReaderSettingsDependencies {
+	storage: ILibreReaderStorage;
+	hooks: ILibreReaderHooks;
+}
 
 type SettingsEntryType =
 	| 'text'
@@ -25,7 +46,7 @@ type SettingsEntryCommon<EntryType extends SettingsEntryType, ValueType extends 
 	tab?: string;
 	group?: string;
 	persist?: boolean;
-	if?: (reader: LibreReader) => boolean;
+	if?: () => boolean;
 };
 
 export type SettingsEntryText = SettingsEntryCommon<'text', string> & {
@@ -61,8 +82,8 @@ export type SettingsEntrySwitch = SettingsEntryCommon<'switch', boolean>;
 export type SettingsEntryColor = SettingsEntryCommon<'color', string>;
 
 export type SettingsEntryCustom<ValueType = unknown> = SettingsEntryCommon<'custom', ValueType> & {
-	render?: (reader: LibreReader) => string;
-	onMount?: (reader: LibreReader, element: HTMLElement) => void;
+	render?: () => string;
+	onMount?: (element: HTMLElement) => void;
 };
 
 export type SettingsEntry =
@@ -75,11 +96,6 @@ export type SettingsEntry =
 	| SettingsEntrySwitch
 	| SettingsEntryColor
 	| SettingsEntryCustom;
-
-export type SettingsEntryPositioning = {
-	before: (beforeId: string) => void;
-	after: (afterId: string) => void;
-};
 
 type SettingsEntryCommonOptions = {
 	emit?: boolean;
@@ -96,93 +112,64 @@ export type SettingsEntryRemoveOptions = SettingsEntryCommonOptions;
 
 export type SettingsEntryClearOptions = SettingsEntryCommonOptions;
 
-export class LibreReaderSettingsManager {
-	#reader: LibreReader;
-	#readerStorage: LibreReaderStorageManager;
-	#settingsEntries: Map<string, SettingsEntry> = new Map();
+export type StoreSettingsEntry<ValueType = unknown> = Required<
+	Pick<SettingsEntry, 'id' | 'metadata'> & { value: ValueType }
+>;
 
-	constructor(reader: LibreReader, readerStorage: LibreReaderStorageManager) {
-		this.#reader = reader;
-		this.#readerStorage = readerStorage;
+const STORE = 'settings';
 
-		this.sync();
+class LibreReaderSettingsFactory implements ILibreReaderSettings {
+	#dependencies: ILibreReaderSettingsDependencies;
+	#entries = new Map<string, SettingsEntry>();
+
+	constructor(dependencies: ILibreReaderSettingsDependencies) {
+		this.#dependencies = dependencies;
 	}
 
 	getEntries(): SettingsEntry[] {
-		return Array.from(this.#settingsEntries.values());
+		return Array.from(this.#entries.values());
 	}
 
 	getEntriesFromStorage(): Promise<StoreSettingsEntry[]> {
-		return this.#readerStorage.getAll<StoreSettingsEntry>({
-			store: DB_STORE_SETTINGS,
-		});
+		return this.#dependencies.storage.getAll<StoreSettingsEntry>(STORE);
 	}
 
 	getEntry<T extends SettingsEntry = SettingsEntry>(id: string): T | undefined {
-		return this.#settingsEntries.get(id) as T;
+		return this.#entries.get(id) as T;
 	}
 
 	getEntryFromStorage(id: string): Promise<StoreSettingsEntry | undefined> {
-		return this.#readerStorage.get<StoreSettingsEntry>({
-			store: DB_STORE_SETTINGS,
-			key: id,
-		});
+		return this.#dependencies.storage.get<StoreSettingsEntry>(STORE, id);
 	}
 
-	getEntryValue<T extends SettingsEntryValue = SettingsEntryValue>(id: string): T {
-		const entry = this.#settingsEntries.get(id);
-		return entry?.value as T;
-	}
-
-	async sync({ emit = true, omitIds = [] }: SettingsSyncOptions = {}) {
-		const storedEntries = await this.#readerStorage.getAll<StoreSettingsEntry>({
-			store: DB_STORE_SETTINGS,
-		});
-
-		for (const storedEntry of storedEntries) {
-			if (omitIds.includes(storedEntry.id)) {
-				continue;
-			}
-
-			const entry = this.#settingsEntries.get(storedEntry.id);
-			if (!entry) {
-				continue;
-			}
-
-			this.#settingsEntries.set(entry.id, { ...entry, value: storedEntry.value } as SettingsEntry);
-		}
-
-		if (emit) {
-			this.#reader.emit('settings:sync');
-		}
+	getEntryValue<T extends SettingsEntryValue = unknown>(id: string): T {
+		return this.#entries.get(id)?.value as T;
 	}
 
 	async addEntry<T extends SettingsEntry = SettingsEntry>(
 		entry: T,
-		{ emit = true, persist = true }: SettingsEntryAddOptions = {},
+		options?: SettingsEntryAddOptions,
 	): Promise<void> {
-		if (this.#settingsEntries.has(entry.id)) {
+		const { emit = true, persist = true } = options ?? {};
+
+		if (this.#entries.has(entry.id)) {
 			throw new Error(`A entry with the id "${entry.id}" already exists. Please use a unique id for your entry.`);
 		}
 
 		const safeEntry = this.#getSafeEntry(entry);
 
-		this.#settingsEntries.set(safeEntry.id, safeEntry);
+		this.#entries.set(safeEntry.id, safeEntry);
 
 		if (persist && safeEntry.persist) {
-			await this.#readerStorage.put<StoreSettingsEntry>({
-				store: DB_STORE_SETTINGS,
-				key: safeEntry.id,
-				value: {
-					id: safeEntry.id,
-					value: safeEntry.value,
-					metadata: safeEntry.metadata ?? {},
-				},
+			await this.#dependencies.storage.set<StoreSettingsEntry>(STORE, safeEntry.id, {
+				id: safeEntry.id,
+				value: safeEntry.value,
+				metadata: safeEntry.metadata ?? {},
 			});
 		}
 
 		if (emit) {
-			this.#reader.emit('settings:add', safeEntry);
+			this.#dependencies.hooks.emit('settings:add', safeEntry);
 		}
 
 		return Promise.resolve();
@@ -191,84 +178,90 @@ export class LibreReaderSettingsManager {
 	async updateEntry<T extends SettingsEntry = SettingsEntry>(
 		id: string,
 		partialEntry: Partial<Omit<T, 'id'>>,
-		{ emit = true, persist = true }: SettingsEntryUpdateOptions = {},
+		options?: SettingsEntryUpdateOptions,
 	): Promise<void> {
-		const entryToUpdate = this.#settingsEntries.get(id);
+		const { emit = true, persist = true } = options ?? {};
+
+		const entryToUpdate = this.#entries.get(id);
 		if (!entryToUpdate) {
 			return Promise.resolve();
 		}
 
-		const entry = {
-			...entryToUpdate,
-			...partialEntry,
-		} as SettingsEntry;
+		const safeEntry = this.#getSafeEntry({ ...entryToUpdate, ...partialEntry });
 
-		const safeEntry = this.#getSafeEntry(entry);
+		this.#entries.set(safeEntry.id, safeEntry);
 
-		this.#settingsEntries.set(id, safeEntry);
-
-		if (persist && entry.persist) {
-			await this.#readerStorage.put<StoreSettingsEntry>({
-				store: DB_STORE_SETTINGS,
-				key: safeEntry.id,
-				value: {
-					id: safeEntry.id,
-					value: safeEntry.value,
-					metadata: safeEntry.metadata ?? {},
-				},
+		if (persist && safeEntry.persist) {
+			await this.#dependencies.storage.set<StoreSettingsEntry>(STORE, safeEntry.id, {
+				id: safeEntry.id,
+				value: safeEntry.value,
+				metadata: safeEntry.metadata ?? {},
 			});
 		}
 
 		if (emit) {
-			this.#reader.emit('settings:update', safeEntry);
+			this.#dependencies.hooks.emit('settings:update', safeEntry);
 		}
 
 		return Promise.resolve();
 	}
 
-	async remove(
+	async deleteEntry(
 		predicate: (entry: SettingsEntry) => boolean,
-		{ emit = true, persist = true }: SettingsEntryRemoveOptions = {},
+		options?: SettingsEntryRemoveOptions,
 	): Promise<void> {
-		const entriesToRemove = this.getEntries().filter(predicate);
+		const { emit = true, persist = true } = options ?? {};
 
-		for (const entry of entriesToRemove) {
-			this.#settingsEntries.delete(entry.id);
+		const entriesToDelete = this.getEntries()
+			.filter(predicate)
+			.map((entry) => entry.id);
+
+		for (const id of entriesToDelete) {
+			this.#entries.delete(id);
 
 			if (persist) {
-				await this.#readerStorage.delete({
-					store: DB_STORE_SETTINGS,
-					key: entry.id,
-				});
+				await this.#dependencies.storage.delete(STORE, id);
 			}
 		}
 
 		if (emit) {
-			this.#reader.emit('settings:remove', entriesToRemove);
+			this.#dependencies.hooks.emit('settings:remove', entriesToDelete);
 		}
 
 		return Promise.resolve();
 	}
 
-	async clearEntries({ emit = true, persist = true }: SettingsEntryClearOptions = {}): Promise<void> {
-		for (const { id } of this.#settingsEntries.values()) {
-			await this.remove((entry) => entry.id === id, { emit, persist });
+	async sync(options?: SettingsSyncOptions): Promise<void> {
+		const { emit, omitIds = [] } = options ?? {};
+
+		const storedEntries = await this.#dependencies.storage.getAll<StoreSettingsEntry>(STORE);
+		for (const storedEntry of storedEntries) {
+			if (omitIds.includes(storedEntry.id)) {
+				continue;
+			}
+
+			const entry = this.#entries.get(storedEntry.id);
+			if (!entry) {
+				continue;
+			}
+
+			this.#entries.set(entry.id, { ...entry, value: storedEntry.value } as SettingsEntry);
 		}
 
 		if (emit) {
-			this.#reader.emit('settings:clear');
+			this.#dependencies.hooks.emit('settings:sync');
 		}
 
 		return Promise.resolve();
 	}
 
-	#getSafeEntry(entry: SettingsEntry): SettingsEntry {
+	#getSafeEntry = (entry: SettingsEntry): SettingsEntry => {
 		const value = this.#getSafeValue(entry);
 		const persist = entry.persist ?? true;
 		return { ...entry, value, persist } as SettingsEntry;
-	}
+	};
 
-	#getSafeValue(entry: SettingsEntry): SettingsEntry['value'] {
+	#getSafeValue = (entry: SettingsEntry): SettingsEntry['value'] => {
 		let value = entry.value;
 
 		if (entry.type === 'number' || entry.type === 'range') {
@@ -282,5 +275,11 @@ export class LibreReaderSettingsManager {
 		}
 
 		return value;
-	}
+	};
+}
+
+export function createSettingsFactory(dependencies: ILibreReaderSettingsDependencies) {
+	return () => {
+		return new LibreReaderSettingsFactory(dependencies);
+	};
 }

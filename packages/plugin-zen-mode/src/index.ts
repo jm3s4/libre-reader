@@ -1,49 +1,41 @@
-import { type LibreReader, definePlugin } from '@libre-reader/core';
+import { definePlugin } from '@libre-reader/core';
 
 type PluginConfig = {
 	fullscreenElement: Element | null | undefined;
 };
 
-export default definePlugin<PluginConfig>((reader, config) => {
+export default definePlugin<PluginConfig>((deps, config) => {
 	const element = config?.fullscreenElement ?? document?.body;
 
-	reader.api.keyBindings.add({
+	const handleZenModeChange = () => {
+		if (document.fullscreenElement) {
+			document.exitFullscreen();
+			deps.hooks.emit('plugin:zenMode:change', false);
+		} else {
+			element.requestFullscreen();
+			deps.hooks.emit('plugin:zenMode:change', true);
+		}
+	};
+
+	deps.keyBindings.bind({
 		id: 'toggle-zen-mode',
 		key: 'z',
 		name: 'Toggle Zen Mode',
-		command: () => handleZenModeChange(reader, element),
+		command: () => handleZenModeChange(),
 	});
 
-	reader.api.controls.addControl({
+	deps.controls.add({
 		id: 'control-zen-mode',
 		type: 'button',
 		position: 'right',
 		icon: 'noto-v1:letter-z',
 		hint: 'Toggle Zen Mode',
-		onClick: () => handleZenModeChange(reader, element),
+		onClick: () => handleZenModeChange(),
 	});
 
-	reader.on('play:finish', () => {
+	deps.hooks.on('play:finish', () => {
 		if (document.fullscreenElement) {
-			setTimeout(() => exitFullscreen(), 500);
+			setTimeout(() => document.exitFullscreen(), 500);
 		}
 	});
 });
-
-function handleZenModeChange(reader: LibreReader, element: Element) {
-	if (document.fullscreenElement) {
-		exitFullscreen();
-		reader.emit('plugin:zenMode:change', false);
-	} else {
-		enterFullscreen(element);
-		reader.emit('plugin:zenMode:change', true);
-	}
-}
-
-function enterFullscreen(element: Element) {
-	element.requestFullscreen();
-}
-
-function exitFullscreen() {
-	document.exitFullscreen();
-}

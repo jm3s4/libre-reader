@@ -42,11 +42,11 @@
 	};
 
 	reader.on('context:update', updateParameters);
-	reader.on('provider:parameters:add', updateParameters);
-	reader.on('provider:parameters:update', updateParameters);
-	reader.on('provider:parameters:move', updateParameters);
-	reader.on('provider:parameters:remove', updateParameters);
-	reader.on('provider:parameters:clear', updateParameters);
+	reader.on('parameters:add', updateParameters);
+	reader.on('parameters:update', updateParameters);
+	reader.on('parameters:move', updateParameters);
+	reader.on('parameters:remove', updateParameters);
+	reader.on('parameters:clear', updateParameters);
 </script>
 
 <Sheet.Root>

@@ -1,12 +1,5 @@
 import { computePosition, shift } from '@floating-ui/dom';
-import {
-	type LibreReader,
-	type LibreReaderNode,
-	currentChunks,
-	followingChunks,
-	precedingChunks,
-	progress,
-} from '@libre-reader/core';
+import type { LibreReader, LibreReaderNode } from '@libre-reader/core';
 import { html, render, signal } from 'uhtml/preactive';
 
 export function withProgress() {
@@ -19,10 +12,10 @@ export function withProgress() {
 }
 
 function mountProgress(reader: LibreReader, container: HTMLElement): () => void {
-	const { context } = reader;
+	const { context, hooks } = reader;
 
 	const totalNodes = signal(reader.context.nodesList.size - 1);
-	const currentCheckpoint = signal(reader.context.snapshot.checkpoint);
+	const currentCheckpoint = signal(reader.context.state.checkpoint);
 
 	const previewVisible = signal(false);
 	const previewPosition = signal(0);
@@ -43,12 +36,12 @@ function mountProgress(reader: LibreReader, container: HTMLElement): () => void 
 	// TODO: make this dynamic
 	const CHAPTERS = ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5'];
 
-	reader.on('loadAllNodes', () => {
+	hooks.on('loadAllNodes', () => {
 		totalNodes.value = reader.context.nodesList.size - 1;
 	});
 
 	context.subscribe(() => {
-		currentCheckpoint.value = reader.context.snapshot.checkpoint;
+		currentCheckpoint.value = reader.context.state.checkpoint;
 	});
 
 	/**
@@ -77,15 +70,15 @@ function mountProgress(reader: LibreReader, container: HTMLElement): () => void 
 	 * @param checkpoint The current reader checkpoint that indicates the word index
 	 */
 	function updatePreview(checkpoint: number) {
-		const nodes = currentChunks(reader, { fromCheckpoint: checkpoint });
+		const nodes = reader.context.getCurrentNodes({ fromCheckpoint: checkpoint });
 		if (nodes.length === 0) {
 			return;
 		}
 
 		const chunksToString = (nodeChunks: LibreReaderNode[]) => nodeChunks.map((node) => node.value).join(' ');
 
-		const precedingNodes = precedingChunks(reader, { fromCheckpoint: checkpoint, size: 10 });
-		const followingNodes = followingChunks(reader, { fromCheckpoint: checkpoint, size: 10 });
+		const precedingNodes = reader.context.getPrecedingNodes({ fromCheckpoint: checkpoint, size: 10 });
+		const followingNodes = reader.context.getFollowingNodes({ fromCheckpoint: checkpoint, size: 10 });
 
 		preview.value = {
 			nodeId: nodes[0].id,
@@ -208,8 +201,6 @@ function mountProgress(reader: LibreReader, container: HTMLElement): () => void 
 	}
 
 	function renderSlider() {
-		const progressPercentage = progress(reader);
-
 		return html`
 			<div
 				ref=${(el: HTMLElement) => {
@@ -221,7 +212,7 @@ function mountProgress(reader: LibreReader, container: HTMLElement): () => void 
 
 				<div
 					data-libre-reader-element="progress-track"
-					style=${`width: ${progressPercentage}%;`}
+					style=${`width: ${reader.context.currentProgress}%;`}
 				>
 					<span
 						data-libre-reader-element="progress-handle"
@@ -230,7 +221,7 @@ function mountProgress(reader: LibreReader, container: HTMLElement): () => void 
 						aria-valuetext="${currentCheckpoint.value}"
 						aria-valuemin="0"
 						aria-valuemax="100"
-						aria-valuenow="${progressPercentage}"
+						aria-valuenow="${reader.context.currentProgress}"
 						tabindex="0"
 					></span>
 				</div>

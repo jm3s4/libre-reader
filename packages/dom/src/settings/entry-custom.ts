@@ -1,10 +1,10 @@
-import type { LibreReader, SettingsEntryCustom } from '@libre-reader/core';
+import type { SettingsEntryCustom } from '@libre-reader/core';
 import memoize from 'micro-memoize';
 import { type Hole, html } from 'uhtml/preactive';
 import { EntryLabel } from './entry-label.ts';
 
-export function EntryCustom(entry: SettingsEntryCustom, reader: LibreReader): Hole {
-	const templateString = entry.render?.(reader) ?? '';
+export function EntryCustom(entry: SettingsEntryCustom): Hole {
+	const templateString = entry.render?.() ?? '';
 
 	return html`
 		${entry.label ? EntryLabel(entry) : ''}
@@ -25,7 +25,7 @@ export function EntryCustom(entry: SettingsEntryCustom, reader: LibreReader): Ho
 
 					// Call onMount with the populated element
 					queueMicrotask(() => {
-						entry.onMount?.(reader, el);
+						entry.onMount?.(el);
 					});
 				}
 			}}

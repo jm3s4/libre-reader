@@ -29,7 +29,7 @@ export const resolveEntry = (entry: SettingsEntry, reader: LibreReader): Hole | 
 		case 'color':
 			return EntryColorMemo(entry, reader);
 		case 'custom':
-			return EntryCustomMemo(entry, reader);
+			return EntryCustomMemo(entry);
 		default:
 			return null;
 	}
