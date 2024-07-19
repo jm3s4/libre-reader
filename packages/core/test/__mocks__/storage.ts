@@ -1,7 +1,10 @@
 import fakeIndexedDB from 'fake-indexeddb';
-import { type ILibreReaderStorage, type LibreReaderStorageOptions, createStorageFactory } from '../../src/index.ts';
+import { type ILibreReaderStorage, LibreReaderStorage, type LibreReaderStorageOptions } from '../../src/storage.ts';
 
-export const createMockStorage = async (options?: LibreReaderStorageOptions): Promise<ILibreReaderStorage> => {
-	const createStorage = createStorageFactory(fakeIndexedDB);
-	return await createStorage(options);
+export const createMockStorage = (options?: Omit<LibreReaderStorageOptions, 'idbFactory'>): ILibreReaderStorage => {
+	const storage = new LibreReaderStorage({
+		...options,
+		idbFactory: fakeIndexedDB,
+	});
+	return storage;
 };

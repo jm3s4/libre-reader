@@ -1,14 +1,6 @@
 export type DisplayMutationCallback = (text: string) => string;
 
-export interface ILibreReaderDisplayMutations {
-	mutationCallbacks: Readonly<DisplayMutationCallback[]>;
-	registerMutationCallback(mutationCallback: DisplayMutationCallback): void;
-	unregisterMutationCallback(mutationCallback: DisplayMutationCallback): void;
-	clearMutationCallbacks(): void;
-	applyMutations(text: string): string;
-}
-
-export class DisplayMutationsFactory implements ILibreReaderDisplayMutations {
+export class LibreReaderDisplayMutationsProvider {
 	#mutationCallbacks: DisplayMutationCallback[] = [];
 
 	get mutationCallbacks() {
@@ -36,10 +28,4 @@ export class DisplayMutationsFactory implements ILibreReaderDisplayMutations {
 
 		return mutatedText;
 	}
-}
-
-export function createDisplayMutationsFactory() {
-	return () => {
-		return new DisplayMutationsFactory();
-	};
 }

@@ -1,27 +1,12 @@
 import hotkeys from 'hotkeys-js';
-import type { ILibreReaderContext } from './context.ts';
-import type { ILibreReaderHooks } from './hooks.ts';
-import type { ILibreReaderNavigation } from './navigation.ts';
-
-export interface ILibreReaderKeyBindings {
-	getAll(): KeyBinding[];
-	isBound(key: string): boolean;
-	bind(binding: KeyBinding, options?: BindOptions): void;
-	unbind(id: string, options?: UnbindOptions): void;
-	clear(options?: ClearOptions): void;
-}
-
-export interface ILibreReaderKeyBindingsDependencies {
-	hooks: ILibreReaderHooks;
-	context: ILibreReaderContext;
-	navigation: ILibreReaderNavigation;
-}
+import { getContext } from '../context-manager.ts';
+import type { LibreReader } from '../reader.ts';
 
 export type KeyBinding = {
 	id: string;
 	key: string;
 	name: string;
-	command: (navigation: ILibreReaderNavigation) => void;
+	command: (reader: LibreReader) => void;
 };
 
 const normalizeKey = (key: string) =>
@@ -40,12 +25,12 @@ type UnbindOptions = CommonOptions;
 
 type ClearOptions = CommonOptions;
 
-class KeyBindingsFactory implements ILibreReaderKeyBindings {
-	#dependencies: ILibreReaderKeyBindingsDependencies;
+export class LibreReaderKeyBindingsProvider {
+	#reader: LibreReader;
 	#bindings = new Map<string, KeyBinding>();
 
-	constructor(dependencies: ILibreReaderKeyBindingsDependencies) {
-		this.#dependencies = dependencies;
+	constructor() {
+		this.#reader = getContext('reader');
 	}
 
 	getAll() {
@@ -60,24 +45,19 @@ class KeyBindingsFactory implements ILibreReaderKeyBindings {
 		const { emit = true } = options ?? {};
 
 		if (!binding.id) {
-			console.error('Cannot bind a key binding without an ID.');
-			return;
+			throw new Error('Cannot bind a key without an ID.');
 		}
-		if (!binding.key) {
-			console.error('Cannot bind a key binding without a key.');
-			return;
+		if (!binding.key.trim()) {
+			throw new Error('Cannot bind a key without a key.');
 		}
-		if (!binding.name) {
-			console.error('Cannot bind a key binding without a name.');
-			return;
+		if (!binding.name.trim()) {
+			throw new Error('Cannot bind a key without a name.');
 		}
 		if (typeof binding.command !== 'function') {
-			console.error('Cannot bind a key binding without a valid function.');
-			return;
+			throw new Error('Cannot bind a key without a command.');
 		}
 		if (this.#bindings.has(binding.id)) {
-			console.error(`Cannot bind a key binding that already exists - Id: "${binding.id}"`);
-			return;
+			throw new Error(`Cannot bind two keys with the same ID - ${binding.id}`);
 		}
 
 		const normalizedKey = normalizeKey(binding.key);
@@ -91,20 +71,20 @@ class KeyBindingsFactory implements ILibreReaderKeyBindings {
 		}
 
 		hotkeys(normalizedKey, (event) => {
-			if (!this.#dependencies.context.state.isFocused) {
+			if (!this.#reader.context.state.isFocused) {
 				return;
 			}
 
 			event.preventDefault();
 			event.stopPropagation();
 
-			binding.command(this.#dependencies.navigation);
+			binding.command(this.#reader);
 		});
 
 		this.#bindings.set(binding.id, binding);
 
 		if (emit) {
-			this.#dependencies.hooks.emit('keybindings:bind', binding);
+			this.#reader.events.emit('keybindings:bind', binding);
 		}
 	}
 
@@ -122,7 +102,7 @@ class KeyBindingsFactory implements ILibreReaderKeyBindings {
 		this.#bindings.delete(binding.id);
 
 		if (emit) {
-			this.#dependencies.hooks.emit('keybindings:unbind', binding);
+			this.#reader.events.emit('keybindings:unbind', binding);
 		}
 	}
 
@@ -134,13 +114,7 @@ class KeyBindingsFactory implements ILibreReaderKeyBindings {
 		}
 
 		if (emit) {
-			this.#dependencies.hooks.emit('keybindings:clear');
+			this.#reader.events.emit('keybindings:clear');
 		}
 	}
-}
-
-export function createKeyBindingsFactory(dependencies: ILibreReaderKeyBindingsDependencies) {
-	return () => {
-		return new KeyBindingsFactory(dependencies);
-	};
 }

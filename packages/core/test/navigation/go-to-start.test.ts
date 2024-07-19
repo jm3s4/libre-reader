@@ -1,46 +1,40 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LibreReaderNode } from '../../src/node.ts';
-import { type LibreReader, createReader } from '../../src/reader.ts';
-import type { ILibreReaderStorage } from '../../src/storage.ts';
+import type { LibreReader } from '../../src/reader.ts';
 import { tokenize } from '../../src/tokenizer.ts';
-import { createMockStorage } from '../__mocks__/storage.ts';
+import { createMockReader } from '../__mocks__/reader.ts';
 
 describe('goToStart', () => {
-	let mockStorage: ILibreReaderStorage;
 	let nodes: LibreReaderNode[];
 	let reader: LibreReader;
 
 	beforeEach(async () => {
-		mockStorage = await createMockStorage();
-
 		nodes = tokenize('The quick brown fox jumps over the lazy dog').map((word, index) => ({
 			id: index,
 			kind: 'text',
 			value: word,
 		}));
 
-		reader = await createReader({
+		reader = createMockReader({
 			nodes,
 			context: {
 				initialState: {
 					checkpoint: nodes.length - 1,
 				},
 			},
-			inject: {
-				storage: mockStorage,
-			},
 		});
 	});
 
-	afterEach(() => {
-		reader.dispose();
-		mockStorage.dispose({ clearStores: true });
+	afterEach(async () => {
+		await reader.dispose();
 	});
 
-	it('should go to the start of the node list', async () => {
+	it('goes to the start of the node list', () => {
+		reader.context.update(() => ({ checkpoint: nodes.length - 1 }));
+
 		expect(reader.context.state.checkpoint).toBe(nodes.length - 1);
 
-		await reader.goToStart();
+		reader.goToStart();
 		expect(reader.context.state.checkpoint).toBe(0);
 
 		// Try to go to the start multiple times (checkpoint should not change)
@@ -50,29 +44,19 @@ describe('goToStart', () => {
 		expect(reader.context.state.checkpoint).toBe(0);
 	});
 
-	it('should work with an empty node list', async () => {
+	it('works with an empty node list', () => {
 		nodes = [];
 
-		const reader = await createReader({
-			nodes,
-			inject: {
-				storage: mockStorage,
-			},
-		});
+		const reader = createMockReader({ nodes });
 
 		reader.goToStart();
 		expect(reader.context.state.checkpoint).toBe(0);
 	});
 
-	it('should work with a single node', async () => {
+	it('works with a single node', () => {
 		nodes = [{ id: 0, kind: 'text', value: 'Single' }];
 
-		const reader = await createReader({
-			nodes,
-			inject: {
-				storage: mockStorage,
-			},
-		});
+		const reader = createMockReader({ nodes });
 
 		reader.goToStart();
 		expect(reader.context.state.checkpoint).toBe(0);
@@ -81,12 +65,12 @@ describe('goToStart', () => {
 		expect(reader.context.state.checkpoint).toBe(0);
 	});
 
-	it('should emit a hook when the reader goes to the start', async () => {
+	it('emits a hook when the reader goes to the start', () => {
 		const goToStartSpy = vi.fn();
 
-		reader.hooks.on('navigation:goToStart', goToStartSpy);
+		reader.events.on('navigation:goToStart', goToStartSpy);
 
-		await reader.goToStart();
+		reader.goToStart();
 
 		expect(goToStartSpy).toHaveBeenCalledTimes(1);
 	});

@@ -1,20 +1,6 @@
-import type { LibreReaderContextState } from './context.ts';
-import type { ILibreReaderHooks } from './hooks.ts';
-import { insertAfter, insertBefore } from './internals/map.ts';
-
-export interface ILibreReaderControls {
-	getAll(): Control[];
-	get(id: string): Control | undefined;
-	add(control: Control): ControlPositioning;
-	update(id: string, partialControl: Partial<Omit<Control, 'id'>>): void;
-	move(id: string): ControlPositioning;
-	remove(id: string): void;
-	clear(): void;
-}
-
-export interface ILibreReaderControlsDependencies {
-	hooks: ILibreReaderHooks;
-}
+import { getContext } from '../context-manager.ts';
+import { insertAfter, insertBefore } from '../internals/map.ts';
+import type { LibreReader } from '../reader.ts';
 
 export type ControlPosition = 'left' | 'center' | 'right';
 
@@ -22,7 +8,7 @@ type ControlCommon = {
 	id: string;
 	position: ControlPosition;
 	metadata?: Record<string, string>;
-	if?: (contextState: LibreReaderContextState) => boolean;
+	if?: (reader: LibreReader) => boolean;
 };
 
 export type ControlButton = ControlCommon & {
@@ -42,12 +28,12 @@ export type ControlPositioning = {
 	after: (afterId: string, options?: ControlPositioningOptions) => void;
 };
 
-class LibreReaderControlsFactory implements ILibreReaderControls {
-	#dependencies: ILibreReaderControlsDependencies;
+export class LibreReaderControlsProvider {
+	#reader: LibreReader;
 	#controls: Map<string, Control> = new Map();
 
-	constructor(dependencies: ILibreReaderControlsDependencies) {
-		this.#dependencies = dependencies;
+	constructor() {
+		this.#reader = getContext('reader');
 	}
 
 	getAll() {
@@ -67,7 +53,7 @@ class LibreReaderControlsFactory implements ILibreReaderControls {
 
 		this.#controls.set(control.id, control);
 
-		this.#dependencies.hooks.emit('controls:add', control);
+		this.#reader.events.emit('controls:add', control);
 
 		return {
 			before: (beforeKey: string) => {
@@ -97,7 +83,7 @@ class LibreReaderControlsFactory implements ILibreReaderControls {
 
 		this.#controls.set(id, control);
 
-		this.#dependencies.hooks.emit('controls:update', control);
+		this.#reader.events.emit('controls:update', control);
 	}
 
 	move(id: string) {
@@ -106,7 +92,7 @@ class LibreReaderControlsFactory implements ILibreReaderControls {
 			throw new Error(`Cannot find control with id "${id}".`);
 		}
 
-		this.#dependencies.hooks.emit('controls:move', control);
+		this.#reader.events.emit('controls:move', control);
 
 		return {
 			before: (beforeId: string, options: { newPosition?: ControlPosition } = {}) => {
@@ -123,18 +109,12 @@ class LibreReaderControlsFactory implements ILibreReaderControls {
 	remove(id: string) {
 		this.#controls.delete(id);
 
-		this.#dependencies.hooks.emit('controls:remove', id);
+		this.#reader.events.emit('controls:remove', id);
 	}
 
 	clear() {
 		this.#controls.clear();
 
-		this.#dependencies.hooks.emit('controls:clear');
+		this.#reader.events.emit('controls:clear');
 	}
-}
-
-export function createControlsFactory(dependencies: ILibreReaderControlsDependencies) {
-	return () => {
-		return new LibreReaderControlsFactory(dependencies);
-	};
 }

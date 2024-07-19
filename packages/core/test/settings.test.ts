@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { type LibreReader, createReader } from '../src/reader.ts';
+import type { LibreReader } from '../src/reader.ts';
 import type {
 	SettingsEntryCheckbox,
 	SettingsEntryColor,
+	SettingsEntryCustom,
 	SettingsEntryNumber,
 	SettingsEntryRadioGroup,
 	SettingsEntryRange,
@@ -10,8 +11,7 @@ import type {
 	SettingsEntrySwitch,
 	SettingsEntryText,
 } from '../src/settings.ts';
-import type { ILibreReaderStorage } from '../src/storage.ts';
-import { createMockStorage } from './__mocks__/storage.ts';
+import { createMockReader } from './__mocks__/reader.ts';
 
 const entryTextId = 'test-setting-text-id';
 const entryNumberId = 'test-setting-number-id';
@@ -21,9 +21,9 @@ const entryRadioGroupId = 'test-setting-radio-group-id';
 const entryCheckboxId = 'test-setting-checkbox-id';
 const entrySwitchId = 'test-setting-switch-id';
 const entryColorId = 'test-setting-color-id';
+const entryCustomId = 'test-setting-custom-id';
 
 describe('settings', () => {
-	let mockStorage: ILibreReaderStorage;
 	let reader: LibreReader;
 
 	let entryText: SettingsEntryText;
@@ -34,15 +34,10 @@ describe('settings', () => {
 	let entryCheckbox: SettingsEntryCheckbox;
 	let entrySwitch: SettingsEntrySwitch;
 	let entryColor: SettingsEntryColor;
+	let entryCustom: SettingsEntryCustom;
 
-	beforeEach(async () => {
-		mockStorage = await createMockStorage();
-
-		reader = await createReader({
-			inject: {
-				storage: mockStorage,
-			},
-		});
+	beforeEach(() => {
+		reader = createMockReader();
 
 		entryText = {
 			id: entryTextId,
@@ -110,22 +105,29 @@ describe('settings', () => {
 			label: 'Setting Color',
 			value: '',
 		};
+
+		entryCustom = {
+			id: entryCustomId,
+			type: 'custom',
+			label: 'Setting Custom',
+			value: '',
+		};
 	});
 
-	afterEach(() => {
-		reader.dispose();
-		mockStorage.dispose({ clearStores: true });
+	afterEach(async () => {
+		await reader.dispose();
 	});
 
-	it('should add an entry of each type', async () => {
-		await reader.settings.addEntry(entryText);
-		await reader.settings.addEntry(entryNumber);
-		await reader.settings.addEntry(entryRange);
-		await reader.settings.addEntry(entrySelect);
-		await reader.settings.addEntry(entryRadioGroup);
-		await reader.settings.addEntry(entryCheckbox);
-		await reader.settings.addEntry(entrySwitch);
-		await reader.settings.addEntry(entryColor);
+	it('adds an entry of each type', () => {
+		reader.settings.addEntry(entryText);
+		reader.settings.addEntry(entryNumber);
+		reader.settings.addEntry(entryRange);
+		reader.settings.addEntry(entrySelect);
+		reader.settings.addEntry(entryRadioGroup);
+		reader.settings.addEntry(entryCheckbox);
+		reader.settings.addEntry(entrySwitch);
+		reader.settings.addEntry(entryColor);
+		reader.settings.addEntry(entryCustom);
 
 		expect(reader.settings.getEntry(entryTextId)).toEqual(entryText);
 		expect(reader.settings.getEntry(entryNumberId)).toEqual(entryNumber);
@@ -135,31 +137,32 @@ describe('settings', () => {
 		expect(reader.settings.getEntry(entryCheckboxId)).toEqual(entryCheckbox);
 		expect(reader.settings.getEntry(entrySwitchId)).toEqual(entrySwitch);
 		expect(reader.settings.getEntry(entryColorId)).toEqual(entryColor);
+		expect(reader.settings.getEntry(entryCustomId)).toEqual(entryCustom);
 	});
 
-	it('should not add an entry with the same id as another setting', async () => {
-		await reader.settings.addEntry(entryText);
-		expect(reader.settings.addEntry(entryText)).rejects.toThrow(/already exists/gi);
+	it('does not add an entry with the same id as another entry', () => {
+		reader.settings.addEntry(entryText);
+		expect(() => reader.settings.addEntry(entryText)).toThrow(/already exists/gi);
 	});
 
-	it('should update an entry', async () => {
-		await reader.settings.addEntry(entryText);
-		await reader.settings.updateEntry(entryTextId, { label: 'Updated Setting Text' });
+	it('updates an entry', () => {
+		reader.settings.addEntry(entryText);
+		reader.settings.updateEntry(entryTextId, { label: 'Updated Setting Text' });
 		expect(reader.settings.getEntry(entryTextId)?.label).toBe('Updated Setting Text');
 	});
 
-	it('should delete an entry', async () => {
-		await reader.settings.addEntry(entryColor);
+	it('deletes an entry', () => {
+		reader.settings.addEntry(entryColor);
 		expect(reader.settings.getEntry(entryColorId)).toBeDefined();
 
-		await reader.settings.deleteEntry((entry) => entry.id === entryColorId);
+		reader.settings.deleteEntry((entry) => entry.id === entryColorId);
 		expect(reader.settings.getEntry(entryColorId)).toBeUndefined();
 	});
 
-	it('should retrieve all entries', async () => {
-		await reader.settings.addEntry(entryText);
-		await reader.settings.addEntry(entryNumber);
-		await reader.settings.addEntry(entrySelect);
+	it('retrieves all entries', () => {
+		reader.settings.addEntry(entryText);
+		reader.settings.addEntry(entryNumber);
+		reader.settings.addEntry(entrySelect);
 
 		const entriesIds = reader.settings.getEntries().map((entry) => entry.id);
 

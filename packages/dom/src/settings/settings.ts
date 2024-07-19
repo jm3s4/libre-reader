@@ -23,7 +23,7 @@ export function withSettings(config?: SettingsConfig) {
 }
 
 function mountSettings(reader: LibreReader, container: HTMLElement, config?: SettingsConfig): void {
-	const { context, hooks, settings } = reader;
+	const { context, events, settings } = reader;
 
 	const settingsFields = signal(settings.getEntries());
 	const isFullScreen = signal(false);
@@ -83,12 +83,12 @@ function mountSettings(reader: LibreReader, container: HTMLElement, config?: Set
 	}
 
 	context.subscribe(updateEntries);
-	hooks.on('settings:sync', updateEntries);
-	hooks.on('settings:add', updateEntries);
-	hooks.on('settings:update', updateEntries);
-	hooks.on('settings:move', updateEntries);
-	hooks.on('settings:remove', updateEntries);
-	hooks.on('settings:clear', updateEntries);
+	events.on('settings:sync', updateEntries);
+	events.on('settings:add', updateEntries);
+	events.on('settings:update', updateEntries);
+	events.on('settings:move', updateEntries);
+	events.on('settings:delete', updateEntries);
+	events.on('settings:clear', updateEntries);
 
 	render(
 		container,

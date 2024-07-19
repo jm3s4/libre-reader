@@ -1,39 +1,29 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LibreReaderNode } from '../../src/node.ts';
-import { type LibreReader, createReader } from '../../src/reader.ts';
-import type { ILibreReaderStorage } from '../../src/storage.ts';
+import type { LibreReader } from '../../src/reader.ts';
 import { tokenize } from '../../src/tokenizer.ts';
-import { createMockStorage } from '../__mocks__/storage.ts';
+import { createMockReader } from '../__mocks__/reader.ts';
 
 describe('goToEnd', () => {
-	let mockStorage: ILibreReaderStorage;
 	let nodes: LibreReaderNode[];
 	let reader: LibreReader;
 
 	beforeEach(async () => {
-		mockStorage = await createMockStorage();
-
 		nodes = tokenize('The quick brown fox jumps over the lazy dog').map((word, index) => ({
 			id: index,
 			kind: 'text',
 			value: word,
 		}));
 
-		reader = await createReader({
-			nodes,
-			inject: {
-				storage: mockStorage,
-			},
-		});
+		reader = createMockReader({ nodes });
 	});
 
-	afterEach(() => {
-		reader.dispose();
-		mockStorage.dispose({ clearStores: true });
+	afterEach(async () => {
+		await reader.dispose();
 	});
 
-	it('should go to the end of the node list', async () => {
-		await reader.goToEnd();
+	it('goes to the end of the node list', () => {
+		reader.goToEnd();
 		expect(reader.context.state.checkpoint).toBe(nodes.length - 1);
 
 		// Try to go to the end multiple times (checkpoint should not change)
@@ -43,29 +33,19 @@ describe('goToEnd', () => {
 		expect(reader.context.state.checkpoint).toBe(nodes.length - 1);
 	});
 
-	it('should work with an empty node list', async () => {
+	it('works with an empty node list', () => {
 		nodes = [];
 
-		const reader = await createReader({
-			nodes,
-			inject: {
-				storage: mockStorage,
-			},
-		});
+		const reader = createMockReader({ nodes });
 
 		reader.goToEnd();
 		expect(reader.context.state.checkpoint).toBe(0);
 	});
 
-	it('should work with a single node', async () => {
+	it('works with a single node', () => {
 		nodes = [{ id: 0, kind: 'text', value: 'Single' }];
 
-		const reader = await createReader({
-			nodes,
-			inject: {
-				storage: mockStorage,
-			},
-		});
+		const reader = createMockReader({ nodes });
 
 		reader.goToEnd();
 		expect(reader.context.state.checkpoint).toBe(nodes.length - 1);
@@ -74,12 +54,12 @@ describe('goToEnd', () => {
 		expect(reader.context.state.checkpoint).toBe(nodes.length - 1);
 	});
 
-	it('should emit a hook when the reader goes to the end', async () => {
+	it('emits a hook when the reader goes to the end', () => {
 		const goToEndSpy = vi.fn();
 
-		reader.hooks.on('navigation:goToEnd', goToEndSpy);
+		reader.events.on('navigation:goToEnd', goToEndSpy);
 
-		await reader.goToEnd();
+		reader.goToEnd();
 
 		expect(goToEndSpy).toHaveBeenCalledTimes(1);
 	});

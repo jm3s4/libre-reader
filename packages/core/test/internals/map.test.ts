@@ -3,7 +3,7 @@ import { insertAfter, insertBefore } from '../../src/internals/map.ts';
 
 describe('map', () => {
 	describe('insertBefore', () => {
-		it('should insert a new entry before a specified key', () => {
+		it('inserts a new entry before a specified key', () => {
 			const map = new Map([
 				['a', 1],
 				['b', 2],
@@ -18,7 +18,7 @@ describe('map', () => {
 			]);
 		});
 
-		it('should move entry to the position before the specified key if keys are the same', () => {
+		it('moves an existing entry to a new position', () => {
 			const map = new Map([
 				['a', 1],
 				['b', 2],
@@ -32,7 +32,7 @@ describe('map', () => {
 			]);
 		});
 
-		it('should add entry at the end if the before key does not exist', () => {
+		it('adds an entry at the end if the before key does not exist', () => {
 			const map = new Map([
 				['a', 1],
 				['b', 2],
@@ -45,7 +45,7 @@ describe('map', () => {
 			]);
 		});
 
-		it('should handle inserting before the first element', () => {
+		it('handles inserting before the first element', () => {
 			const map = new Map([
 				['a', 1],
 				['b', 2],
@@ -60,7 +60,7 @@ describe('map', () => {
 			]);
 		});
 
-		it('should handle inserting before the last element', () => {
+		it('handles inserting before the last element', () => {
 			const map = new Map([
 				['a', 1],
 				['b', 2],
@@ -75,15 +75,15 @@ describe('map', () => {
 			]);
 		});
 
-		it('should handle inserting into an empty map', () => {
+		it('handles inserting into an empty map', () => {
 			const map = new Map();
 			const result = insertBefore(map, { beforeKey: 'a', entryKey: 'x', entry: 99 });
 			expect(Array.from(result.entries())).toEqual([['x', 99]]);
 		});
 	});
 
-	describe('insertAfter function', () => {
-		it('should insert entry after specified key', () => {
+	describe('insertAfter', () => {
+		it('inserts a new entry after a specified key', () => {
 			const map = new Map([
 				['a', 1],
 				['b', 2],
@@ -98,7 +98,7 @@ describe('map', () => {
 			]);
 		});
 
-		it('should move entry to the position after the specified key if keys are the same', () => {
+		it('moves an existing entry to a new position', () => {
 			const map = new Map([
 				['a', 1],
 				['b', 2],
@@ -112,7 +112,7 @@ describe('map', () => {
 			]);
 		});
 
-		it('should add entry at the end if the after key does not exist', () => {
+		it('adds an entry at the end if the after key does not exist', () => {
 			const map = new Map([
 				['a', 1],
 				['b', 2],
@@ -125,7 +125,7 @@ describe('map', () => {
 			]);
 		});
 
-		it('should handle inserting after the first element', () => {
+		it('handles inserting after the first element', () => {
 			const map = new Map([
 				['a', 1],
 				['b', 2],
@@ -140,7 +140,7 @@ describe('map', () => {
 			]);
 		});
 
-		it('should handle inserting after the last element', () => {
+		it('handles inserting after the last element', () => {
 			const map = new Map([
 				['a', 1],
 				['b', 2],
@@ -155,7 +155,7 @@ describe('map', () => {
 			]);
 		});
 
-		it('should handle inserting into an empty map', () => {
+		it('handles inserting into an empty map', () => {
 			const map = new Map();
 			const result = insertBefore(map, { beforeKey: 'a', entryKey: 'x', entry: 99 });
 			expect(Array.from(result.entries())).toEqual([['x', 99]]);

@@ -15,7 +15,11 @@ export function withDisplay() {
 }
 
 function mountDisplay(reader: LibreReader, container: HTMLElement): void {
-	const { context, hooks, displayMutations } = reader;
+	const {
+		context,
+		events,
+		providers: { displayMutations },
+	} = reader;
 
 	const current = signal('');
 	const contextNodes = signal<{ preceding: LibreReaderNode[]; following: LibreReaderNode[] }>({
@@ -37,8 +41,8 @@ function mountDisplay(reader: LibreReader, container: HTMLElement): void {
 	};
 
 	context.subscribe(updateValue);
-	hooks.on('settings:sync', updateValue);
-	hooks.on('settings:update', updateValue);
+	events.on('settings:sync', updateValue);
+	events.on('settings:update', updateValue);
 
 	render(
 		container,

@@ -1,14 +1,6 @@
 export type TimerMutationCallback = (waitTimeInMs: number) => number;
 
-export interface ILibreReaderTimerMutations {
-	mutationCallbacks: Readonly<TimerMutationCallback[]>;
-	registerMutationCallback(mutationCallback: TimerMutationCallback): void;
-	unregisterMutationCallback(mutationCallback: TimerMutationCallback): void;
-	clearMutationCallbacks(): void;
-	applyMutations(waitTimeInMs: number): number;
-}
-
-export class TimerMutationsFactory implements ILibreReaderTimerMutations {
+export class LibreReaderTimerMutationsProvider {
 	#mutationCallbacks: TimerMutationCallback[] = [];
 
 	get mutationCallbacks() {
@@ -36,10 +28,4 @@ export class TimerMutationsFactory implements ILibreReaderTimerMutations {
 
 		return mutatedTime;
 	}
-}
-
-export function createTimerMutationsFactory() {
-	return () => {
-		return new TimerMutationsFactory();
-	};
 }

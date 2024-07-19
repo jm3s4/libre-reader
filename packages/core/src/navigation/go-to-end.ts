@@ -1,15 +1,15 @@
-import type { ILibreReaderNavigation, ILibreReaderNavigationDependencies } from '../navigation.ts';
+import type { LibreReader } from '../reader.ts';
 
-export function goToEndFactory(dependencies: ILibreReaderNavigationDependencies): ILibreReaderNavigation['goToEnd'] {
-	return async () => {
-		const { context, hooks } = dependencies;
+export function goToEndFactory(reader: LibreReader) {
+	return () => {
+		const { context, events } = reader;
 
 		if (context.nodesList.size === 0) {
 			return;
 		}
 
-		await context.update(() => ({ checkpoint: context.nodesList.size - 1 }));
+		context.update(() => ({ checkpoint: context.nodesList.size - 1 }));
 
-		hooks.emit('navigation:goToEnd');
+		events.emit('navigation:goToEnd');
 	};
 }

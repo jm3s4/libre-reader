@@ -1,10 +1,10 @@
-import type { Control, ILibreReaderPluginDependencies } from '@libre-reader/core';
+import type { Control, LibreReader } from '@libre-reader/core';
 import { goBackward } from './internals/go-backward.ts';
 import { goForward } from './internals/go-forward.ts';
 import { goToEnd } from './internals/go-to-end.ts';
 import { goToStart } from './internals/go-to-start.ts';
 
-export function setupControls(deps: ILibreReaderPluginDependencies) {
+export function setupControls(reader: LibreReader) {
 	const defaultControls: Control[] = [
 		{
 			id: 'control-go-to-start',
@@ -12,7 +12,7 @@ export function setupControls(deps: ILibreReaderPluginDependencies) {
 			position: 'center',
 			text: 'Start',
 			hint: 'Go to the start of the text',
-			onClick: () => goToStart(deps),
+			onClick: () => goToStart(reader),
 		},
 		{
 			id: 'control-go-back',
@@ -20,25 +20,25 @@ export function setupControls(deps: ILibreReaderPluginDependencies) {
 			position: 'center',
 			icon: 'carbon:skip-back',
 			hint: 'Go to the previous word',
-			onClick: () => goBackward(deps),
+			onClick: () => goBackward(reader),
 		},
 		{
-			if: (state) => state.isPlaying,
+			if: (reader) => reader.context.state.isPlaying,
 			id: 'control-pause',
 			type: 'button',
 			position: 'center',
 			icon: 'carbon:pause',
 			hint: 'Pause',
-			onClick: () => deps.pause(),
+			onClick: () => reader.pause(),
 		},
 		{
-			if: (state) => !state.isPlaying,
+			if: (reader) => !reader.context.state.isPlaying,
 			id: 'control-play',
 			type: 'button',
 			position: 'center',
 			icon: 'carbon:play',
 			hint: 'Play',
-			onClick: () => deps.play(),
+			onClick: () => reader.play(),
 		},
 		{
 			id: 'control-go-forward',
@@ -46,7 +46,7 @@ export function setupControls(deps: ILibreReaderPluginDependencies) {
 			position: 'center',
 			icon: 'carbon:skip-forward',
 			hint: 'Go to the next word',
-			onClick: () => goForward(deps),
+			onClick: () => goForward(reader),
 		},
 		{
 			id: 'control-go-to-end',
@@ -54,11 +54,11 @@ export function setupControls(deps: ILibreReaderPluginDependencies) {
 			position: 'center',
 			text: 'End',
 			hint: 'Go to the end of the text',
-			onClick: () => goToEnd(deps),
+			onClick: () => goToEnd(reader),
 		},
 	];
 
 	for (const control of defaultControls) {
-		deps.controls.add(control);
+		reader.providers.controls.add(control);
 	}
 }

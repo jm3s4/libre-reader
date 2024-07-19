@@ -1,22 +1,20 @@
-import type { ILibreReaderNavigation, ILibreReaderNavigationDependencies } from '../navigation.ts';
+import type { LibreReader } from '../reader.ts';
 
-export function goBackwardFactory(
-	dependencies: ILibreReaderNavigationDependencies,
-): ILibreReaderNavigation['goBackward'] {
-	return async () => {
-		const { context, hooks } = dependencies;
+export function goBackwardFactory(reader: LibreReader) {
+	return () => {
+		const { context, events } = reader;
 
 		if (context.nodesList.size === 0 || context.wordsPerCycle < 0) {
 			return;
 		}
 
-		await context.update((state) => ({
+		context.update((state) => ({
 			...state,
 			checkpoint: Math.max(context.state.checkpoint - context.wordsPerCycle, 0),
 		}));
 
-		hooks.emit('navigation:goBackward');
+		events.emit('navigation:goBackward');
 
-		return Promise.resolve(context.nodesList.get(context.state.checkpoint));
+		return context.nodesList.get(context.state.checkpoint);
 	};
 }

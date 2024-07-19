@@ -4,9 +4,9 @@ import { type Hole, html } from 'uhtml/preactive';
 import { EntryLabel } from './entry-label.ts';
 
 export function EntrySwitch(entry: SettingsEntrySwitch, reader: LibreReader): Hole {
-	const handler = async (event: Event) => {
+	const handler = (event: Event) => {
 		const value = (event.target as HTMLInputElement).checked;
-		await reader.settings.updateEntry(entry.id, { value });
+		reader.settings.updateEntry(entry.id, { value });
 	};
 
 	return html`
@@ -30,7 +30,7 @@ export const EntrySwitchMemo = memoize(EntrySwitch);
 // export function EntrySwitch(entry: SettingsEntrySwitch, reader: LibreReader): Hole {
 // 	const handler = async (event: Event) => {
 // 		const value = (event.target as HTMLInputElement).checked;
-// 		await reader.settings.updateEntry(entry.id, { value });
+// 		reader.settings.updateEntry(entry.id, { value });
 // 	};
 
 // 	return html`

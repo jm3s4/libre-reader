@@ -1,8 +1,7 @@
 import { type Mocked, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LibreReaderParser } from '../src/parser.ts';
-import { createReader } from '../src/reader.ts';
 import { createMockParser } from './__mocks__/parser.ts';
-import { createMockStorage } from './__mocks__/storage.ts';
+import { createMockReader } from './__mocks__/reader.ts';
 
 describe('reader', () => {
 	let mockParser: Mocked<LibreReaderParser>;
@@ -23,30 +22,23 @@ describe('reader', () => {
 		vi.useRealTimers();
 	});
 
-	it('should load nodes if option `nodes` is provided', async () => {
-		const reader = await createReader({
+	it('loads nodes if option `nodes` is provided', () => {
+		const reader = createMockReader({
 			nodes: [
 				{ id: 0, kind: 'text', value: 'Node 1' },
 				{ id: 1, kind: 'text', value: 'Node 2' },
 			],
-			inject: {
-				storage: await createMockStorage(),
-			},
 		});
 
 		expect(reader.context.nodesList.size).toBe(2);
+
 		setTimeout(() => {
 			expect(reader.context.state.hasLoadedAllNodes).toBe(true);
 		});
 	});
 
-	it('should lazy load nodes if option `parser` is provided', async () => {
-		const reader = await createReader({
-			parser: mockParser,
-			inject: {
-				storage: await createMockStorage(),
-			},
-		});
+	it('loads nodes lazily if option `parser` is provided', async () => {
+		const reader = createMockReader({ parser: mockParser });
 
 		await vi.runAllTimersAsync();
 
@@ -62,7 +54,7 @@ describe('reader', () => {
 		});
 	});
 
-	it('should ensure hyphenation is handled correctly by joining words when loading nodes lazily', async () => {
+	it('ensures hyphenation is handled correctly by joining words when loading nodes using a parser', async () => {
 		mockParser = createMockParser([
 			{ kind: 'text', value: 'par-' },
 			{ kind: 'text', value: 'tial' },
@@ -74,12 +66,7 @@ describe('reader', () => {
 			{ kind: 'text', value: 'word' },
 		]);
 
-		const reader = await createReader({
-			parser: mockParser,
-			inject: {
-				storage: await createMockStorage(),
-			},
-		});
+		const reader = createMockReader({ parser: mockParser });
 
 		await vi.runAllTimersAsync();
 

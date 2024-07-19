@@ -50,11 +50,11 @@ export function mountReader(
 		}
 	}
 
-	return () => {
+	return async () => {
 		for (const fn of cleanupFunctions) {
 			fn();
 		}
 
-		reader.dispose();
+		await reader.dispose();
 	};
 }

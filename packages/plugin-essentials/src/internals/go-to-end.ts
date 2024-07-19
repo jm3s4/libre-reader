@@ -1,6 +1,6 @@
-import type { ILibreReaderPluginDependencies } from '@libre-reader/core';
+import type { LibreReader } from '@libre-reader/core';
 
-export function goToEnd({ pause, goToEnd }: ILibreReaderPluginDependencies) {
+export function goToEnd({ pause, goToEnd }: LibreReader) {
 	pause();
 	goToEnd();
 }

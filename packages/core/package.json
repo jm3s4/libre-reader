@@ -9,10 +9,6 @@
 	},
 	"main": "./dist/index.mjs",
 	"module": "./dist/index.mjs",
-	"devDependencies": {
-		"fake-indexeddb": "^6.0.0",
-		"idb-keyval": "^6.2.1"
-	},
 	"exports": {
 		".": {
 			"types": "./dist/index.d.ts",
@@ -36,5 +32,10 @@
 	},
 	"sideEffects": false,
 	"type": "module",
-	"types": "./dist/index.d.ts"
+	"types": "./dist/index.d.ts",
+	"devDependencies": {
+		"fake-indexeddb": "^6.0.0",
+		"hotkeys-js": "^3.13.7",
+		"perfect-debounce": "^1.0.0"
+	}
 }

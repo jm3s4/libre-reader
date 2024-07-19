@@ -1,5 +1,4 @@
-import type { ILibreReaderContext } from './context.ts';
-import type { ILibreReaderTimerMutations } from './mutations-timer.ts';
+import type { LibreReader } from './reader.ts';
 
 /**
  * Defines the interface for the timer used by LibreReader. The timer is responsible
@@ -7,10 +6,7 @@ import type { ILibreReaderTimerMutations } from './mutations-timer.ts';
  *
  * @remark A custom timer can be injected into the reader to customize the wait time behavior.
  */
-export type LibreReaderTimer = (options: {
-	context: ILibreReaderContext;
-	timerMutations: ILibreReaderTimerMutations;
-}) => Promise<void>;
+export type LibreReaderTimer = (reader: LibreReader) => Promise<void>;
 
 /**
  * Creates a default timer for LibreReader that implements a wait time based on the WPM and WPC
@@ -19,9 +15,9 @@ export type LibreReaderTimer = (options: {
  * @param reader The LibreReader instance.
  * @return A promise that resolves after a certain period of time.
  */
-export const libreReaderTimer: LibreReaderTimer = ({ context, timerMutations }) => {
-	const baseWaitTimeInMs = calculateWaitTimeInMs(context.wordsPerMinute, context.wordsPerCycle);
-	const waitTimeInMs = timerMutations.applyMutations(baseWaitTimeInMs) ?? baseWaitTimeInMs;
+export const libreReaderTimer: LibreReaderTimer = (reader) => {
+	const baseWaitTimeInMs = calculateWaitTimeInMs(reader.context.wordsPerMinute, reader.context.wordsPerCycle);
+	const waitTimeInMs = reader.providers.timerMutations.applyMutations(baseWaitTimeInMs) ?? baseWaitTimeInMs;
 	return new Promise((resolve) => setTimeout(resolve, waitTimeInMs));
 };
 

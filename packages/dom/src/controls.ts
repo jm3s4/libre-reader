@@ -13,7 +13,11 @@ export function withControls() {
 }
 
 function mountControls(reader: LibreReader, container: HTMLElement): void {
-	const { context, controls, hooks } = reader;
+	const {
+		context,
+		events,
+		providers: { controls },
+	} = reader;
 
 	const controlsLeft = signal<Control[]>([]);
 	const controlsCenter = signal<Control[]>([]);
@@ -26,11 +30,11 @@ function mountControls(reader: LibreReader, container: HTMLElement): void {
 	};
 
 	context.subscribe(updateControls);
-	hooks.on('controls:add', updateControls);
-	hooks.on('controls:update', updateControls);
-	hooks.on('controls:move', updateControls);
-	hooks.on('controls:remove', updateControls);
-	hooks.on('controls:clear', updateControls);
+	events.on('controls:add', updateControls);
+	events.on('controls:update', updateControls);
+	events.on('controls:move', updateControls);
+	events.on('controls:remove', updateControls);
+	events.on('controls:clear', updateControls);
 
 	render(
 		container,
@@ -46,7 +50,7 @@ function mountControls(reader: LibreReader, container: HTMLElement): void {
 
 function renderControls(reader: LibreReader, controls: Control[]) {
 	return controls
-		.filter((control) => (control.if ? control.if(reader.context.state) : true))
+		.filter((control) => (control.if ? control.if(reader) : true))
 		.map((control) => Button(control, (event) => control.onClick(event)));
 }
 

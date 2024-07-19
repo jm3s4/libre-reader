@@ -3,7 +3,7 @@ import '@unocss/reset/tailwind.css';
 import 'virtual:uno.css';
 import './styles.css';
 
-import { type StoreContextStateCheckpoint, type StoreSettingsEntry, createReader } from '@libre-reader/core';
+import { type StoreContextState, type StoreSettingsEntry, createReader } from '@libre-reader/core';
 import { mountReader, withControls, withProgress, withSettings } from '@libre-reader/dom';
 import { Parser } from '@libre-reader/parser-txt';
 
@@ -44,27 +44,24 @@ const DEFAULT_WELCOME_MESSAGE = `
 
 const parser = new Parser(DEFAULT_WELCOME_MESSAGE);
 
-createReader({
+const reader = createReader({
 	parser,
 	plugins: [
 		pluginEssentials(),
 		pluginBackup({
 			items: [
-				createBackupItem<StoreContextStateCheckpoint>({
+				createBackupItem<StoreContextState>({
 					label: 'Current progress',
 					store: 'checkpoint',
-					importCallback: async ({ context }, importedCheckpoint) => {
-						context.update(() => ({ checkpoint: importedCheckpoint }));
+					importCallback: async (reader, importedState) => {
+						reader.context.update(() => ({ ...importedState }));
 					},
 				}),
 				createBackupItem<StoreSettingsEntry>({
 					label: 'Settings',
 					store: 'settings',
-					importCallback: async ({ settings }, importedEntry) => {
-						await settings.updateEntry(importedEntry.id, {
-							value: importedEntry.value,
-							metadata: importedEntry.metadata,
-						});
+					importCallback: (reader, importedEntry) => {
+						reader.settings.updateEntry(importedEntry.id, { ...importedEntry });
 					},
 				}),
 			],
@@ -73,34 +70,32 @@ createReader({
 		pluginKeybindingsRecorder(),
 		pluginOrp(),
 	],
-})
-	.then((reader) => {
-		mountReader(
-			reader,
-			{
-				attachTo: document.querySelector('#app'),
-			},
-			[
-				withSettings({
-					sortTabsFn: (a, b) => {
-						if (a.normalizedName === 'general') {
-							return -1;
-						}
-						if (b.normalizedName === 'general') {
-							return 1;
-						}
-						return a.normalizedName.localeCompare(b.normalizedName);
-					},
-				}),
-				withProgress(),
-				withControls(),
-			],
-		);
+});
 
-		reader.plugins.install(
-			pluginZenMode({
-				fullscreenElement: element.querySelector('[data-libre-reader-element="display"]'),
-			}),
-		);
-	})
-	.catch(console.error);
+mountReader(
+	reader,
+	{
+		attachTo: document.querySelector('#app'),
+	},
+	[
+		withSettings({
+			sortTabsFn: (a, b) => {
+				if (a.normalizedName === 'general') {
+					return -1;
+				}
+				if (b.normalizedName === 'general') {
+					return 1;
+				}
+				return a.normalizedName.localeCompare(b.normalizedName);
+			},
+		}),
+		withProgress(),
+		withControls(),
+	],
+);
+
+reader.providers.plugins.install(
+	pluginZenMode({
+		fullscreenElement: element.querySelector('[data-libre-reader-element="display"]'),
+	}),
+);

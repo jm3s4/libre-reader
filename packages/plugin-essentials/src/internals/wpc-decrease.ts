@@ -1,5 +1,5 @@
-import { type ILibreReaderPluginDependencies, WPC_ID } from '@libre-reader/core';
+import { type LibreReader, WPC_ID } from '@libre-reader/core';
 
-export async function decreaseWPC({ settings, context }: ILibreReaderPluginDependencies) {
-	await settings.updateEntry(WPC_ID, { value: context.wordsPerCycle - 1 });
+export async function decreaseWPC({ settings, context }: LibreReader) {
+	settings.updateEntry(WPC_ID, { value: context.wordsPerCycle - 1 });
 }

@@ -3,33 +3,6 @@ import type { LibreReaderNode } from './node.ts';
 import type { ILibreReaderSettings } from './settings.ts';
 import type { ILibreReaderStorage } from './storage.ts';
 
-export interface ILibreReaderContext {
-	state: Readonly<LibreReaderContextState>;
-	nodesList: Readonly<Map<number, LibreReaderNode>>;
-	wordsPerMinute: number;
-	wordsPerCycle: number;
-	firstNode: LibreReaderNode | undefined;
-	lastNode: LibreReaderNode | undefined;
-	currentNode: LibreReaderNode | undefined;
-	currentText: string;
-	currentProgress: number;
-	remainingNodes: number;
-	readingTime: number;
-	subscribe(subscriber: LibreReaderContextSubscriber): () => void;
-	set(newState: LibreReaderContextState): Promise<void>;
-	update(updater: LibreReaderContextUpdater): Promise<void>;
-	reset(): Promise<void>;
-	getCurrentNodes(options?: GetCurrentNodesOptions): LibreReaderNode[];
-	getPrecedingNodes(options?: GetPrecedingNodesOptions): LibreReaderNode[];
-	getFollowingNodes(options?: GetFollowingNodesOptions): LibreReaderNode[];
-	dispose(): void;
-}
-
-export interface ILibreReaderContextDependencies {
-	storage: ILibreReaderStorage;
-	settings: ILibreReaderSettings;
-}
-
 export interface LibreReaderContextState {
 	checkpoint: number;
 	isFinished: boolean;
@@ -41,7 +14,7 @@ export interface LibreReaderContextState {
 
 export const defaultState = (): LibreReaderContextState => ({
 	checkpoint: 0,
-	isFinished: true,
+	isFinished: false,
 	isPlaying: false,
 	isFocused: true,
 	hasLoadedFirstNodes: false,
@@ -78,12 +51,35 @@ export type GetFollowingNodesOptions = {
 
 const DEFAULT_GET_FOLLOWING_NODES_SIZE = 10;
 
-export type StoreContextStateCheckpoint = LibreReaderContextState['checkpoint'];
+export type StoreContextState = Required<Pick<LibreReaderContextState, 'checkpoint' | 'isFinished'>>;
 
 const STORE = 'context';
 
-class LibreReaderContextFactory implements ILibreReaderContext {
-	#dependencies: ILibreReaderContextDependencies;
+export interface ILibreReaderContext {
+	state: LibreReaderContextState;
+	nodesList: Map<number, LibreReaderNode>;
+	wordsPerMinute: number;
+	wordsPerCycle: number;
+	firstNode?: LibreReaderNode;
+	lastNode?: LibreReaderNode;
+	currentNode?: LibreReaderNode;
+	currentText: string;
+	currentProgress: number;
+	remainingNodes: number;
+	readingTime: number;
+	subscribe(subscriber: LibreReaderContextSubscriber): () => void;
+	set(state: LibreReaderContextState): void;
+	reset(): void;
+	update(updater: LibreReaderContextUpdater): void;
+	getCurrentNodes(options?: GetCurrentNodesOptions): LibreReaderNode[];
+	getPrecedingNodes(options?: GetPrecedingNodesOptions): LibreReaderNode[];
+	getFollowingNodes(options?: GetFollowingNodesOptions): LibreReaderNode[];
+	dispose(): void;
+}
+
+export class LibreReaderContext implements ILibreReaderContext {
+	#storage: ILibreReaderStorage;
+	#settings: ILibreReaderSettings;
 	#options: LibreReaderContextOptions;
 	#nodesList = new Map<number, LibreReaderNode>();
 	#subscribers = new Set<LibreReaderContextSubscriber>();
@@ -98,13 +94,11 @@ class LibreReaderContextFactory implements ILibreReaderContext {
 	}
 
 	get wordsPerMinute() {
-		const { settings } = this.#dependencies;
-		return settings.getEntryValue<number>(WPM_ID) ?? DEFAULT_WPM;
+		return this.#settings.getEntryValue<number>(WPM_ID) ?? DEFAULT_WPM;
 	}
 
 	get wordsPerCycle() {
-		const { settings } = this.#dependencies;
-		return settings.getEntryValue<number>(WPC_ID) ?? DEFAULT_WPC;
+		return this.#settings.getEntryValue<number>(WPC_ID) ?? DEFAULT_WPC;
 	}
 
 	get firstNode() {
@@ -148,15 +142,21 @@ class LibreReaderContextFactory implements ILibreReaderContext {
 		return Math.ceil(this.remainingNodes / this.wordsPerMinute);
 	}
 
-	constructor(dependencies: ILibreReaderContextDependencies, options?: LibreReaderContextOptions) {
-		this.#dependencies = dependencies;
+	constructor(storage: ILibreReaderStorage, settings: ILibreReaderSettings, options?: LibreReaderContextOptions) {
+		this.#storage = storage;
+		this.#settings = settings;
 		this.#options = { ...defaultOptions(), ...(options ?? {}) };
-		this.#state = this.#options.initialState as LibreReaderContextState;
+		this.#state = { ...defaultState(), ...this.#options.initialState };
 
-		this.#dependencies.storage.get<StoreContextStateCheckpoint>(STORE, 'checkpoint').then((checkpoint) => {
-			this.update(() => ({
-				checkpoint: checkpoint ?? this.#state.checkpoint,
-			}));
+		this.#storage.get<StoreContextState>(STORE, 'state').then((state) => {
+			this.set({
+				checkpoint: state?.checkpoint ?? this.#state.checkpoint,
+				isFinished: state?.isFinished ?? this.#state.isFinished,
+				isFocused: this.#state.isFocused,
+				isPlaying: this.#state.isPlaying,
+				hasLoadedFirstNodes: this.#state.hasLoadedFirstNodes,
+				hasLoadedAllNodes: this.#state.hasLoadedAllNodes,
+			});
 		});
 	}
 
@@ -166,13 +166,12 @@ class LibreReaderContextFactory implements ILibreReaderContext {
 		return () => this.#subscribers.delete(subscriber);
 	}
 
-	async set(newState: LibreReaderContextState) {
+	set(newState: LibreReaderContextState) {
 		this.#state = newState;
-		await this.#dependencies.storage.set(STORE, 'checkpoint', this.#state.checkpoint);
 		this.#notifySubscribers();
 	}
 
-	async update(updater: LibreReaderContextUpdater) {
+	update(updater: LibreReaderContextUpdater) {
 		const newPartialState = updater(this.#state);
 		const newState = { ...this.#state, ...newPartialState };
 
@@ -187,14 +186,12 @@ class LibreReaderContextFactory implements ILibreReaderContext {
 		const isStateChanged = JSON.stringify(this.#state) !== JSON.stringify(newState);
 		if (isStateChanged) {
 			this.#state = newState;
-			await this.#dependencies.storage.set(STORE, 'checkpoint', this.#state.checkpoint);
 			this.#notifySubscribers();
 		}
 	}
 
-	async reset() {
+	reset() {
 		this.#state = defaultState();
-		await this.#dependencies.storage.set(STORE, 'checkpoint', this.#state.checkpoint);
 		this.#notifySubscribers();
 	}
 
@@ -257,16 +254,8 @@ class LibreReaderContextFactory implements ILibreReaderContext {
 	}
 
 	#notifySubscribers() {
-		queueMicrotask(() => {
-			for (const notifySubscriber of this.#subscribers) {
-				notifySubscriber(this.#state);
-			}
-		});
+		for (const notifySubscriber of this.#subscribers) {
+			notifySubscriber(this.#state);
+		}
 	}
-}
-
-export function createContextFactory(dependencies: ILibreReaderContextDependencies) {
-	return (options?: LibreReaderContextOptions): ILibreReaderContext => {
-		return new LibreReaderContextFactory(dependencies, options);
-	};
 }

@@ -8,7 +8,7 @@ const UNCOMMON_PUNCTUATION_REGEX = /[;:…–—•]/;
 const MATH_OPERATION_SYMBOL_REGEX = /[#%&=|°+\-*\/~^`<>≤≥≠√∞π]/;
 const BRACKET_REGEX = /[\[\]{}()]/;
 
-export default definePlugin(({ context, timerMutations }) => {
+export default definePlugin((reader) => {
 	const waitTimeDefinitions = [
 		{ regex: COMMA_REGEX, increasePercentage: 110 }, // Commas
 		{ regex: PERIOD_REGEX, increasePercentage: 200 }, // Periods
@@ -19,11 +19,11 @@ export default definePlugin(({ context, timerMutations }) => {
 		{ regex: BRACKET_REGEX, increasePercentage: 200 }, // Brackets
 	];
 
-	timerMutations?.registerMutationCallback((waitTime) => {
+	reader.providers.timerMutations?.registerMutationCallback((waitTime) => {
 		let finalWaitTime = waitTime;
 
 		if (
-			context.currentText
+			reader.context.currentText
 				.trim()
 				.split(' ')
 				.some((word) => word.length >= 10)
@@ -32,7 +32,7 @@ export default definePlugin(({ context, timerMutations }) => {
 		}
 
 		for (const { regex, increasePercentage } of waitTimeDefinitions) {
-			if (regex.test(context.currentText)) {
+			if (regex.test(reader.context.currentText)) {
 				finalWaitTime += increaseWaitTime(waitTime, increasePercentage);
 				break;
 			}

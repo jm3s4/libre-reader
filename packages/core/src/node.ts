@@ -1,3 +1,5 @@
+import type { LibreReader } from './reader';
+
 /**
  * A unique identifier for a LibreReader node.
  */
@@ -96,3 +98,27 @@ export type LibreReaderNode = Readonly<{
 	 */
 	metadata?: LibreReaderNodeMetadata;
 }>;
+
+export class LibreReaderNodesLoader {
+	#nodes: LibreReaderNode[];
+
+	constructor(nodes: LibreReaderNode[]) {
+		this.#nodes = nodes;
+	}
+
+	async load(reader: LibreReader) {
+		const { context, events } = reader;
+
+		for (const node of this.#nodes ?? []) {
+			context.nodesList.set(node.id, node);
+
+			if (!context.state.hasLoadedFirstNodes && context.nodesList.size % context.wordsPerCycle === 0) {
+				context.update(() => ({ hasLoadedFirstNodes: true }));
+				events.emit('loadFirstNodes');
+			}
+		}
+
+		context.update(() => ({ hasLoadedAllNodes: true }));
+		events.emit('loadAllNodes');
+	}
+}

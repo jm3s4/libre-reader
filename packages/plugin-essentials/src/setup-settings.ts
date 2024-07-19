@@ -1,13 +1,14 @@
 import {
 	DEFAULT_WPC,
 	DEFAULT_WPM,
-	type ILibreReaderPluginDependencies,
+	type LibreReader,
 	type SettingsEntry,
+	type StoreSettingsEntry,
 	WPC_ID,
 	WPM_ID,
 } from '@libre-reader/core';
 
-export async function setupSettings(deps: ILibreReaderPluginDependencies) {
+export async function setupSettings(reader: LibreReader) {
 	const defaultEntries: SettingsEntry[] = [
 		{
 			id: WPM_ID,
@@ -35,7 +36,7 @@ export async function setupSettings(deps: ILibreReaderPluginDependencies) {
 	];
 
 	for (const entry of defaultEntries) {
-		const storedEntry = await deps.settings.getEntryFromStorage(entry.id);
-		await deps.settings.addEntry({ ...entry, value: storedEntry?.value ?? entry.value } as SettingsEntry);
+		const storedEntry = await reader.storage.get<StoreSettingsEntry>('settings', entry.id);
+		reader.settings.addEntry({ ...entry, value: storedEntry?.value ?? entry.value } as SettingsEntry);
 	}
 }

@@ -1,4 +1,5 @@
 import type { LibreReaderNode } from './node.ts';
+import type { LibreReader } from './reader.ts';
 
 /**
  * Represents a LibreReader node after it's been parsed, excluding the 'id' property.
@@ -56,4 +57,53 @@ export interface LibreReaderParser {
 	 * @returns An object containing metadata (`LibreReaderParserResultMetadata`) or `undefined` if no metadata is found.
 	 */
 	getMetadata(): LibreReaderParserResultMetadata | undefined | Promise<LibreReaderParserResultMetadata | undefined>;
+}
+
+export class LibreReaderParserLoader {
+	#parser: LibreReaderParser;
+
+	constructor(parser: LibreReaderParser) {
+		this.#parser = parser;
+	}
+
+	async load(reader: LibreReader) {
+		const { context, events } = reader;
+
+		if (!this.#parser) {
+			throw new Error(
+				'No parser provided. LibreReader requires a parser to process text nodes. Ensure you pass one of the supported parsers.',
+			);
+		}
+
+		let nodeId = 0;
+		let partialWord = '';
+
+		for await (const node of this.#parser.getNode()) {
+			if (node.value.endsWith('-')) {
+				partialWord = node.value;
+				continue;
+			}
+
+			if (partialWord.trim()) {
+				context.nodesList.set(nodeId, {
+					...node,
+					id: nodeId,
+					value: `${partialWord.slice(0, -1)}${node.value}`,
+				});
+				partialWord = '';
+			} else {
+				context.nodesList.set(nodeId, { ...node, id: nodeId });
+			}
+
+			nodeId++;
+
+			if (!context.state.hasLoadedFirstNodes && context.nodesList.size % context.wordsPerCycle === 0) {
+				context.update(() => ({ hasLoadedFirstNodes: true }));
+				events.emit('loadFirstNodes');
+			}
+		}
+
+		context.update(() => ({ hasLoadedAllNodes: true }));
+		events.emit('loadAllNodes');
+	}
 }

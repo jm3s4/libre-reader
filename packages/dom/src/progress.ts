@@ -12,7 +12,7 @@ export function withProgress() {
 }
 
 function mountProgress(reader: LibreReader, container: HTMLElement): () => void {
-	const { context, hooks } = reader;
+	const { context, events } = reader;
 
 	const totalNodes = signal(reader.context.nodesList.size - 1);
 	const currentCheckpoint = signal(reader.context.state.checkpoint);
@@ -36,7 +36,7 @@ function mountProgress(reader: LibreReader, container: HTMLElement): () => void 
 	// TODO: make this dynamic
 	const CHAPTERS = ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5'];
 
-	hooks.on('loadAllNodes', () => {
+	events.on('loadAllNodes', () => {
 		totalNodes.value = reader.context.nodesList.size - 1;
 	});
 

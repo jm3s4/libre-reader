@@ -1,17 +1,7 @@
-export interface ILibreReaderStorage {
-	db: IDBDatabase | null;
-	getAll<T>(store: string): Promise<T[]>;
-	get<T>(store: string, key: string): Promise<T | undefined>;
-	set<T>(store: string, key: string, value: T): Promise<void>;
-	delete(store: string, key: string): Promise<void>;
-	clear(store: string): Promise<void>;
-	dispose(options?: DisposeOptions): void;
-}
-
 export type LibreReaderStorageOptions = {
 	dbName?: string;
 	dbVersion?: number;
-	dbStores?: string[];
+	idbFactory?: IDBFactory;
 };
 
 const DEFAULT_DB_STORES = ['context', 'settings'];
@@ -19,14 +9,23 @@ const DEFAULT_DB_STORES = ['context', 'settings'];
 const defaultStorageOptions = (): LibreReaderStorageOptions => ({
 	dbName: 'libreReader',
 	dbVersion: 1,
-	dbStores: DEFAULT_DB_STORES,
 });
 
-type DisposeOptions = {
+export type LibreReaderStorageDisposeOptions = {
 	clearStores?: boolean;
 };
 
-class LibreReaderStorageFactory implements ILibreReaderStorage {
+export interface ILibreReaderStorage {
+	db: IDBDatabase | null;
+	getAll<T>(store: string): Promise<T[]>;
+	get<T>(store: string, key: string): Promise<T | undefined>;
+	set<T>(store: string, key: string, value: T): Promise<void>;
+	delete(store: string, key: string): Promise<void>;
+	clear(store: string): Promise<void>;
+	dispose(options?: LibreReaderStorageDisposeOptions): Promise<void>;
+}
+
+export class LibreReaderStorage implements ILibreReaderStorage {
 	#options: LibreReaderStorageOptions;
 	#idb: IDBFactory;
 	#db: IDBDatabase | null = null;
@@ -35,13 +34,11 @@ class LibreReaderStorageFactory implements ILibreReaderStorage {
 		return this.#db;
 	}
 
-	constructor(idbFactory: IDBFactory, options?: LibreReaderStorageOptions) {
-		this.#idb = idbFactory || (typeof window !== 'undefined' ? window.indexedDB : global.indexedDB);
+	constructor(options?: LibreReaderStorageOptions) {
+		this.#idb = options?.idbFactory || (typeof window !== 'undefined' ? window.indexedDB : global.indexedDB);
 		this.#options = { ...defaultStorageOptions(), ...options };
-	}
 
-	async init() {
-		this.#db = await this.#initDatabase();
+		this.#initDatabase().catch(console.error);
 	}
 
 	getAll<T>(store: string) {
@@ -64,10 +61,10 @@ class LibreReaderStorageFactory implements ILibreReaderStorage {
 		return this.#performOperation<void, undefined>({ store, mode: 'readwrite', operation: 'clear' });
 	}
 
-	dispose(options?: DisposeOptions) {
+	async dispose(options?: LibreReaderStorageDisposeOptions) {
 		if (options?.clearStores) {
 			for (const store of this.#db?.objectStoreNames || []) {
-				this.clear(store);
+				await this.clear(store);
 			}
 		}
 
@@ -83,27 +80,34 @@ class LibreReaderStorageFactory implements ILibreReaderStorage {
 			};
 
 			request.onsuccess = () => {
-				resolve(request.result);
+				const db = request.result;
+				if (db.version !== this.#options.dbVersion) {
+					db.close();
+					this.#initDatabase().then(resolve).catch(reject);
+				} else {
+					resolve(db);
+				}
 			};
 
-			request.onupgradeneeded = () => {
-				const dbResult = request.result;
+			request.onupgradeneeded = (event) => {
+				const db = request.result;
+				const oldVersion = event.oldVersion;
 
-				const stores = [...DEFAULT_DB_STORES, ...(this.#options.dbStores ?? [])];
-
-				for (const store of stores) {
-					if (!dbResult.objectStoreNames.contains(store)) {
-						dbResult.createObjectStore(store);
+				if (oldVersion < 1) {
+					for (const store of DEFAULT_DB_STORES) {
+						if (!db.objectStoreNames.contains(store)) {
+							db.createObjectStore(store);
+						}
 					}
 				}
 
-				resolve(dbResult);
+				resolve(db);
 			};
 		});
 	}
 
 	async #ensureDatabaseReady(): Promise<void> {
-		if (this.#db) {
+		if (!this.#db) {
 			this.#db = await this.#initDatabase();
 		}
 	}
@@ -153,14 +157,4 @@ class LibreReaderStorageFactory implements ILibreReaderStorage {
 			request.onsuccess = () => resolve(['getAll', 'get'].includes(operation) ? request.result : undefined);
 		});
 	}
-}
-
-export function createStorageFactory(idbFactory?: IDBFactory) {
-	const indexedDB = idbFactory || (typeof window !== 'undefined' ? window.indexedDB : global.indexedDB);
-
-	return async (options?: LibreReaderStorageOptions) => {
-		const factory = new LibreReaderStorageFactory(indexedDB, options);
-		await factory.init();
-		return factory;
-	};
 }

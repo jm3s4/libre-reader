@@ -6,7 +6,7 @@ import { EntryLabel } from './entry-label.ts';
 export function EntryColor(entry: SettingsEntryColor, reader: LibreReader): Hole {
 	const handler = async (event: CustomEvent) => {
 		const value = (event.target as HTMLInputElement).value;
-		await reader.settings.updateEntry(entry.id, { value });
+		reader.settings.updateEntry(entry.id, { value });
 	};
 
 	return html`

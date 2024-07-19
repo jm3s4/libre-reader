@@ -1,33 +1,34 @@
 import {
-	type ILibreReaderPluginDependencies,
+	type LibreReader,
 	type SettingsEntry,
 	type SettingsEntrySelect,
+	type StoreSettingsEntry,
 	definePlugin,
 } from '@libre-reader/core';
 
-export default definePlugin(async (deps) => {
-	await generateSettingsEntries(deps);
+export default definePlugin(async (reader) => {
+	await generateSettingsEntries(reader);
 
 	function handleWheel(event: WheelEvent) {
-		if (!deps.context.state.isFocused) {
+		if (!reader.context.state.isFocused) {
 			return;
 		}
 
-		const isWheelEnabled = deps.settings.getEntryValue('mouse-gestures-is-wheel-enabled');
+		const isWheelEnabled = reader.settings.getEntryValue('mouse-gestures-is-wheel-enabled');
 		if (!isWheelEnabled) {
 			return;
 		}
 
-		const isWheelInverted = deps.settings.getEntryValue('mouse-gestures-is-wheel-inverted');
+		const isWheelInverted = reader.settings.getEntryValue('mouse-gestures-is-wheel-inverted');
 		if (event.deltaY > 0) {
-			isWheelInverted ? deps.goBackward() : deps.goForward();
+			isWheelInverted ? reader.goBackward() : reader.goForward();
 		} else if (event.deltaY < 0) {
-			isWheelInverted ? deps.goForward() : deps.goBackward();
+			isWheelInverted ? reader.goForward() : reader.goBackward();
 		}
 	}
 
 	function handleMiddleClick(event: MouseEvent) {
-		if (!deps.context.state.isFocused) {
+		if (!reader.context.state.isFocused) {
 			return;
 		}
 
@@ -35,14 +36,14 @@ export default definePlugin(async (deps) => {
 		let isEnabled = false;
 
 		if (event.button === 1) {
-			isEnabled = deps.settings.getEntryValue('mouse-gestures-is-middle-click-enabled');
-			actionEntry = deps.settings.getEntry<SettingsEntrySelect>('mouse-gestures-middle-click-action');
+			isEnabled = reader.settings.getEntryValue('mouse-gestures-is-middle-click-enabled');
+			actionEntry = reader.settings.getEntry<SettingsEntrySelect>('mouse-gestures-middle-click-action');
 		} else if (event.button === 3) {
-			isEnabled = deps.settings.getEntryValue('mouse-gestures-is-side-button-back-enabled');
-			actionEntry = deps.settings.getEntry<SettingsEntrySelect>('mouse-gestures-side-button-back-action');
+			isEnabled = reader.settings.getEntryValue('mouse-gestures-is-side-button-back-enabled');
+			actionEntry = reader.settings.getEntry<SettingsEntrySelect>('mouse-gestures-side-button-back-action');
 		} else if (event.button === 4) {
-			isEnabled = deps.settings.getEntryValue('mouse-gestures-is-side-button-forward-enabled');
-			actionEntry = deps.settings.getEntry<SettingsEntrySelect>('mouse-gestures-side-button-forward-action');
+			isEnabled = reader.settings.getEntryValue('mouse-gestures-is-side-button-forward-enabled');
+			actionEntry = reader.settings.getEntry<SettingsEntrySelect>('mouse-gestures-side-button-forward-action');
 		}
 
 		if (isEnabled && actionEntry) {
@@ -64,7 +65,7 @@ export default definePlugin(async (deps) => {
 	};
 });
 
-async function generateSettingsEntries(deps: ILibreReaderPluginDependencies) {
+async function generateSettingsEntries(reader: LibreReader) {
 	const settingsEntries: SettingsEntry[] = [
 		{
 			tab: 'Mouse gestures',
@@ -75,7 +76,7 @@ async function generateSettingsEntries(deps: ILibreReaderPluginDependencies) {
 			value: true,
 		},
 		{
-			if: () => deps.settings.getEntryValue<boolean>('mouse-gestures-is-wheel-enabled'),
+			if: () => reader.settings.getEntryValue<boolean>('mouse-gestures-is-wheel-enabled'),
 			tab: 'Mouse gestures',
 			group: 'Mouse wheel',
 			type: 'switch',
@@ -92,13 +93,13 @@ async function generateSettingsEntries(deps: ILibreReaderPluginDependencies) {
 			value: true,
 		},
 		{
-			if: () => deps.settings.getEntryValue<boolean>('mouse-gestures-is-middle-click-enabled'),
+			if: () => reader.settings.getEntryValue<boolean>('mouse-gestures-is-middle-click-enabled'),
 			tab: 'Mouse gestures',
 			group: 'Mouse buttons',
 			type: 'select',
 			id: 'mouse-gestures-middle-click-action',
 			label: 'Middle click action',
-			options: getReaderActions(deps),
+			options: getReaderActions(reader),
 			value: 'toggle-play',
 		},
 		{
@@ -110,13 +111,13 @@ async function generateSettingsEntries(deps: ILibreReaderPluginDependencies) {
 			value: true,
 		},
 		{
-			if: () => deps.settings.getEntryValue<boolean>('mouse-gestures-is-side-button-back-enabled'),
+			if: () => reader.settings.getEntryValue<boolean>('mouse-gestures-is-side-button-back-enabled'),
 			tab: 'Mouse gestures',
 			group: 'Mouse buttons',
 			type: 'select',
 			id: 'mouse-gestures-side-button-back-action',
 			label: 'Side button (back) action',
-			options: getReaderActions(deps),
+			options: getReaderActions(reader),
 			value: 'go-to-start',
 		},
 		{
@@ -128,72 +129,72 @@ async function generateSettingsEntries(deps: ILibreReaderPluginDependencies) {
 			value: true,
 		},
 		{
-			if: () => deps.settings.getEntryValue<boolean>('mouse-gestures-is-side-button-forward-enabled'),
+			if: () => reader.settings.getEntryValue<boolean>('mouse-gestures-is-side-button-forward-enabled'),
 			tab: 'Mouse gestures',
 			group: 'Mouse buttons',
 			type: 'select',
 			id: 'mouse-gestures-side-button-forward-action',
 			label: 'Side button (forward) action',
-			options: getReaderActions(deps),
+			options: getReaderActions(reader),
 			value: 'go-to-end',
 		},
 	];
 
 	for (const entry of settingsEntries) {
-		const storedEntry = await deps.settings.getEntryFromStorage(entry.id);
-		await deps.settings.addEntry({ ...entry, value: storedEntry?.value ?? entry.value } as SettingsEntry);
+		const storedEntry = await reader.storage.get<StoreSettingsEntry>('settings', entry.id);
+		reader.settings.addEntry({ ...entry, value: storedEntry?.value ?? entry.value } as SettingsEntry);
 	}
 }
 
-function getReaderActions(deps: ILibreReaderPluginDependencies) {
+function getReaderActions(reader: LibreReader) {
 	return [
 		{
 			label: 'Toggle play',
 			value: 'toggle-play',
 			metadata: {
-				actionFn: deps.togglePlay,
+				actionFn: reader.togglePlay,
 			},
 		},
 		{
 			label: 'Play',
 			value: 'play',
 			metadata: {
-				actionFn: deps.play,
+				actionFn: reader.play,
 			},
 		},
 		{
 			label: 'Pause',
 			value: 'pause',
 			metadata: {
-				actionFn: deps.pause,
+				actionFn: reader.pause,
 			},
 		},
 		{
 			label: 'Go to the start',
 			value: 'go-to-start',
 			metadata: {
-				actionFn: deps.goToStart,
+				actionFn: reader.goToStart,
 			},
 		},
 		{
 			label: 'Go to the end',
 			value: 'go-to-end',
 			metadata: {
-				actionFn: deps.goToEnd,
+				actionFn: reader.goToEnd,
 			},
 		},
 		{
 			label: 'Go backward',
 			value: 'go-backward',
 			metadata: {
-				actionFn: deps.goBackward,
+				actionFn: reader.goBackward,
 			},
 		},
 		{
 			label: 'Go forward',
 			value: 'go-forward',
 			metadata: {
-				actionFn: deps.goForward,
+				actionFn: reader.goForward,
 			},
 		},
 	];

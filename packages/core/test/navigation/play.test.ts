@@ -1,52 +1,34 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-	type ILibreReaderStorage,
-	type LibreReader,
-	type LibreReaderNode,
-	type SettingsEntry,
-	WPC_ID,
-	WPM_ID,
-	createReader,
-	tokenize,
-} from '../../src/index.ts';
-import { createMockStorage } from '../__mocks__/storage.ts';
+import { type LibreReader, type LibreReaderNode, WPC_ID, WPM_ID, tokenize } from '../../src/index.ts';
+import { createMockReader } from '../__mocks__/reader.ts';
 import { createMockTimer } from '../__mocks__/timer.ts';
 import { createMockWPC } from '../__mocks__/wpc.ts';
 import { createMockWPM } from '../__mocks__/wpm.ts';
 
 describe('play', () => {
-	let mockStorage: ILibreReaderStorage;
 	let nodes: LibreReaderNode[];
 	let reader: LibreReader;
 
 	beforeEach(async () => {
-		mockStorage = await createMockStorage();
-
 		nodes = tokenize('The quick brown fox jumps over the lazy dog').map((word, index) => ({
 			id: index,
 			kind: 'text',
 			value: word,
 		}));
 
-		reader = await createReader({
-			nodes,
-			inject: {
-				storage: mockStorage,
-			},
-		});
+		reader = createMockReader({ nodes });
 	});
 
-	afterEach(() => {
-		reader.dispose();
-		mockStorage.dispose({ clearStores: true });
+	afterEach(async () => {
+		await reader.dispose();
 	});
 
-	it('should set `isPlaying` to `true` at the start', () => {
+	it('sets `isPlaying` to `true` at the start', () => {
 		reader.play({ timer: createMockTimer });
 		expect(reader.context.state.isPlaying).toBe(true);
 	});
 
-	it('should set `isPlaying` to `false` at the end', async () => {
+	it('sets `isPlaying` to `false` at the end', async () => {
 		const playPromise = reader.play({ timer: createMockTimer });
 
 		expect(playPromise).resolves.toBe(true);
@@ -57,7 +39,7 @@ describe('play', () => {
 		expect(reader.context.state.isPlaying).toBe(false);
 	});
 
-	it('should exit if the reader is already playing', () => {
+	it('exits if the reader is already playing', () => {
 		reader.context.update(() => ({ isPlaying: true }));
 
 		const playPromise = reader.play({ timer: createMockTimer });
@@ -66,37 +48,37 @@ describe('play', () => {
 		expect(reader.context.state.checkpoint).toBe(0);
 	});
 
-	it('should emit a hook when the reader starts playing', async () => {
+	it('emits a hook when the reader starts playing', async () => {
 		const playStartSpy = vi.fn();
 
-		reader.hooks.on('navigation:play:start', playStartSpy);
+		reader.events.on('navigation:play:start', playStartSpy);
 
 		await reader.play({ timer: createMockTimer });
 
 		expect(playStartSpy).toHaveBeenCalledTimes(1);
 	});
 
-	it('should emit a hook when the reader finishes playing', async () => {
+	it('emits a hook when the reader finishes playing', async () => {
 		const playFinishSpy = vi.fn();
 
-		reader.hooks.on('navigation:play:finish', playFinishSpy);
+		reader.events.on('navigation:play:finish', playFinishSpy);
 
 		await reader.play({ timer: createMockTimer });
 
 		expect(playFinishSpy).toHaveBeenCalledTimes(1);
 	});
 
-	it('should emit a hook during each play iteration', async () => {
+	it('emits a hook during each play iteration', async () => {
 		const playIterationSpy = vi.fn();
 
-		reader.hooks.on('navigation:play:iteration', playIterationSpy);
+		reader.events.on('navigation:play:iteration', playIterationSpy);
 
 		await reader.play({ timer: createMockTimer });
 
 		expect(playIterationSpy).toHaveBeenCalledTimes(nodes.length - 1);
 	});
 
-	it('should traverse all nodes in the correct order', async () => {
+	it('traverses all nodes in the correct order', async () => {
 		const traversedNodes: LibreReaderNode[] = [];
 
 		const playStartSpy = vi.fn(() => {
@@ -109,8 +91,8 @@ describe('play', () => {
 			node && traversedNodes.push(node);
 		});
 
-		reader.hooks.on('navigation:play:start', playStartSpy);
-		reader.hooks.on('navigation:play:iteration', playIterationSpy);
+		reader.events.on('navigation:play:start', playStartSpy);
+		reader.events.on('navigation:play:iteration', playIterationSpy);
 
 		await reader.play({ timer: createMockTimer });
 
@@ -118,15 +100,10 @@ describe('play', () => {
 		expect(traversedNodes).toEqual(nodes);
 	});
 
-	it('should handle an empty list of nodes correctly', async () => {
+	it('handles an empty list of nodes correctly', async () => {
 		nodes = [];
 
-		const reader = await createReader({
-			nodes,
-			inject: {
-				storage: mockStorage,
-			},
-		});
+		const reader = createMockReader({ nodes });
 
 		await reader.play({ timer: createMockTimer });
 
@@ -135,15 +112,10 @@ describe('play', () => {
 		expect(reader.context.state.checkpoint).toBe(0);
 	});
 
-	it('should handle a single node correctly', async () => {
+	it('handles a single node correctly', async () => {
 		nodes = [{ id: 0, kind: 'text', value: 'Single' }];
 
-		const reader = await createReader({
-			nodes,
-			inject: {
-				storage: mockStorage,
-			},
-		});
+		const reader = createMockReader({ nodes });
 
 		await reader.play({ timer: createMockTimer });
 
@@ -152,14 +124,14 @@ describe('play', () => {
 		expect(reader.context.state.checkpoint).toBe(0);
 	});
 
-	it('should stop playing if `isPlaying` becomes `false` abruptly during the loop', async () => {
+	it('stops playing if `isPlaying` becomes `false` abruptly during the loop', async () => {
 		const playIterationSpy = vi.fn(() => {
 			if (reader.context.currentNode?.id === 4) {
 				reader.pause();
 			}
 		});
 
-		reader.hooks.on('navigation:play:iteration', playIterationSpy);
+		reader.events.on('navigation:play:iteration', playIterationSpy);
 
 		await reader.play({ timer: createMockTimer });
 
@@ -169,7 +141,7 @@ describe('play', () => {
 		expect(reader.context.lastNode).not.toBe(reader.context.currentNode);
 	});
 
-	it('should start playing from a non-zero checkpoint', async () => {
+	it('starts playing from a non-zero checkpoint', async () => {
 		reader.context.update(() => ({ checkpoint: 3 }));
 
 		const traversedNodes: LibreReaderNode[] = [];
@@ -179,7 +151,7 @@ describe('play', () => {
 			node && traversedNodes.push(node);
 		});
 
-		reader.hooks.on('navigation:play:iteration', playIterationSpy);
+		reader.events.on('navigation:play:iteration', playIterationSpy);
 
 		await reader.play({ timer: createMockTimer });
 
@@ -191,7 +163,7 @@ describe('play', () => {
 		expect(traversedNodes).not.toContain(nodes[2]);
 	});
 
-	it('should start playing from the start after finishing and resuming', async () => {
+	it('starts playing from the start after finishing and manually resuming', async () => {
 		reader.context.update(() => ({
 			isFinished: true,
 			isPlaying: false,
@@ -206,7 +178,7 @@ describe('play', () => {
 		expect(reader.context.currentNode).toBe(nodes[0]);
 	});
 
-	it('should pause and resume from the same checkpoint', async () => {
+	it('pauses and resumes from the same checkpoint', async () => {
 		// Pause
 		const traversedNodes: LibreReaderNode[] = [];
 
@@ -219,7 +191,7 @@ describe('play', () => {
 			}
 		});
 
-		reader.hooks.on('navigation:play:iteration', playIterationSpy);
+		reader.events.on('navigation:play:iteration', playIterationSpy);
 
 		await reader.play({ timer: createMockTimer });
 
@@ -235,7 +207,7 @@ describe('play', () => {
 			node && resumedNodes.push(node);
 		});
 
-		reader.hooks.on('navigation:play:iteration', playIterationResumeSpy);
+		reader.events.on('navigation:play:iteration', playIterationResumeSpy);
 
 		await reader.play({ timer: createMockTimer });
 
@@ -246,16 +218,8 @@ describe('play', () => {
 	});
 
 	describe('WPM and WPC settings', () => {
-		let wpc: SettingsEntry;
-		let wpm: SettingsEntry;
-
-		beforeEach(() => {
-			wpc = createMockWPC();
-			wpm = createMockWPM();
-		});
-
-		it('should adjust play speed based on WPM setting', async () => {
-			reader.settings.addEntry(wpm);
+		it('adjusts play speed based on WPM setting', async () => {
+			reader.settings.addEntry(createMockWPM());
 
 			const timerSpy = vi.fn(createMockTimer);
 
@@ -278,13 +242,13 @@ describe('play', () => {
 			);
 		});
 
-		it('should adjust cycle behavior based on WPC setting', async () => {
-			reader.settings.addEntry(wpc);
+		it('adjusts cycle behavior based on WPC setting', async () => {
+			reader.settings.addEntry(createMockWPC());
 
 			const timerSpy = vi.fn(createMockTimer);
 			const playIterationSpy = vi.fn();
 
-			reader.hooks.on('navigation:play:iteration', playIterationSpy);
+			reader.events.on('navigation:play:iteration', playIterationSpy);
 
 			// Test with 1 WPC (default)
 			await reader.play({ timer: timerSpy });
@@ -308,15 +272,15 @@ describe('play', () => {
 			expect(playIterationSpy).toHaveBeenCalledTimes(Math.floor(nodes.length / 2));
 		});
 
-		it('should handle WPC larger than the number of nodes', async () => {
-			reader.settings.addEntry(wpc);
+		it('handles WPC larger than the number of nodes', async () => {
+			reader.settings.addEntry(createMockWPC());
 
 			const timerSpy = vi.fn(createMockTimer);
 			const playIterationSpy = vi.fn();
 			const playFinishSpy = vi.fn();
 
-			reader.hooks.on('navigation:play:iteration', playIterationSpy);
-			reader.hooks.on('navigation:play:finish', playFinishSpy);
+			reader.events.on('navigation:play:iteration', playIterationSpy);
+			reader.events.on('navigation:play:finish', playFinishSpy);
 
 			// Set WPC larger than the number of nodes
 			reader.settings.updateEntry(WPC_ID, { value: nodes.length + 1 });

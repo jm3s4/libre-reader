@@ -1,50 +1,37 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { LibreReaderNode } from '../../src/node.ts';
-import { type LibreReader, createReader } from '../../src/reader.ts';
-import type { ILibreReaderStorage } from '../../src/storage.ts';
+import type { LibreReader } from '../../src/reader.ts';
 import { tokenize } from '../../src/tokenizer.ts';
-import { createMockStorage } from '../__mocks__/storage.ts';
+import { createMockReader } from '../__mocks__/reader.ts';
 
 describe('togglePlay', () => {
-	let mockStorage: ILibreReaderStorage;
 	let nodes: LibreReaderNode[];
 	let reader: LibreReader;
 
 	beforeEach(async () => {
-		mockStorage = await createMockStorage();
-
 		nodes = tokenize('The quick brown fox jumps over the lazy dog').map((word, index) => ({
 			id: index,
 			kind: 'text',
 			value: word,
 		}));
 
-		reader = await createReader({
-			nodes,
-			context: {
-				initialState: {
-					isPlaying: true,
-				},
-			},
-			inject: {
-				storage: mockStorage,
-			},
-		});
+		reader = createMockReader({ nodes });
 	});
 
-	afterEach(() => {
-		reader.dispose();
-		mockStorage.dispose({ clearStores: true });
+	afterEach(async () => {
+		await reader.dispose();
 	});
 
-	it('should toggle correctly between the play and pause states', () => {
-		expect(reader.context.state.isPlaying).toBe(true);
-		reader.togglePlay();
-
+	it('toggles correctly between the play and pause states', () => {
 		expect(reader.context.state.isPlaying).toBe(false);
-		reader.togglePlay();
 
-		expect(reader.context.state.isPlaying).toBe(true);
 		reader.togglePlay();
+		expect(reader.context.state.isPlaying).toBe(true);
+
+		reader.togglePlay();
+		expect(reader.context.state.isPlaying).toBe(false);
+
+		reader.togglePlay();
+		expect(reader.context.state.isPlaying).toBe(true);
 	});
 });

@@ -1,51 +1,49 @@
-import { type ILibreReaderContext, type LibreReaderContextOptions, createContextFactory } from './context.ts';
-import { type ILibreReaderControls, createControlsFactory } from './controls.ts';
-import { type ILibreReaderHooks, createHooksFactory } from './hooks.ts';
-import { type ILibreReaderKeyBindings, createKeyBindingsFactory } from './keybindings.ts';
-import { type ILibreReaderDisplayMutations, createDisplayMutationsFactory } from './mutations-display.ts';
-import { type ILibreReaderTimerMutations, createTimerMutationsFactory } from './mutations-timer.ts';
-import { type ILibreReaderNavigation, createNavigationFactory } from './navigation.ts';
-import type { LibreReaderNode } from './node.ts';
-import type { LibreReaderParser } from './parser.ts';
-import { type ILibreReaderPlugin, type LibreReaderPlugin, createPluginsFactory } from './plugins.ts';
-import { type ILibreReaderSettings, createSettingsFactory } from './settings.ts';
-import { type ILibreReaderStorage, type LibreReaderStorageOptions, createStorageFactory } from './storage.ts';
+import { setContext } from './context-manager.ts';
+import { type ILibreReaderContext, LibreReaderContext, type LibreReaderContextOptions } from './context.ts';
+import { type ILibreReaderEvents, LibreReaderEvents } from './events.ts';
+import { goBackwardFactory } from './navigation/go-backward.ts';
+import { goForwardFactory } from './navigation/go-forward.ts';
+import { goToEndFactory } from './navigation/go-to-end.ts';
+import { goToStartFactory } from './navigation/go-to-start.ts';
+import { pauseFactory } from './navigation/pause.ts';
+import { playFactory } from './navigation/play.ts';
+import { togglePlayFactory } from './navigation/toggle-play.ts';
+import { type LibreReaderNode, LibreReaderNodesLoader } from './node.ts';
+import { type LibreReaderParser, LibreReaderParserLoader } from './parser.ts';
+import { setupPersistenceForContextState, setupPersistenceForSettings } from './persist.ts';
+import { LibreReaderControlsProvider } from './providers/controls.ts';
+import { LibreReaderKeyBindingsProvider } from './providers/keybindings.ts';
+import { LibreReaderDisplayMutationsProvider } from './providers/mutations-display.ts';
+import { LibreReaderTimerMutationsProvider } from './providers/mutations-timer.ts';
+import { LibreReaderPluginsProvider, type Plugin } from './providers/plugins.ts';
+import { type ILibreReaderSettings, LibreReaderSettings } from './settings.ts';
+import {
+	type ILibreReaderStorage,
+	LibreReaderStorage,
+	type LibreReaderStorageDisposeOptions,
+	type LibreReaderStorageOptions,
+} from './storage.ts';
 
-export interface ILibreReader extends ILibreReaderNavigation {
+export interface ILibreReaderDependencies {
+	events: ILibreReaderEvents;
 	storage: ILibreReaderStorage;
-	hooks: ILibreReaderHooks;
 	settings: ILibreReaderSettings;
 	context: ILibreReaderContext;
-	timerMutations: ILibreReaderTimerMutations;
-	displayMutations: ILibreReaderDisplayMutations;
-	controls: ILibreReaderControls;
-	keyBindings: ILibreReaderKeyBindings;
-	plugins: ILibreReaderPlugin;
-	loadParser(parser: LibreReaderParser): void;
-	loadNodes(nodes: LibreReaderNode[]): void;
-	dispose(): void;
 }
 
-type LibreReaderInjectOptions = { navigation?: ILibreReaderNavigation } & Partial<
-	Pick<
-		ILibreReader,
-		| 'storage'
-		| 'hooks'
-		| 'settings'
-		| 'context'
-		| 'timerMutations'
-		| 'displayMutations'
-		| 'controls'
-		| 'keyBindings'
-		| 'plugins'
-	>
->;
+export type LibreReaderProviders = {
+	timerMutations: LibreReaderTimerMutationsProvider;
+	displayMutations: LibreReaderDisplayMutationsProvider;
+	controls: LibreReaderControlsProvider;
+	keyBindings: LibreReaderKeyBindingsProvider;
+	plugins: LibreReaderPluginsProvider;
+};
 
 export type LibreReaderBaseOptions = {
 	storage?: LibreReaderStorageOptions;
 	context?: LibreReaderContextOptions;
-	plugins?: LibreReaderPlugin[];
-	inject?: LibreReaderInjectOptions;
+	plugins?: Plugin[];
+	dependencies?: Partial<ILibreReaderDependencies>;
 };
 
 export type LibreReaderParserOptions = {
@@ -58,138 +56,116 @@ export type LibreReaderNodesOptions = {
 
 export type LibreReaderOptions = LibreReaderBaseOptions & (LibreReaderParserOptions | LibreReaderNodesOptions);
 
-function createReaderFactory() {
-	return async (options: LibreReaderOptions): Promise<ILibreReader> => {
-		const storage = options.inject?.storage ?? (await createStorageFactory()(options.storage));
-		const hooks = options.inject?.hooks ?? createHooksFactory()();
-		const settings = options.inject?.settings ?? createSettingsFactory({ storage, hooks })();
-		const context = options.inject?.context ?? createContextFactory({ storage, settings })(options.context);
-		const timerMutations = options.inject?.timerMutations ?? createTimerMutationsFactory()();
-		const displayMutations = options.inject?.displayMutations ?? createDisplayMutationsFactory()();
-		const navigation =
-			options.inject?.navigation ?? createNavigationFactory({ hooks, settings, context, timerMutations })();
-		const keyBindings = options.inject?.keyBindings ?? createKeyBindingsFactory({ hooks, context, navigation })();
-		const controls = options.inject?.controls ?? createControlsFactory({ hooks })();
+export type LibreReaderDisposeOptions = {
+	storage?: LibreReaderStorageDisposeOptions;
+};
 
-		const loadParser = (parser: LibreReaderParser): void => {
-			context.reset();
-			_loadNodesLazily(parser);
-		};
+export class LibreReader {
+	#dependencies: ILibreReaderDependencies;
+	#providers: LibreReaderProviders;
+	#options: LibreReaderOptions | undefined;
 
-		const loadNodes = (nodes: LibreReaderNode[]): void => {
-			context.reset();
-			_loadNodesEagerly(nodes);
-		};
+	play: ReturnType<typeof playFactory>;
+	pause: ReturnType<typeof pauseFactory>;
+	togglePlay: ReturnType<typeof togglePlayFactory>;
+	goToStart: ReturnType<typeof goToStartFactory>;
+	goToEnd: ReturnType<typeof goToEndFactory>;
+	goBackward: ReturnType<typeof goBackwardFactory>;
+	goForward: ReturnType<typeof goForwardFactory>;
 
-		const dispose = (): void => {
-			storage.dispose();
-			hooks.dispose();
-			context.dispose();
-			plugins.dispose();
-		};
+	get events(): ILibreReaderEvents {
+		return this.#dependencies.events;
+	}
 
-		const plugins =
-			options.inject?.plugins ??
-			createPluginsFactory({
-				storage,
-				hooks,
-				settings,
-				context,
-				timerMutations,
-				displayMutations,
-				keyBindings,
-				controls,
-				...navigation,
-				loadNodes,
-				loadParser,
-				dispose,
-			})();
+	get storage(): ILibreReaderStorage {
+		return this.#dependencies.storage;
+	}
 
-		const _loadNodesEagerly = (nodes: LibreReaderNode[]) => {
-			for (const node of nodes ?? []) {
-				context.nodesList.set(node.id, node);
+	get settings(): ILibreReaderSettings {
+		return this.#dependencies.settings;
+	}
 
-				if (!context.state.hasLoadedFirstNodes && context.nodesList.size % context.wordsPerCycle === 0) {
-					context.update(() => ({ hasLoadedFirstNodes: true }));
-					hooks.emit('loadFirstNodes');
-				}
-			}
+	get context(): ILibreReaderContext {
+		return this.#dependencies.context;
+	}
 
-			context.update(() => ({ hasLoadedAllNodes: true }));
-			hooks.emit('loadAllNodes');
-		};
+	get providers(): LibreReaderProviders {
+		return Object.freeze(this.#providers);
+	}
 
-		const _loadNodesLazily = async (parser: LibreReaderParser) => {
-			if (!parser) {
-				throw new Error(
-					'No parser provided. LibreReader requires a parser to process text nodes. Ensure you pass one of the supported parsers.',
-				);
-			}
+	constructor(options?: LibreReaderOptions) {
+		setContext('reader', this);
 
-			let nodeId = 0;
-			let partialWord = '';
+		this.#dependencies = this.#initializeDependencies(options);
+		this.#providers = this.#initializeProviders();
+		this.#options = options;
 
-			for await (const node of parser.getNode()) {
-				if (node.value.endsWith('-')) {
-					partialWord = node.value;
-					continue;
-				}
-
-				if (partialWord.trim()) {
-					context.nodesList.set(nodeId, {
-						...node,
-						id: nodeId,
-						value: `${partialWord.slice(0, -1)}${node.value}`,
-					});
-					partialWord = '';
-				} else {
-					context.nodesList.set(nodeId, { ...node, id: nodeId });
-				}
-
-				nodeId++;
-
-				if (!context.state.hasLoadedFirstNodes && context.nodesList.size % context.wordsPerCycle === 0) {
-					context.update(() => ({ hasLoadedFirstNodes: true }));
-					hooks.emit('loadFirstNodes');
-				}
-			}
-
-			context.update(() => ({ hasLoadedAllNodes: true }));
-			hooks.emit('loadAllNodes');
-		};
-
-		const _installPlugins = async (registeredPlugins: LibreReaderPlugin[]) => {
-			for (const plugin of registeredPlugins ?? []) {
-				await plugins.install(plugin);
-			}
-		};
-
-		if ('parser' in options && options.parser) {
-			_loadNodesLazily(options.parser);
-		} else if ('nodes' in options && options.nodes) {
-			_loadNodesEagerly(options.nodes);
+		const parser = (options as LibreReaderParserOptions)?.parser;
+		const nodes = (options as LibreReaderNodesOptions)?.nodes;
+		if (parser) {
+			new LibreReaderParserLoader(parser).load(this);
+		} else if (nodes) {
+			new LibreReaderNodesLoader(nodes).load(this);
 		}
 
-		await _installPlugins(options.plugins ?? []);
+		this.#initializePlugins().catch(console.error);
 
+		setupPersistenceForContextState(this);
+		setupPersistenceForSettings(this);
+
+		this.play = playFactory(this).bind(this);
+		this.pause = pauseFactory(this).bind(this);
+		this.togglePlay = togglePlayFactory(this).bind(this);
+		this.goToStart = goToStartFactory(this).bind(this);
+		this.goToEnd = goToEndFactory(this).bind(this);
+		this.goBackward = goBackwardFactory(this).bind(this);
+		this.goForward = goForwardFactory(this).bind(this);
+	}
+
+	loadParser(parser: LibreReaderParser) {
+		this.context.reset();
+		new LibreReaderParserLoader(parser).load(this);
+	}
+
+	loadNodes(nodes: LibreReaderNode[]) {
+		this.context.reset();
+		new LibreReaderNodesLoader(nodes).load(this);
+	}
+
+	async dispose(options?: LibreReaderDisposeOptions) {
+		await this.storage.dispose(options?.storage);
+		this.events.dispose();
+		this.context.dispose();
+		this.providers.plugins.dispose();
+	}
+
+	#initializeDependencies(options?: LibreReaderOptions): ILibreReaderDependencies {
+		const events = options?.dependencies?.events ?? new LibreReaderEvents();
+		const storage = options?.dependencies?.storage ?? new LibreReaderStorage(options?.storage);
+		const settings = options?.dependencies?.settings ?? new LibreReaderSettings(events);
+		const context = options?.dependencies?.context ?? new LibreReaderContext(storage, settings, options?.context);
+
+		return { events, storage, settings, context };
+	}
+
+	#initializeProviders(): LibreReaderProviders {
 		return {
-			storage,
-			hooks,
-			settings,
-			context,
-			timerMutations,
-			displayMutations,
-			keyBindings,
-			controls,
-			plugins,
-			...navigation,
-			loadParser,
-			loadNodes,
-			dispose,
+			timerMutations: new LibreReaderTimerMutationsProvider(),
+			displayMutations: new LibreReaderDisplayMutationsProvider(),
+			controls: new LibreReaderControlsProvider(),
+			keyBindings: new LibreReaderKeyBindingsProvider(),
+			plugins: new LibreReaderPluginsProvider(),
 		};
-	};
+	}
+
+	async #initializePlugins() {
+		for (const plugin of this.#options?.plugins ?? []) {
+			await this.providers.plugins.install(plugin);
+		}
+	}
 }
 
-export const createReader = createReaderFactory();
-
-export type LibreReader = Awaited<ReturnType<typeof createReader>>;
+export function createReader(options?: LibreReaderOptions) {
+	const reader = new LibreReader(options);
+	return reader;
+}

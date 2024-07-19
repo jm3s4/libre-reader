@@ -1,15 +1,14 @@
-import type { ILibreReaderNavigation, ILibreReaderNavigationDependencies } from '../navigation.ts';
+import type { LibreReader } from '../reader.ts';
 import { pauseFactory } from './pause.ts';
 import { playFactory } from './play.ts';
 
-export function togglePlayFactory(
-	dependencies: ILibreReaderNavigationDependencies,
-): ILibreReaderNavigation['togglePlay'] {
-	const play = playFactory(dependencies);
-	const pause = pauseFactory(dependencies);
+export function togglePlayFactory(reader: LibreReader) {
+	const play = playFactory(reader);
+	const pause = pauseFactory(reader);
 
 	return () => {
-		const { context } = dependencies;
+		const { context } = reader;
+
 		context.state.isPlaying ? pause() : play();
 	};
 }

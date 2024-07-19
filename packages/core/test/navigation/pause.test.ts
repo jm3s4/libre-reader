@@ -1,54 +1,47 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LibreReaderNode } from '../../src/node.ts';
-import { type LibreReader, createReader } from '../../src/reader.ts';
-import type { ILibreReaderStorage } from '../../src/storage.ts';
+import type { LibreReader } from '../../src/reader.ts';
 import { tokenize } from '../../src/tokenizer.ts';
-import { createMockStorage } from '../__mocks__/storage.ts';
+import { createMockReader } from '../__mocks__/reader.ts';
 
 describe('pause', () => {
-	let mockStorage: ILibreReaderStorage;
 	let nodes: LibreReaderNode[];
 	let reader: LibreReader;
 
 	beforeEach(async () => {
-		mockStorage = await createMockStorage();
-
 		nodes = tokenize('The quick brown fox jumps over the lazy dog').map((word, index) => ({
 			id: index,
 			kind: 'text',
 			value: word,
 		}));
 
-		reader = await createReader({
+		reader = createMockReader({
 			nodes,
 			context: {
 				initialState: {
 					isPlaying: true,
+					checkpoint: 2,
 				},
-			},
-			inject: {
-				storage: mockStorage,
 			},
 		});
 	});
 
-	afterEach(() => {
-		reader.dispose();
-		mockStorage.dispose({ clearStores: true });
+	afterEach(async () => {
+		await reader.dispose();
 	});
 
-	it('should set isPlaying to false', async () => {
+	it('sets isPlaying to false', () => {
 		expect(reader.context.state.isPlaying).toBe(true);
-		await reader.pause();
+		reader.pause();
 		expect(reader.context.state.isPlaying).toBe(false);
 	});
 
-	it('should emit a hook when the reader is paused', async () => {
+	it('emits a hook when the reader is paused', () => {
 		const pauseSpy = vi.fn();
 
-		reader.hooks.on('navigation:pause', pauseSpy);
+		reader.events.on('navigation:pause', pauseSpy);
 
-		await reader.pause();
+		reader.pause();
 
 		expect(pauseSpy).toHaveBeenCalledTimes(1);
 	});

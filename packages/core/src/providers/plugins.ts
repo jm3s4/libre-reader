@@ -1,13 +1,5 @@
-import type { ILibreReader } from './reader.ts';
-
-export interface ILibreReaderPlugin {
-	getAll(): LibreReaderPlugin[];
-	install(plugin: LibreReaderPlugin): Promise<void>;
-	uninstall(plugin: LibreReaderPlugin): void;
-	dispose(): void;
-}
-
-export interface ILibreReaderPluginDependencies extends Omit<ILibreReader, 'plugins'> {}
+import { getContext } from '../context-manager.ts';
+import type { LibreReader } from '../reader.ts';
 
 type PluginId = symbol;
 
@@ -17,51 +9,51 @@ type PluginCleanupFn = () => void;
 type PluginConfigType = any;
 
 type PluginSetupFn<ConfigType = PluginConfigType> = (
-	dependencies: ILibreReaderPluginDependencies,
+	reader: LibreReader,
 	config?: ConfigType,
 ) => void | Promise<void> | PluginCleanupFn | Promise<PluginCleanupFn>;
 
-export type LibreReaderPlugin<ConfigType = PluginConfigType> = {
+export type Plugin<ConfigType = PluginConfigType> = {
 	readonly id: PluginId;
 	setup: PluginSetupFn<ConfigType>;
 };
 
 export function definePlugin<ConfigType>(
 	setupFn: PluginSetupFn<ConfigType>,
-): (config?: ConfigType) => LibreReaderPlugin<ConfigType> {
+): (config?: ConfigType) => Plugin<ConfigType> {
 	return (config) => ({
 		id: Symbol(),
-		setup: (dependencies) => setupFn(dependencies, config),
+		setup: (reader) => setupFn(reader, config),
 	});
 }
 
-export class LibreReaderPluginsFactory implements ILibreReaderPlugin {
-	#dependencies: ILibreReaderPluginDependencies;
-	#plugins = new Map<PluginId, LibreReaderPlugin>();
+export class LibreReaderPluginsProvider {
+	#reader: LibreReader;
+	#plugins = new Map<PluginId, Plugin>();
 	#cleanupFunctions = new Map<PluginId, PluginCleanupFn>();
 
-	constructor(dependencies: ILibreReaderPluginDependencies) {
-		this.#dependencies = dependencies;
+	constructor() {
+		this.#reader = getContext('reader');
 	}
 
 	getAll() {
 		return Array.from(this.#plugins.values());
 	}
 
-	async install(plugin: LibreReaderPlugin) {
+	async install(plugin: Plugin) {
 		this.#ensureBrowserEnvironment();
 
-		const cleanupFn = await plugin.setup(this.#dependencies);
+		const cleanupFn = await plugin.setup(this.#reader);
 		if (cleanupFn) {
 			this.#cleanupFunctions.set(plugin.id, await this.#normalizeCleanupFn(cleanupFn));
 		}
 
 		this.#plugins.set(plugin.id, plugin);
 
-		this.#dependencies.hooks.emit('plugins:install', plugin);
+		this.#reader.events.emit('plugins:install', plugin);
 	}
 
-	uninstall(plugin: LibreReaderPlugin) {
+	uninstall(plugin: Plugin) {
 		const cleanupFn = this.#cleanupFunctions.get(plugin.id);
 		if (cleanupFn) {
 			cleanupFn();
@@ -70,7 +62,7 @@ export class LibreReaderPluginsFactory implements ILibreReaderPlugin {
 
 		this.#plugins.delete(plugin.id);
 
-		this.#dependencies.hooks.emit('plugins:uninstall', plugin);
+		this.#reader.events.emit('plugins:uninstall', plugin);
 	}
 
 	dispose() {
@@ -94,10 +86,4 @@ export class LibreReaderPluginsFactory implements ILibreReaderPlugin {
 
 		return cleanupFn;
 	}
-}
-
-export function createPluginsFactory(dependencies: ILibreReaderPluginDependencies) {
-	return () => {
-		return new LibreReaderPluginsFactory(dependencies);
-	};
 }
