@@ -1,5 +1,4 @@
 import hotkeys from 'hotkeys-js';
-import { getContext } from '../context-manager.ts';
 import type { LibreReader } from '../reader.ts';
 
 export type KeyBinding = {
@@ -29,8 +28,8 @@ export class LibreReaderKeyBindingsProvider {
 	#reader: LibreReader;
 	#bindings = new Map<string, KeyBinding>();
 
-	constructor() {
-		this.#reader = getContext('reader');
+	constructor(reader: LibreReader) {
+		this.#reader = reader;
 	}
 
 	getAll() {

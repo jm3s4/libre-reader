@@ -1,4 +1,3 @@
-import { getContext } from '../context-manager.ts';
 import type { LibreReader } from '../reader.ts';
 
 type PluginId = symbol;
@@ -32,8 +31,8 @@ export class LibreReaderPluginsProvider {
 	#plugins = new Map<PluginId, Plugin>();
 	#cleanupFunctions = new Map<PluginId, PluginCleanupFn>();
 
-	constructor() {
-		this.#reader = getContext('reader');
+	constructor(reader: LibreReader) {
+		this.#reader = reader;
 	}
 
 	getAll() {

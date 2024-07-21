@@ -1,4 +1,3 @@
-import { getContext } from '../context-manager.ts';
 import { insertAfter, insertBefore } from '../internals/map.ts';
 import type { LibreReader } from '../reader.ts';
 
@@ -32,8 +31,8 @@ export class LibreReaderControlsProvider {
 	#reader: LibreReader;
 	#controls: Map<string, Control> = new Map();
 
-	constructor() {
-		this.#reader = getContext('reader');
+	constructor(reader: LibreReader) {
+		this.#reader = reader;
 	}
 
 	getAll() {

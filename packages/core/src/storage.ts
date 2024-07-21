@@ -128,8 +128,11 @@ export class LibreReaderStorage implements ILibreReaderStorage {
 		await this.#ensureDatabaseReady();
 
 		return new Promise((resolve, reject) => {
-			// biome-ignore lint/style/noNonNullAssertion: <explanation>
-			const tx = this.#db!.transaction([store], mode);
+			if (!this.#db) {
+				throw new Error('There was an error during the database initialization.');
+			}
+
+			const tx = this.#db.transaction([store], mode);
 			const objectStore = tx.objectStore(store);
 			let request: IDBRequest;
 

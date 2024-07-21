@@ -12,14 +12,14 @@ describe('context', () => {
 	let nodes: LibreReaderNode[];
 	let reader: LibreReader;
 
-	beforeEach(() => {
+	beforeEach(async () => {
 		nodes = tokenize('The quick brown fox jumps over the lazy dog').map((word, index) => ({
 			id: index,
 			kind: 'text',
 			value: word,
 		}));
 
-		reader = createMockReader({ nodes });
+		reader = await createMockReader({ nodes });
 	});
 
 	afterEach(async () => {
@@ -29,19 +29,19 @@ describe('context', () => {
 	});
 
 	describe('Constructor and Initialization', () => {
-		it('initializes with the default state', () => {
-			reader = createMockReader();
+		it('initializes with the default state', async () => {
+			reader = await createMockReader();
 			expect(reader.context.state).toEqual(defaultState());
 		});
 
-		it('initializes with a custom state if provided', () => {
+		it('initializes with a custom state if provided', async () => {
 			const customState = {
 				checkpoint: 5,
 				isFinished: false,
 				isPlaying: true,
 				isFocused: false,
 			};
-			reader = createMockReader({
+			reader = await createMockReader({
 				context: {
 					initialState: customState,
 				},

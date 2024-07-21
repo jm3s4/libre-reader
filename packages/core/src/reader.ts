@@ -1,4 +1,3 @@
-import { setContext } from './context-manager.ts';
 import { type ILibreReaderContext, LibreReaderContext, type LibreReaderContextOptions } from './context.ts';
 import { type ILibreReaderEvents, LibreReaderEvents } from './events.ts';
 import { goBackwardFactory } from './navigation/go-backward.ts';
@@ -73,19 +72,19 @@ export class LibreReader {
 	goBackward: ReturnType<typeof goBackwardFactory>;
 	goForward: ReturnType<typeof goForwardFactory>;
 
-	get events(): ILibreReaderEvents {
+	get events() {
 		return this.#dependencies.events;
 	}
 
-	get storage(): ILibreReaderStorage {
+	get storage() {
 		return this.#dependencies.storage;
 	}
 
-	get settings(): ILibreReaderSettings {
+	get settings() {
 		return this.#dependencies.settings;
 	}
 
-	get context(): ILibreReaderContext {
+	get context() {
 		return this.#dependencies.context;
 	}
 
@@ -94,21 +93,9 @@ export class LibreReader {
 	}
 
 	constructor(options?: LibreReaderOptions) {
-		setContext('reader', this);
-
 		this.#dependencies = this.#initializeDependencies(options);
 		this.#providers = this.#initializeProviders();
 		this.#options = options;
-
-		const parser = (options as LibreReaderParserOptions)?.parser;
-		const nodes = (options as LibreReaderNodesOptions)?.nodes;
-		if (parser) {
-			new LibreReaderParserLoader(parser).load(this);
-		} else if (nodes) {
-			new LibreReaderNodesLoader(nodes).load(this);
-		}
-
-		this.#initializePlugins().catch(console.error);
 
 		setupPersistenceForContextState(this);
 		setupPersistenceForSettings(this);
@@ -120,6 +107,18 @@ export class LibreReader {
 		this.goToEnd = goToEndFactory(this).bind(this);
 		this.goBackward = goBackwardFactory(this).bind(this);
 		this.goForward = goForwardFactory(this).bind(this);
+	}
+
+	async initialize() {
+		const parser = (this.#options as LibreReaderParserOptions)?.parser;
+		const nodes = (this.#options as LibreReaderNodesOptions)?.nodes;
+		if (parser) {
+			new LibreReaderParserLoader(parser).load(this);
+		} else if (nodes) {
+			new LibreReaderNodesLoader(nodes).load(this);
+		}
+
+		await this.#initializePlugins();
 	}
 
 	loadParser(parser: LibreReaderParser) {
@@ -150,11 +149,11 @@ export class LibreReader {
 
 	#initializeProviders(): LibreReaderProviders {
 		return {
-			timerMutations: new LibreReaderTimerMutationsProvider(),
-			displayMutations: new LibreReaderDisplayMutationsProvider(),
-			controls: new LibreReaderControlsProvider(),
-			keyBindings: new LibreReaderKeyBindingsProvider(),
-			plugins: new LibreReaderPluginsProvider(),
+			timerMutations: new LibreReaderTimerMutationsProvider(this),
+			displayMutations: new LibreReaderDisplayMutationsProvider(this),
+			controls: new LibreReaderControlsProvider(this),
+			keyBindings: new LibreReaderKeyBindingsProvider(this),
+			plugins: new LibreReaderPluginsProvider(this),
 		};
 	}
 
@@ -165,7 +164,8 @@ export class LibreReader {
 	}
 }
 
-export function createReader(options?: LibreReaderOptions) {
+export async function createReader(options?: LibreReaderOptions) {
 	const reader = new LibreReader(options);
+	await reader.initialize();
 	return reader;
 }

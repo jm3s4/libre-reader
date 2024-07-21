@@ -5,8 +5,8 @@ import { createMockReader } from '../__mocks__/reader.ts';
 describe('timerMutations', () => {
 	let reader: LibreReader;
 
-	beforeEach(() => {
-		reader = createMockReader();
+	beforeEach(async () => {
+		reader = await createMockReader();
 	});
 
 	afterEach(async () => {

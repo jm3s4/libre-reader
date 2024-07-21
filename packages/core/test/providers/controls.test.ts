@@ -14,7 +14,7 @@ describe('controls', () => {
 	let control3: Control;
 
 	beforeEach(async () => {
-		reader = createMockReader();
+		reader = await createMockReader();
 
 		control1 = {
 			id: testControl1Id,

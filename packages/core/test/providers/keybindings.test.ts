@@ -7,12 +7,12 @@ import { createMockReader } from '../__mocks__/reader.ts';
 describe('keybindings', () => {
 	let reader: LibreReader;
 
-	beforeEach(() => {
+	beforeEach(async () => {
 		const jsdom = new JSDOM('<!doctype html><html><body></body></html>');
 		global.window = jsdom.window as unknown as Window & typeof globalThis;
 		global.document = window.document;
 
-		reader = createMockReader();
+		reader = await createMockReader();
 	});
 
 	afterEach(async () => {

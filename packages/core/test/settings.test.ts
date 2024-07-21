@@ -36,8 +36,8 @@ describe('settings', () => {
 	let entryColor: SettingsEntryColor;
 	let entryCustom: SettingsEntryCustom;
 
-	beforeEach(() => {
-		reader = createMockReader();
+	beforeEach(async () => {
+		reader = await createMockReader();
 
 		entryText = {
 			id: entryTextId,

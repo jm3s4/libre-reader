@@ -16,7 +16,7 @@ describe('play', () => {
 			value: word,
 		}));
 
-		reader = createMockReader({ nodes });
+		reader = await createMockReader({ nodes });
 	});
 
 	afterEach(async () => {
@@ -48,7 +48,7 @@ describe('play', () => {
 		expect(reader.context.state.checkpoint).toBe(0);
 	});
 
-	it('emits a hook when the reader starts playing', async () => {
+	it('emits an event when the reader starts playing', async () => {
 		const playStartSpy = vi.fn();
 
 		reader.events.on('navigation:play:start', playStartSpy);
@@ -58,7 +58,7 @@ describe('play', () => {
 		expect(playStartSpy).toHaveBeenCalledTimes(1);
 	});
 
-	it('emits a hook when the reader finishes playing', async () => {
+	it('emits an event when the reader finishes playing', async () => {
 		const playFinishSpy = vi.fn();
 
 		reader.events.on('navigation:play:finish', playFinishSpy);
@@ -68,7 +68,7 @@ describe('play', () => {
 		expect(playFinishSpy).toHaveBeenCalledTimes(1);
 	});
 
-	it('emits a hook during each play iteration', async () => {
+	it('emits an event during each play iteration', async () => {
 		const playIterationSpy = vi.fn();
 
 		reader.events.on('navigation:play:iteration', playIterationSpy);
@@ -103,7 +103,7 @@ describe('play', () => {
 	it('handles an empty list of nodes correctly', async () => {
 		nodes = [];
 
-		const reader = createMockReader({ nodes });
+		const reader = await createMockReader({ nodes });
 
 		await reader.play({ timer: createMockTimer });
 
@@ -115,7 +115,7 @@ describe('play', () => {
 	it('handles a single node correctly', async () => {
 		nodes = [{ id: 0, kind: 'text', value: 'Single' }];
 
-		const reader = createMockReader({ nodes });
+		const reader = await createMockReader({ nodes });
 
 		await reader.play({ timer: createMockTimer });
 

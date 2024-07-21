@@ -28,7 +28,7 @@ const DEFAULT_WELCOME_MESSAGE = `
 		2. El sistema tecnológico industrial quizás sobreviva o quizás colapse. Si
 		sobrevive, quizás alcance, eventualmente, un bajo nivel de sufrimiento físico
 		y psicológico, pero solo después de pasar por un largo y muy doloroso periodo de adaptación, y solo a costa de reducir de forma permanente a los seres
-		humanos y a muchos otr0os organismos vivos a productos de ingeniería y simples engranajes de la máquina social. Además, si el sistema sobrevive, las
+		humanos y a muchos otros organismos vivos a productos de ingeniería y simples engranajes de la máquina social. Además, si el sistema sobrevive, las
 		consecuencias serán inevitables: ninguna reforma o modificación en el sistema evitará que despoje a la humanidad de su dignidad y de su autonomía.
 		3. Si el sistema colapsa, las consecuencias serán igualmente muy
 		dolorosas. Pero los daños que producirá el colapso del sistema serán proporcionales al tamaño de este; en consecuencia, si tiene que colapsar, será mejor
@@ -44,7 +44,7 @@ const DEFAULT_WELCOME_MESSAGE = `
 
 const parser = new Parser(DEFAULT_WELCOME_MESSAGE);
 
-const reader = createReader({
+createReader({
 	parser,
 	plugins: [
 		pluginEssentials(),
@@ -70,32 +70,32 @@ const reader = createReader({
 		pluginKeybindingsRecorder(),
 		pluginOrp(),
 	],
-});
+}).then((reader) => {
+	mountReader(
+		reader,
+		{
+			attachTo: document.querySelector('#app'),
+		},
+		[
+			withSettings({
+				sortTabsFn: (a, b) => {
+					if (a.normalizedName === 'general') {
+						return -1;
+					}
+					if (b.normalizedName === 'general') {
+						return 1;
+					}
+					return a.normalizedName.localeCompare(b.normalizedName);
+				},
+			}),
+			withProgress(),
+			withControls(),
+		],
+	);
 
-mountReader(
-	reader,
-	{
-		attachTo: document.querySelector('#app'),
-	},
-	[
-		withSettings({
-			sortTabsFn: (a, b) => {
-				if (a.normalizedName === 'general') {
-					return -1;
-				}
-				if (b.normalizedName === 'general') {
-					return 1;
-				}
-				return a.normalizedName.localeCompare(b.normalizedName);
-			},
+	reader.providers.plugins.install(
+		pluginZenMode({
+			fullscreenElement: element.querySelector('[data-libre-reader-element="display"]'),
 		}),
-		withProgress(),
-		withControls(),
-	],
-);
-
-reader.providers.plugins.install(
-	pluginZenMode({
-		fullscreenElement: element.querySelector('[data-libre-reader-element="display"]'),
-	}),
-);
+	);
+});

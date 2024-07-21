@@ -48,7 +48,7 @@ describe('timer', () => {
 
 	describe('libreReaderTimer', () => {
 		it('resolves after the correct wait time', async () => {
-			const reader = createMockReader();
+			const reader = await createMockReader();
 			reader.settings.addEntry(createMockWPM(60));
 			reader.settings.addEntry(createMockWPC(1));
 
@@ -64,7 +64,7 @@ describe('timer', () => {
 		});
 
 		it('applies multiple timer mutations', async () => {
-			const reader = createMockReader();
+			const reader = await createMockReader();
 			reader.settings.addEntry(createMockWPM(60));
 			reader.settings.addEntry(createMockWPC(1));
 			reader.providers.timerMutations.registerMutationCallback((time: number) => time * 2);
@@ -82,7 +82,7 @@ describe('timer', () => {
 		});
 
 		it('handles zero wait time correctly', async () => {
-			const reader = createMockReader();
+			const reader = await createMockReader();
 			reader.settings.addEntry(createMockWPM(60));
 			reader.settings.addEntry(createMockWPC(1));
 			reader.providers.timerMutations.registerMutationCallback(() => 0);
@@ -96,7 +96,7 @@ describe('timer', () => {
 		});
 
 		it('handles negative wait time by using 0', async () => {
-			const reader = createMockReader();
+			const reader = await createMockReader();
 			reader.settings.addEntry(createMockWPM(60));
 			reader.settings.addEntry(createMockWPC(1));
 			reader.providers.timerMutations.registerMutationCallback(() => -1000);

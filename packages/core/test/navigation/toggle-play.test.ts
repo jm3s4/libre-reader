@@ -15,7 +15,7 @@ describe('togglePlay', () => {
 			value: word,
 		}));
 
-		reader = createMockReader({ nodes });
+		reader = await createMockReader({ nodes });
 	});
 
 	afterEach(async () => {

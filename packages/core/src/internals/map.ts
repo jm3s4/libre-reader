@@ -21,6 +21,7 @@ export function insertBefore<K extends string, V>(
 	entries.splice(beforeIndex, beforeKey === entryKey ? 1 : 0, [entryKey, entry]);
 	return new Map(entries);
 }
+
 /**
  * Inserts a new Map entry after a specified key.
  *

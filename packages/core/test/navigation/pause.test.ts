@@ -15,7 +15,7 @@ describe('pause', () => {
 			value: word,
 		}));
 
-		reader = createMockReader({
+		reader = await createMockReader({
 			nodes,
 			context: {
 				initialState: {
@@ -36,7 +36,7 @@ describe('pause', () => {
 		expect(reader.context.state.isPlaying).toBe(false);
 	});
 
-	it('emits a hook when the reader is paused', () => {
+	it('emits an event when the reader is paused', () => {
 		const pauseSpy = vi.fn();
 
 		reader.events.on('navigation:pause', pauseSpy);

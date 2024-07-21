@@ -15,7 +15,7 @@ describe('goToEnd', () => {
 			value: word,
 		}));
 
-		reader = createMockReader({ nodes });
+		reader = await createMockReader({ nodes });
 	});
 
 	afterEach(async () => {
@@ -33,19 +33,19 @@ describe('goToEnd', () => {
 		expect(reader.context.state.checkpoint).toBe(nodes.length - 1);
 	});
 
-	it('works with an empty node list', () => {
+	it('works with an empty node list', async () => {
 		nodes = [];
 
-		const reader = createMockReader({ nodes });
+		const reader = await createMockReader({ nodes });
 
 		reader.goToEnd();
 		expect(reader.context.state.checkpoint).toBe(0);
 	});
 
-	it('works with a single node', () => {
+	it('works with a single node', async () => {
 		nodes = [{ id: 0, kind: 'text', value: 'Single' }];
 
-		const reader = createMockReader({ nodes });
+		const reader = await createMockReader({ nodes });
 
 		reader.goToEnd();
 		expect(reader.context.state.checkpoint).toBe(nodes.length - 1);
@@ -54,7 +54,7 @@ describe('goToEnd', () => {
 		expect(reader.context.state.checkpoint).toBe(nodes.length - 1);
 	});
 
-	it('emits a hook when the reader goes to the end', () => {
+	it('emits an event when the reader goes to the end', () => {
 		const goToEndSpy = vi.fn();
 
 		reader.events.on('navigation:goToEnd', goToEndSpy);

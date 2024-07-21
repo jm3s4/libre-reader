@@ -22,8 +22,8 @@ describe('reader', () => {
 		vi.useRealTimers();
 	});
 
-	it('loads nodes if option `nodes` is provided', () => {
-		const reader = createMockReader({
+	it('loads nodes if option `nodes` is provided', async () => {
+		const reader = await createMockReader({
 			nodes: [
 				{ id: 0, kind: 'text', value: 'Node 1' },
 				{ id: 1, kind: 'text', value: 'Node 2' },
@@ -38,7 +38,7 @@ describe('reader', () => {
 	});
 
 	it('loads nodes lazily if option `parser` is provided', async () => {
-		const reader = createMockReader({ parser: mockParser });
+		const reader = await createMockReader({ parser: mockParser });
 
 		await vi.runAllTimersAsync();
 
@@ -66,7 +66,7 @@ describe('reader', () => {
 			{ kind: 'text', value: 'word' },
 		]);
 
-		const reader = createMockReader({ parser: mockParser });
+		const reader = await createMockReader({ parser: mockParser });
 
 		await vi.runAllTimersAsync();
 

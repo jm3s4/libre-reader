@@ -14,7 +14,7 @@ describe('goBackward', () => {
 			value: word,
 		}));
 
-		reader = createMockReader({ nodes });
+		reader = await createMockReader({ nodes });
 	});
 
 	afterEach(async () => {
@@ -78,17 +78,17 @@ describe('goBackward', () => {
 		expect(reader.context.state.checkpoint).toBe(0);
 	});
 
-	it('works with an empty node list', () => {
+	it('works with an empty node list', async () => {
 		nodes = [];
-		reader = createMockReader({ nodes });
+		reader = await createMockReader({ nodes });
 
 		reader.goBackward();
 		expect(reader.context.state.checkpoint).toBe(0);
 	});
 
-	it('works with a single node', () => {
+	it('works with a single node', async () => {
 		nodes = [{ id: 0, kind: 'text', value: 'Single' }];
-		reader = createMockReader({ nodes });
+		reader = await createMockReader({ nodes });
 
 		reader.goBackward();
 		expect(reader.context.state.checkpoint).toBe(0);
@@ -97,7 +97,7 @@ describe('goBackward', () => {
 		expect(reader.context.state.checkpoint).toBe(0);
 	});
 
-	it('emits a hook when the reader goes backward', () => {
+	it('emits an event when the reader goes backward', () => {
 		const goBackwardSpy = vi.fn();
 
 		reader.events.on('navigation:goBackward', goBackwardSpy);
