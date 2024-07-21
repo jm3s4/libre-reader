@@ -1,14 +1,7 @@
-import type { LibreReader } from './reader';
+import type { LibreReader } from './reader.ts';
 
-/**
- * A unique identifier for a LibreReader node.
- */
 export type LibreReaderNodeId = number;
 
-/**
- * The type of a LibreReader node.
- * This indicates the semantic role of the node within the document's structure and content.
- */
 export type LibreReaderNodeKind =
 	| 'text'
 	| 'heading1'
@@ -74,10 +67,7 @@ export type LibreReaderNodeMetadata = Record<string, unknown>;
  * ```
  */
 export type LibreReaderNode = Readonly<{
-	/** @see {@link LibreReaderNodeId} */
 	id: LibreReaderNodeId;
-
-	/** @see {@link LibreReaderNodeKind} */
 	kind: LibreReaderNodeKind;
 
 	/** The primary content of the node.
@@ -87,13 +77,13 @@ export type LibreReaderNode = Readonly<{
 	value: string;
 
 	/**
-	 * (Optional) The page number on which this node appears.
+	 * The page number on which this node appears.
 	 * May not be applicable for all document formats or parsers.
 	 */
 	page?: number;
 
 	/**
-	 * (Optional) Additional metadata associated with this node.
+	 * Additional metadata associated with this node.
 	 * @see {@link LibreReaderNodeMetadata}
 	 */
 	metadata?: LibreReaderNodeMetadata;

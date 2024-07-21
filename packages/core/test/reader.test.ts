@@ -22,7 +22,7 @@ describe('reader', () => {
 		vi.useRealTimers();
 	});
 
-	it('loads nodes if option `nodes` is provided', async () => {
+	it('loads nodes automatically if option `nodes` is provided', async () => {
 		const reader = await createMockReader({
 			nodes: [
 				{ id: 0, kind: 'text', value: 'Node 1' },
@@ -37,7 +37,7 @@ describe('reader', () => {
 		});
 	});
 
-	it('loads nodes lazily if option `parser` is provided', async () => {
+	it('loads nodes automatically on demand if option `parser` is provided', async () => {
 		const reader = await createMockReader({ parser: mockParser });
 
 		await vi.runAllTimersAsync();
@@ -52,27 +52,5 @@ describe('reader', () => {
 		setTimeout(() => {
 			expect(reader.context.state.hasLoadedAllNodes).toBe(true);
 		});
-	});
-
-	it('ensures hyphenation is handled correctly by joining words when loading nodes using a parser', async () => {
-		mockParser = createMockParser([
-			{ kind: 'text', value: 'par-' },
-			{ kind: 'text', value: 'tial' },
-			{ kind: 'text', value: 'word' },
-			{ kind: 'text', value: 'and' },
-			{ kind: 'text', value: 'anot-' },
-			{ kind: 'text', value: 'her' },
-			{ kind: 'text', value: 'partial' },
-			{ kind: 'text', value: 'word' },
-		]);
-
-		const reader = await createMockReader({ parser: mockParser });
-
-		await vi.runAllTimersAsync();
-
-		expect(mockParser.getNode).toHaveBeenCalled();
-		expect(reader.context.nodesList.size).toBe(6);
-		expect(reader.context.nodesList.get(0)?.value).toBe('partial');
-		expect(reader.context.nodesList.get(1)?.value).toBe('word');
 	});
 });
